@@ -1,0 +1,236 @@
+{% extends "layout.html" %}
+
+{% block title %}Waste Tracking - Pizza Restaurant{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>
+        <i class="fas fa-trash-alt"></i> Waste Tracking
+    </h1>
+    <a href="{{ url_for('waste.add_waste') }}" class="btn btn-warning">
+        <i class="fas fa-plus"></i> Log New Waste
+    </a>
+</div>
+
+<!-- Waste Summary Card -->
+<div class="card mb-4 shadow">
+    <div class="card-header bg-dark text-white">
+        <h5 class="mb-0"><i class="fas fa-chart-pie"></i> Waste Summary</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3 mb-3 mb-md-0">
+                <div class="card bg-danger text-white h-100">
+                    <div class="card-body text-center">
+                        <h1 class="display-5 mb-2">
+                            ${{ waste_logs|sum(attribute='cost', start=0)|round(2) }}
+                        </h1>
+                        <h6 class="card-title mb-0">Total Waste Value</h6>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3 mb-3 mb-md-0">
+                <div class="card bg-primary text-white h-100">
+                    <div class="card-body text-center">
+                        <h1 class="display-5 mb-2">{{ waste_logs|length }}</h1>
+                        <h6 class="card-title mb-0">Total Waste Entries</h6>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">Most Common Waste Reasons</h5>
+                        {% if waste_logs %}
+                            {% set reasons = namespace(dict={}) %}
+                            {% for log in waste_logs %}
+                                {% if log.reason in reasons.dict %}
+                                    {% set reasons.dict = reasons.dict.update({log.reason: reasons.dict[log.reason] + 1}) %}
+                                {% else %}
+                                    {% set reasons.dict = reasons.dict.update({log.reason: 1}) %}
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% set sorted_reasons = reasons.dict|dictsort(by='value')|reverse %}
+                            
+                            <div class="mt-3">
+                                {% for reason, count in sorted_reasons[:3] %}
+                                <div class="mb-2">
+                                    <div class="d-flex justify-content-between">
+                                        <span>{{ reason }}</span>
+                                        <span class="badge bg-danger">{{ count }}</span>
+                                    </div>
+                                    <div class="progress" style="height: 10px;">
+                                        <div class="progress-bar bg-danger" style="width: {{ (count / waste_logs|length) * 100 }}%"></div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="alert alert-info mt-3 mb-0">
+                                <i class="fas fa-info-circle"></i> No waste logs recorded yet.
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Waste Logs Table -->
+<div class="card shadow">
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="fas fa-list"></i> Waste Log History</h5>
+        <div>
+            <input type="text" id="wasteSearch" class="form-control form-control-sm" placeholder="Search waste logs...">
+        </div>
+    </div>
+    <div class="card-body">
+        {% if waste_logs %}
+        <div class="table-responsive">
+            <table class="table table-hover" id="wasteTable">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Item</th>
+                        <th>Quantity</th>
+                        <th>Value</th>
+                        <th>Reason</th>
+                        <th>Logged By</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for waste in waste_logs %}
+                    <tr class="waste-entry" data-item="{{ waste.inventory_item.name }}" data-reason="{{ waste.reason }}">
+                        <td>{{ waste.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>{{ waste.inventory_item.name }}</td>
+                        <td>{{ waste.quantity }} {{ waste.inventory_item.unit }}</td>
+                        <td>${{ waste.cost|round(2) }}</td>
+                        <td>
+                            <span class="waste-reason">{{ waste.reason }}</span>
+                        </td>
+                        <td>{{ waste.creator.username }}</td>
+                        <td>
+                            <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteWasteModal" 
+                                    data-bs-waste-id="{{ waste.id }}" data-bs-item-name="{{ waste.inventory_item.name }}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> No waste logs recorded yet. Click "Log New Waste" to begin tracking waste.
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Waste Explanation Card -->
+{% if not waste_logs %}
+<div class="card mt-4 shadow">
+    <div class="card-header bg-dark text-white">
+        <h5 class="mb-0"><i class="fas fa-info-circle"></i> Why Track Waste?</h5>
+    </div>
+    <div class="card-body">
+        <div class="row align-items-center">
+            <div class="col-md-7">
+                <h5>Benefits of Waste Tracking</h5>
+                <ul>
+                    <li>Identify patterns in wasted inventory</li>
+                    <li>Reduce costs by minimizing avoidable waste</li>
+                    <li>Ensure proper inventory adjustments</li>
+                    <li>Train staff on handling products to reduce spoilage</li>
+                    <li>Make better purchasing decisions</li>
+                </ul>
+                <a href="{{ url_for('waste.add_waste') }}" class="btn btn-warning mt-2">
+                    <i class="fas fa-plus"></i> Start Tracking Waste
+                </a>
+            </div>
+            <div class="col-md-5 text-center">
+                <img src="https://pixabay.com/get/gd32a1d159e8ab91f776bd4bda6481c4e0d093d48abe69b642559a8f216fe57f31360c6ebbfb0fa74c59bd3d148ea487bb5e7ce6ed9eb230affbaa7e11b253c2d_1280.jpg" 
+                     alt="Inventory Tracking" class="img-fluid rounded" style="max-height: 200px;">
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Delete Waste Modal -->
+<div class="modal fade" id="deleteWasteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Delete Waste Log</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete this waste log? This action cannot be undone.</p>
+                <p class="text-danger"><strong>Note:</strong> Deleting this log will not restore the wasted quantity to inventory.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteWasteForm" method="POST" action="">
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize tooltips
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+
+    // Handle delete confirmation modal
+    const deleteWasteModal = document.getElementById('deleteWasteModal');
+    if (deleteWasteModal) {
+        deleteWasteModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            const wasteId = button.getAttribute('data-bs-waste-id');
+            const itemName = button.getAttribute('data-bs-item-name');
+            
+            const modalTitle = deleteWasteModal.querySelector('.modal-title');
+            const deleteForm = deleteWasteModal.querySelector('#deleteWasteForm');
+            
+            modalTitle.textContent = 'Delete Waste Log for ' + itemName;
+            deleteForm.action = '/waste/delete/' + wasteId;
+        });
+    }
+    
+    // Waste log search
+    const wasteSearch = document.getElementById('wasteSearch');
+    if (wasteSearch) {
+        wasteSearch.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            const wasteEntries = document.querySelectorAll('.waste-entry');
+            
+            wasteEntries.forEach(entry => {
+                const itemName = entry.getAttribute('data-item').toLowerCase();
+                const reason = entry.getAttribute('data-reason').toLowerCase();
+                
+                if (itemName.includes(searchTerm) || reason.includes(searchTerm)) {
+                    entry.style.display = '';
+                } else {
+                    entry.style.display = 'none';
+                }
+            });
+        });
+    }
+});
+</script>
+{% endblock %}

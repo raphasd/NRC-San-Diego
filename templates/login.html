@@ -1,0 +1,85 @@
+{% extends "layout.html" %}
+
+{% block title %}Login - Pizza Restaurant Management{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6 offset-md-3">
+        <div class="card shadow">
+            <div class="card-header bg-dark text-white">
+                <h3 class="mb-0">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </h3>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('auth.login') }}">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ form.username.label(class="form-label") }}
+                        {% if form.username.errors %}
+                            {{ form.username(class="form-control is-invalid") }}
+                            <div class="invalid-feedback">
+                                {% for error in form.username.errors %}
+                                    <span>{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            {{ form.username(class="form-control") }}
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.password.label(class="form-label") }}
+                        {% if form.password.errors %}
+                            {{ form.password(class="form-control is-invalid") }}
+                            <div class="invalid-feedback">
+                                {% for error in form.password.errors %}
+                                    <span>{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            {{ form.password(class="form-control") }}
+                        {% endif %}
+                    </div>
+                    <div class="mb-3 form-check">
+                        {{ form.remember(class="form-check-input") }}
+                        {{ form.remember.label(class="form-check-label") }}
+                    </div>
+                    <div class="d-grid">
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer text-center">
+                <small>Need an account? <a href="{{ url_for('auth.register') }}">Sign up now</a></small>
+            </div>
+        </div>
+        
+        <!-- Restaurant Image -->
+        <div class="mt-4 text-center">
+            <img src="https://pixabay.com/get/gb3b0e256161e7898d53ed675291afeaa9c52818724a55ca13902ea19f3bdfdc5c371e0251e788b40a656297f66e5dfb9762535a64a88df8353955f93408a881f_1280.jpg" 
+                 alt="Pizza Restaurant" 
+                 class="img-fluid rounded shadow" 
+                 style="max-height: 300px;">
+        </div>
+        
+        <!-- System Description -->
+        <div class="mt-4">
+            <div class="card shadow">
+                <div class="card-body">
+                    <h4 class="card-title">Restaurant Management System</h4>
+                    <p class="card-text">
+                        A comprehensive system designed for family-owned pizza restaurants to streamline operations:
+                    </p>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item"><i class="fas fa-boxes text-primary me-2"></i> Inventory & Stock Management</li>
+                        <li class="list-group-item"><i class="fas fa-book text-success me-2"></i> Recipe Costing</li>
+                        <li class="list-group-item"><i class="fas fa-trash-alt text-danger me-2"></i> Waste Tracking</li>
+                        <li class="list-group-item"><i class="fas fa-dollar-sign text-warning me-2"></i> Financial Reports</li>
+                        <li class="list-group-item"><i class="fas fa-chart-bar text-info me-2"></i> Analytics Dashboard</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

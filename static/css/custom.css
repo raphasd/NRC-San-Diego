@@ -1,0 +1,120 @@
+/* Custom CSS for Pizza Restaurant Management System */
+
+/* Utility classes */
+.bg-pizza {
+    background-color: #f8f5f2;
+}
+
+.text-pizza {
+    color: #d62828;
+}
+
+.border-pizza {
+    border-color: #d62828;
+}
+
+/* Custom dashboard widgets */
+.dashboard-widget {
+    border-radius: 0.5rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease;
+}
+
+.dashboard-widget:hover {
+    transform: translateY(-5px);
+}
+
+/* Custom table styles */
+.table-pizza thead {
+    background-color: #2b2d42;
+    color: white;
+}
+
+.table-pizza tbody tr:hover {
+    background-color: rgba(214, 40, 40, 0.1);
+}
+
+/* Custom form styles */
+.form-control:focus {
+    border-color: #d62828;
+    box-shadow: 0 0 0 0.25rem rgba(214, 40, 40, 0.25);
+}
+
+.btn-pizza {
+    background-color: #d62828;
+    border-color: #d62828;
+    color: white;
+}
+
+.btn-pizza:hover {
+    background-color: #b71c1c;
+    border-color: #b71c1c;
+    color: white;
+}
+
+/* Alert badges */
+.alert-low-stock {
+    background-color: #ffcccb;
+    color: #d62828;
+    border-left: 4px solid #d62828;
+    border-radius: 0;
+}
+
+/* Recipe cost display */
+.recipe-cost {
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: #2b2d42;
+}
+
+/* Waste log reason tags */
+.waste-reason {
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    background-color: #f8d7da;
+    color: #721c24;
+    font-size: 0.875rem;
+    display: inline-block;
+}
+
+/* Chart container */
+.chart-container {
+    height: 300px;
+    position: relative;
+    margin-bottom: 1.5rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .chart-container {
+        height: 250px;
+    }
+    
+    .dashboard-widget {
+        margin-bottom: 1rem;
+    }
+}
+
+/* Low stock indicator */
+.low-stock-indicator {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: #d62828;
+    margin-right: 5px;
+}
+
+/* Financial stats */
+.financial-stats {
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.profit {
+    color: #28a745;
+}
+
+.loss {
+    color: #dc3545;
+}

@@ -1,0 +1,639 @@
+from datetime import datetime, timedelta
+from flask import Blueprint, render_template, redirect, url_for, flash, request, jsonify
+from flask_login import login_required, current_user
+from sqlalchemy import func
+
+from app import db
+from models import (
+    User, InventoryCategory, InventoryItem, Recipe, 
+    RecipeItem, WasteLog, Sale, Expense
+)
+from forms import (
+    InventoryCategoryForm, InventoryItemForm, RecipeForm, 
+    RecipeItemForm, WasteLogForm, SaleForm, ExpenseForm, DateRangeForm
+)
+from utils import get_low_stock_items, calculate_total_inventory_value, calculate_waste_stats
+
+# Create blueprints
+main_bp = Blueprint('main', __name__)
+inventory_bp = Blueprint('inventory', __name__)
+recipes_bp = Blueprint('recipes', __name__)
+waste_bp = Blueprint('waste', __name__)
+finances_bp = Blueprint('finances', __name__)
+reports_bp = Blueprint('reports', __name__)
+
+# Main routes
+@main_bp.route('/')
+def index():
+    if current_user.is_authenticated:
+        return redirect(url_for('main.dashboard'))
+    # Redirect to auth.login instead of rendering login template directly
+    return redirect(url_for('auth.login'))
+
+@main_bp.route('/dashboard')
+@login_required
+def dashboard():
+    # Get inventory statistics
+    total_items = InventoryItem.query.count()
+    total_value = calculate_total_inventory_value()
+    low_stock_items = get_low_stock_items()
+    
+    # Get recent waste logs
+    recent_waste = WasteLog.query.order_by(WasteLog.created_at.desc()).limit(5).all()
+    
+    # Get sales data for the last 7 days
+    today = datetime.now().date()
+    week_ago = today - timedelta(days=7)
+    
+    sales_data = db.session.query(
+        func.date(Sale.date).label('date'),
+        func.sum(Sale.amount).label('total')
+    ).filter(Sale.date >= week_ago).group_by(func.date(Sale.date)).all()
+    
+    sales_dates = [str(data.date) for data in sales_data]
+    sales_amounts = [float(data.total) for data in sales_data]
+    
+    # Get expense data for the last 7 days
+    expense_data = db.session.query(
+        func.date(Expense.date).label('date'),
+        func.sum(Expense.amount).label('total')
+    ).filter(Expense.date >= week_ago).group_by(func.date(Expense.date)).all()
+    
+    expense_dates = [str(data.date) for data in expense_data]
+    expense_amounts = [float(data.total) for data in expense_data]
+    
+    # Calculate waste statistics
+    waste_stats = calculate_waste_stats()
+    
+    return render_template(
+        'dashboard.html',
+        title='Dashboard',
+        total_items=total_items,
+        total_value=total_value,
+        low_stock_items=low_stock_items,
+        recent_waste=recent_waste,
+        sales_dates=sales_dates,
+        sales_amounts=sales_amounts,
+        expense_dates=expense_dates,
+        expense_amounts=expense_amounts,
+        waste_stats=waste_stats
+    )
+
+# Inventory routes
+@inventory_bp.route('/')
+@login_required
+def index():
+    categories = InventoryCategory.query.all()
+    items = InventoryItem.query.order_by(InventoryItem.name).all()
+    low_stock_items = get_low_stock_items()
+    return render_template(
+        'inventory/index.html',
+        title='Inventory',
+        categories=categories,
+        items=items,
+        low_stock_items=low_stock_items
+    )
+
+@inventory_bp.route('/category/add', methods=['GET', 'POST'])
+@login_required
+def add_category():
+    form = InventoryCategoryForm()
+    
+    if form.validate_on_submit():
+        category = InventoryCategory(
+            name=form.name.data,
+            description=form.description.data
+        )
+        db.session.add(category)
+        db.session.commit()
+        flash('Category added successfully!', 'success')
+        return redirect(url_for('inventory.index'))
+    
+    return render_template(
+        'inventory/add_category.html',
+        title='Add Category',
+        form=form
+    )
+
+@inventory_bp.route('/category/edit/<int:id>', methods=['GET', 'POST'])
+@login_required
+def edit_category(id):
+    category = InventoryCategory.query.get_or_404(id)
+    form = InventoryCategoryForm()
+    
+    if form.validate_on_submit():
+        category.name = form.name.data
+        category.description = form.description.data
+        db.session.commit()
+        flash('Category updated successfully!', 'success')
+        return redirect(url_for('inventory.index'))
+    
+    elif request.method == 'GET':
+        form.name.data = category.name
+        form.description.data = category.description
+    
+    return render_template(
+        'inventory/edit_category.html',
+        title='Edit Category',
+        form=form,
+        category=category
+    )
+
+@inventory_bp.route('/add', methods=['GET', 'POST'])
+@login_required
+def add_item():
+    form = InventoryItemForm()
+    
+    if form.validate_on_submit():
+        item = InventoryItem(
+            name=form.name.data,
+            description=form.description.data,
+            category_id=form.category_id.data,
+            unit=form.unit.data,
+            quantity=form.quantity.data,
+            par_level=form.par_level.data,
+            cost_per_unit=form.cost_per_unit.data,
+            created_by=current_user.id
+        )
+        db.session.add(item)
+        db.session.commit()
+        flash('Inventory item added successfully!', 'success')
+        return redirect(url_for('inventory.index'))
+    
+    return render_template(
+        'inventory/add.html',
+        title='Add Inventory Item',
+        form=form
+    )
+
+@inventory_bp.route('/edit/<int:id>', methods=['GET', 'POST'])
+@login_required
+def edit_item(id):
+    item = InventoryItem.query.get_or_404(id)
+    form = InventoryItemForm()
+    
+    if form.validate_on_submit():
+        item.name = form.name.data
+        item.description = form.description.data
+        item.category_id = form.category_id.data
+        item.unit = form.unit.data
+        item.quantity = form.quantity.data
+        item.par_level = form.par_level.data
+        item.cost_per_unit = form.cost_per_unit.data
+        db.session.commit()
+        flash('Inventory item updated successfully!', 'success')
+        return redirect(url_for('inventory.index'))
+    
+    elif request.method == 'GET':
+        form.name.data = item.name
+        form.description.data = item.description
+        form.category_id.data = item.category_id
+        form.unit.data = item.unit
+        form.quantity.data = item.quantity
+        form.par_level.data = item.par_level
+        form.cost_per_unit.data = item.cost_per_unit
+    
+    return render_template(
+        'inventory/edit.html',
+        title='Edit Inventory Item',
+        form=form,
+        item=item
+    )
+
+@inventory_bp.route('/delete/<int:id>', methods=['POST'])
+@login_required
+def delete_item(id):
+    item = InventoryItem.query.get_or_404(id)
+    db.session.delete(item)
+    db.session.commit()
+    flash('Inventory item deleted successfully!', 'success')
+    return redirect(url_for('inventory.index'))
+
+# Recipe routes
+@recipes_bp.route('/')
+@login_required
+def index():
+    recipes = Recipe.query.order_by(Recipe.name).all()
+    return render_template(
+        'recipes/index.html',
+        title='Recipes',
+        recipes=recipes
+    )
+
+@recipes_bp.route('/add', methods=['GET', 'POST'])
+@login_required
+def add_recipe():
+    form = RecipeForm()
+    
+    if form.validate_on_submit():
+        recipe = Recipe(
+            name=form.name.data,
+            description=form.description.data,
+            created_by=current_user.id
+        )
+        db.session.add(recipe)
+        db.session.commit()
+        flash('Recipe added successfully! Now add ingredients to your recipe.', 'success')
+        return redirect(url_for('recipes.edit_recipe', id=recipe.id))
+    
+    return render_template(
+        'recipes/add.html',
+        title='Add Recipe',
+        form=form
+    )
+
+@recipes_bp.route('/edit/<int:id>', methods=['GET', 'POST'])
+@login_required
+def edit_recipe(id):
+    recipe = Recipe.query.get_or_404(id)
+    recipe_form = RecipeForm()
+    item_form = RecipeItemForm()
+    item_form.recipe_id.data = recipe.id
+    
+    if recipe_form.validate_on_submit():
+        recipe.name = recipe_form.name.data
+        recipe.description = recipe_form.description.data
+        db.session.commit()
+        flash('Recipe updated successfully!', 'success')
+        return redirect(url_for('recipes.edit_recipe', id=recipe.id))
+    
+    elif request.method == 'GET':
+        recipe_form.name.data = recipe.name
+        recipe_form.description.data = recipe.description
+    
+    return render_template(
+        'recipes/edit.html',
+        title='Edit Recipe',
+        recipe=recipe,
+        recipe_form=recipe_form,
+        item_form=item_form
+    )
+
+@recipes_bp.route('/add_item', methods=['POST'])
+@login_required
+def add_recipe_item():
+    form = RecipeItemForm()
+    
+    if form.validate_on_submit():
+        recipe_item = RecipeItem(
+            recipe_id=form.recipe_id.data,
+            inventory_item_id=form.inventory_item_id.data,
+            quantity=form.quantity.data
+        )
+        db.session.add(recipe_item)
+        db.session.commit()
+        flash('Ingredient added to recipe!', 'success')
+    else:
+        flash('Error adding ingredient to recipe!', 'danger')
+        
+    return redirect(url_for('recipes.edit_recipe', id=form.recipe_id.data))
+
+@recipes_bp.route('/delete_item/<int:id>', methods=['POST'])
+@login_required
+def delete_recipe_item(id):
+    recipe_item = RecipeItem.query.get_or_404(id)
+    recipe_id = recipe_item.recipe_id
+    db.session.delete(recipe_item)
+    db.session.commit()
+    flash('Ingredient removed from recipe!', 'success')
+    return redirect(url_for('recipes.edit_recipe', id=recipe_id))
+
+@recipes_bp.route('/delete/<int:id>', methods=['POST'])
+@login_required
+def delete_recipe(id):
+    recipe = Recipe.query.get_or_404(id)
+    db.session.delete(recipe)
+    db.session.commit()
+    flash('Recipe deleted successfully!', 'success')
+    return redirect(url_for('recipes.index'))
+
+# Waste routes
+@waste_bp.route('/')
+@login_required
+def index():
+    waste_logs = WasteLog.query.order_by(WasteLog.created_at.desc()).all()
+    return render_template(
+        'waste/index.html',
+        title='Waste Tracking',
+        waste_logs=waste_logs
+    )
+
+@waste_bp.route('/add', methods=['GET', 'POST'])
+@login_required
+def add_waste():
+    form = WasteLogForm()
+    
+    if form.validate_on_submit():
+        inventory_item = InventoryItem.query.get(form.inventory_item_id.data)
+        
+        # Check if there's enough inventory to waste
+        if inventory_item.quantity < form.quantity.data:
+            flash(f'Error: Cannot waste more than available inventory. Current quantity: {inventory_item.quantity} {inventory_item.unit}', 'danger')
+            return render_template('waste/add.html', title='Log Waste', form=form)
+        
+        waste_log = WasteLog(
+            inventory_item_id=form.inventory_item_id.data,
+            quantity=form.quantity.data,
+            reason=form.reason.data,
+            created_by=current_user.id
+        )
+        
+        # Reduce inventory quantity
+        inventory_item.quantity -= form.quantity.data
+        
+        db.session.add(waste_log)
+        db.session.commit()
+        flash('Waste logged successfully!', 'success')
+        return redirect(url_for('waste.index'))
+    
+    return render_template(
+        'waste/add.html',
+        title='Log Waste',
+        form=form
+    )
+
+@waste_bp.route('/delete/<int:id>', methods=['POST'])
+@login_required
+def delete_waste(id):
+    waste_log = WasteLog.query.get_or_404(id)
+    db.session.delete(waste_log)
+    db.session.commit()
+    flash('Waste log deleted successfully!', 'success')
+    return redirect(url_for('waste.index'))
+
+# Finance routes
+@finances_bp.route('/sales')
+@login_required
+def sales():
+    sales = Sale.query.order_by(Sale.date.desc()).all()
+    form = SaleForm()
+    form.date.data = datetime.now().date()
+    
+    return render_template(
+        'finances/sales.html',
+        title='Sales',
+        sales=sales,
+        form=form
+    )
+
+@finances_bp.route('/add_sale', methods=['POST'])
+@login_required
+def add_sale():
+    form = SaleForm()
+    
+    if form.validate_on_submit():
+        sale = Sale(
+            date=form.date.data,
+            amount=form.amount.data,
+            description=form.description.data,
+            category=form.category.data,
+            created_by=current_user.id
+        )
+        db.session.add(sale)
+        db.session.commit()
+        flash('Sale recorded successfully!', 'success')
+    else:
+        flash('Error recording sale!', 'danger')
+        
+    return redirect(url_for('finances.sales'))
+
+@finances_bp.route('/delete_sale/<int:id>', methods=['POST'])
+@login_required
+def delete_sale(id):
+    sale = Sale.query.get_or_404(id)
+    db.session.delete(sale)
+    db.session.commit()
+    flash('Sale deleted successfully!', 'success')
+    return redirect(url_for('finances.sales'))
+
+@finances_bp.route('/expenses')
+@login_required
+def expenses():
+    expenses = Expense.query.order_by(Expense.date.desc()).all()
+    form = ExpenseForm()
+    form.date.data = datetime.now().date()
+    
+    return render_template(
+        'finances/expenses.html',
+        title='Expenses',
+        expenses=expenses,
+        form=form
+    )
+
+@finances_bp.route('/add_expense', methods=['POST'])
+@login_required
+def add_expense():
+    form = ExpenseForm()
+    
+    if form.validate_on_submit():
+        expense = Expense(
+            date=form.date.data,
+            amount=form.amount.data,
+            description=form.description.data,
+            category=form.category.data,
+            created_by=current_user.id
+        )
+        db.session.add(expense)
+        db.session.commit()
+        flash('Expense recorded successfully!', 'success')
+    else:
+        flash('Error recording expense!', 'danger')
+        
+    return redirect(url_for('finances.expenses'))
+
+@finances_bp.route('/delete_expense/<int:id>', methods=['POST'])
+@login_required
+def delete_expense(id):
+    expense = Expense.query.get_or_404(id)
+    db.session.delete(expense)
+    db.session.commit()
+    flash('Expense deleted successfully!', 'success')
+    return redirect(url_for('finances.expenses'))
+
+# Report routes
+@reports_bp.route('/inventory')
+@login_required
+def inventory():
+    categories = InventoryCategory.query.all()
+    items = InventoryItem.query.all()
+    total_value = calculate_total_inventory_value()
+    low_stock_items = get_low_stock_items()
+    
+    category_values = {}
+    for category in categories:
+        category_items = InventoryItem.query.filter_by(category_id=category.id).all()
+        category_values[category.name] = sum(item.quantity * item.cost_per_unit for item in category_items)
+    
+    return render_template(
+        'reports/inventory.html',
+        title='Inventory Report',
+        categories=categories,
+        items=items,
+        total_value=total_value,
+        low_stock_items=low_stock_items,
+        category_values=category_values
+    )
+
+@reports_bp.route('/sales', methods=['GET', 'POST'])
+@login_required
+def sales():
+    form = DateRangeForm()
+    
+    if form.validate_on_submit():
+        start_date = form.start_date.data
+        end_date = form.end_date.data
+    else:
+        end_date = datetime.now().date()
+        start_date = end_date - timedelta(days=30)
+        form.start_date.data = start_date
+        form.end_date.data = end_date
+    
+    # Get sales data
+    sales = Sale.query.filter(Sale.date.between(start_date, end_date)).order_by(Sale.date).all()
+    
+    # Calculate totals
+    total_sales = sum(sale.amount for sale in sales)
+    
+    # Calculate sales by category
+    sales_by_category = db.session.query(
+        Sale.category,
+        func.sum(Sale.amount).label('total')
+    ).filter(Sale.date.between(start_date, end_date)).group_by(Sale.category).all()
+    
+    # Sales by date
+    sales_by_date = db.session.query(
+        func.date(Sale.date).label('date'),
+        func.sum(Sale.amount).label('total')
+    ).filter(Sale.date.between(start_date, end_date)).group_by(func.date(Sale.date)).all()
+    
+    # Prepare chart data
+    dates = [str(data.date) for data in sales_by_date]
+    amounts = [float(data.total) for data in sales_by_date]
+    
+    return render_template(
+        'reports/sales.html',
+        title='Sales Report',
+        form=form,
+        sales=sales,
+        total_sales=total_sales,
+        sales_by_category=sales_by_category,
+        dates=dates,
+        amounts=amounts,
+        start_date=start_date,
+        end_date=end_date
+    )
+
+@reports_bp.route('/waste', methods=['GET', 'POST'])
+@login_required
+def waste():
+    form = DateRangeForm()
+    
+    if form.validate_on_submit():
+        start_date = form.start_date.data
+        end_date = form.end_date.data
+    else:
+        end_date = datetime.now().date()
+        start_date = end_date - timedelta(days=30)
+        form.start_date.data = start_date
+        form.end_date.data = end_date
+    
+    # Convert dates to datetime for comparison with created_at
+    start_datetime = datetime.combine(start_date, datetime.min.time())
+    end_datetime = datetime.combine(end_date, datetime.max.time())
+    
+    # Get waste data
+    waste_logs = WasteLog.query.filter(
+        WasteLog.created_at.between(start_datetime, end_datetime)
+    ).order_by(WasteLog.created_at).all()
+    
+    # Calculate totals
+    total_waste_cost = sum(log.cost for log in waste_logs)
+    
+    # Calculate waste by reason
+    waste_by_reason = {}
+    for log in waste_logs:
+        if log.reason not in waste_by_reason:
+            waste_by_reason[log.reason] = 0
+        waste_by_reason[log.reason] += log.cost
+    
+    # Calculate waste by item
+    waste_by_item = {}
+    for log in waste_logs:
+        item_name = log.inventory_item.name
+        if item_name not in waste_by_item:
+            waste_by_item[item_name] = 0
+        waste_by_item[item_name] += log.cost
+    
+    # Prepare chart data
+    reasons = list(waste_by_reason.keys())
+    reason_amounts = list(waste_by_reason.values())
+    
+    items = list(waste_by_item.keys())
+    item_amounts = list(waste_by_item.values())
+    
+    return render_template(
+        'reports/waste.html',
+        title='Waste Report',
+        form=form,
+        waste_logs=waste_logs,
+        total_waste_cost=total_waste_cost,
+        waste_by_reason=waste_by_reason,
+        waste_by_item=waste_by_item,
+        reasons=reasons,
+        reason_amounts=reason_amounts,
+        items=items,
+        item_amounts=item_amounts,
+        start_date=start_date,
+        end_date=end_date
+    )
+
+@reports_bp.route('/profit_loss', methods=['GET', 'POST'])
+@login_required
+def profit_loss():
+    form = DateRangeForm()
+    
+    if form.validate_on_submit():
+        start_date = form.start_date.data
+        end_date = form.end_date.data
+    else:
+        end_date = datetime.now().date()
+        start_date = end_date - timedelta(days=30)
+        form.start_date.data = start_date
+        form.end_date.data = end_date
+    
+    # Get sales data
+    sales = Sale.query.filter(Sale.date.between(start_date, end_date)).all()
+    total_sales = sum(sale.amount for sale in sales)
+    
+    # Get expense data
+    expenses = Expense.query.filter(Expense.date.between(start_date, end_date)).all()
+    total_expenses = sum(expense.amount for expense in expenses)
+    
+    # Calculate profit/loss
+    profit_loss = total_sales - total_expenses
+    
+    # Calculate expense breakdown by category
+    expenses_by_category = db.session.query(
+        Expense.category,
+        func.sum(Expense.amount).label('total')
+    ).filter(Expense.date.between(start_date, end_date)).group_by(Expense.category).all()
+    
+    # Prepare chart data
+    categories = [category.category for category in expenses_by_category]
+    category_amounts = [float(category.total) for category in expenses_by_category]
+    
+    return render_template(
+        'reports/profit_loss.html',
+        title='Profit & Loss Report',
+        form=form,
+        sales=sales,
+        expenses=expenses,
+        total_sales=total_sales,
+        total_expenses=total_expenses,
+        profit_loss=profit_loss,
+        expenses_by_category=expenses_by_category,
+        categories=categories,
+        category_amounts=category_amounts,
+        start_date=start_date,
+        end_date=end_date
+    )

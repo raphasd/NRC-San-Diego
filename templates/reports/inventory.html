@@ -1,0 +1,367 @@
+{% extends "layout.html" %}
+
+{% block title %}Inventory Report - Pizza Restaurant{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>
+        <i class="fas fa-clipboard-list"></i> Inventory Report
+    </h1>
+    <div>
+        <a href="{{ url_for('inventory.index') }}" class="btn btn-primary me-2">
+            <i class="fas fa-boxes"></i> Inventory Management
+        </a>
+        <button id="printReport" class="btn btn-secondary">
+            <i class="fas fa-print"></i> Print Report
+        </button>
+    </div>
+</div>
+
+<!-- Inventory Overview Stats -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card h-100 shadow">
+            <div class="card-body text-center">
+                <h1 class="display-4">{{ items|length }}</h1>
+                <p class="mb-0">Total Items</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100 shadow">
+            <div class="card-body text-center">
+                <h1 class="display-4">{{ categories|length }}</h1>
+                <p class="mb-0">Categories</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100 shadow">
+            <div class="card-body text-center">
+                <h1 class="display-4">${{ total_value|round(2) }}</h1>
+                <p class="mb-0">Total Value</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100 shadow text-white bg-danger">
+            <div class="card-body text-center">
+                <h1 class="display-4">{{ low_stock_items|length }}</h1>
+                <p class="mb-0">Low Stock Items</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Category Value Breakdown -->
+<div class="row mb-4">
+    <div class="col-md-7">
+        <div class="card shadow">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="fas fa-chart-pie"></i> Inventory Value by Category</h5>
+            </div>
+            <div class="card-body">
+                <div style="height: 300px;">
+                    <canvas id="categoriesChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-5">
+        <div class="card shadow h-100">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="fas fa-percentage"></i> Category Distribution</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Value</th>
+                                <th>% of Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for category_name, value in category_values.items() %}
+                            <tr>
+                                <td>{{ category_name }}</td>
+                                <td>${{ value|round(2) }}</td>
+                                <td>
+                                    {% set percentage = (value / total_value * 100) if total_value > 0 else 0 %}
+                                    {{ percentage|round(1) }}%
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Low Stock Alert Section -->
+<div class="card mb-4 shadow">
+    <div class="card-header bg-danger text-white">
+        <h5 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Low Stock Alert</h5>
+    </div>
+    <div class="card-body">
+        {% if low_stock_items %}
+        <div class="alert alert-danger">
+            <i class="fas fa-exclamation-circle"></i> The following {{ low_stock_items|length }} items are below their par levels and need to be restocked.
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Category</th>
+                        <th>Current Quantity</th>
+                        <th>Par Level</th>
+                        <th>% Below Par</th>
+                        <th>Value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in low_stock_items %}
+                    <tr>
+                        <td>{{ item.name }}</td>
+                        <td>{{ item.category.name }}</td>
+                        <td class="text-danger fw-bold">{{ item.quantity }} {{ item.unit }}</td>
+                        <td>{{ item.par_level }} {{ item.unit }}</td>
+                        <td>
+                            {% set shortage_pct = ((item.par_level - item.quantity) / item.par_level * 100) %}
+                            <div class="progress">
+                                <div class="progress-bar bg-danger" style="width: {{ shortage_pct }}%">{{ shortage_pct|round(1) }}%</div>
+                            </div>
+                        </td>
+                        <td>${{ (item.quantity * item.cost_per_unit)|round(2) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-success">
+            <i class="fas fa-check-circle"></i> All inventory items are at or above par levels.
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Full Inventory -->
+<div class="card shadow">
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="fas fa-list"></i> Complete Inventory</h5>
+        <div>
+            <input type="text" id="inventorySearch" class="form-control form-control-sm" placeholder="Search inventory...">
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover" id="inventoryTable">
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Category</th>
+                        <th>Quantity</th>
+                        <th>Par Level</th>
+                        <th>Status</th>
+                        <th>Cost/Unit</th>
+                        <th>Total Value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items|sort(attribute='name') %}
+                    <tr class="inventory-item" data-category="{{ item.category.name }}" data-name="{{ item.name }}">
+                        <td>{{ item.name }}</td>
+                        <td>{{ item.category.name }}</td>
+                        <td>{{ item.quantity }} {{ item.unit }}</td>
+                        <td>{{ item.par_level }} {{ item.unit }}</td>
+                        <td>
+                            {% if item.is_below_par() %}
+                            <span class="badge bg-danger">Low Stock</span>
+                            {% else %}
+                            <span class="badge bg-success">In Stock</span>
+                            {% endif %}
+                        </td>
+                        <td>${{ item.cost_per_unit|round(2) }}</td>
+                        <td>${{ (item.quantity * item.cost_per_unit)|round(2) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr class="table-dark">
+                        <th colspan="6" class="text-end">Total Inventory Value:</th>
+                        <th>${{ total_value|round(2) }}</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Top Items by Value -->
+<div class="card mt-4 shadow">
+    <div class="card-header bg-dark text-white">
+        <h5 class="mb-0"><i class="fas fa-chart-bar"></i> Top 10 Items by Value</h5>
+    </div>
+    <div class="card-body">
+        <div style="height: 300px;">
+            <canvas id="topItemsChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Report Date and User -->
+<div class="card mt-4 shadow">
+    <div class="card-body text-center">
+        <p class="mb-0">
+            <strong>Report Generated:</strong> {{ now().strftime('%Y-%m-%d %H:%M') }} | 
+            <strong>Generated By:</strong> {{ current_user.username }} |
+            <strong>Total Items:</strong> {{ items|length }} |
+            <strong>Total Value:</strong> ${{ total_value|round(2) }}
+        </p>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize tooltips
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+    
+    // Print report
+    document.getElementById('printReport').addEventListener('click', function() {
+        window.print();
+    });
+    
+    // Inventory search
+    const inventorySearch = document.getElementById('inventorySearch');
+    if (inventorySearch) {
+        inventorySearch.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            const inventoryItems = document.querySelectorAll('.inventory-item');
+            
+            inventoryItems.forEach(item => {
+                const itemName = item.getAttribute('data-name').toLowerCase();
+                const categoryName = item.getAttribute('data-category').toLowerCase();
+                
+                if (itemName.includes(searchTerm) || categoryName.includes(searchTerm)) {
+                    item.style.display = '';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+    }
+    
+    // Categories chart
+    const categoriesCtx = document.getElementById('categoriesChart').getContext('2d');
+    new Chart(categoriesCtx, {
+        type: 'pie',
+        data: {
+            labels: [{% for category_name in category_values.keys() %}'{{ category_name }}',{% endfor %}],
+            datasets: [{
+                data: [{% for value in category_values.values() %}{{ value }},{% endfor %}],
+                backgroundColor: [
+                    'rgba(54, 162, 235, 0.7)',
+                    'rgba(255, 99, 132, 0.7)',
+                    'rgba(255, 206, 86, 0.7)',
+                    'rgba(75, 192, 192, 0.7)',
+                    'rgba(153, 102, 255, 0.7)',
+                    'rgba(255, 159, 64, 0.7)',
+                    'rgba(199, 199, 199, 0.7)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'right'
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const label = context.label || '';
+                            const value = context.raw;
+                            const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                            const percentage = Math.round((value / total) * 100);
+                            return `${label}: $${value.toFixed(2)} (${percentage}%)`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+    
+    // Top 10 items by value
+    // First, we need to create arrays of items and their values
+    const itemsWithValues = [];
+    {% for item in items %}
+    itemsWithValues.push({
+        name: '{{ item.name }}',
+        value: {{ item.quantity * item.cost_per_unit }}
+    });
+    {% endfor %}
+    
+    // Sort by value and take top 10
+    itemsWithValues.sort((a, b) => b.value - a.value);
+    const topItems = itemsWithValues.slice(0, 10);
+    
+    const topItemsLabels = topItems.map(item => item.name);
+    const topItemsValues = topItems.map(item => item.value);
+    
+    const topItemsCtx = document.getElementById('topItemsChart').getContext('2d');
+    new Chart(topItemsCtx, {
+        type: 'bar',
+        data: {
+            labels: topItemsLabels,
+            datasets: [{
+                label: 'Item Value ($)',
+                data: topItemsValues,
+                backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            indexAxis: 'y',
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return '$' + context.raw.toFixed(2);
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return '$' + value;
+                        }
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

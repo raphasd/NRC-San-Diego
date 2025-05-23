@@ -1,0 +1,610 @@
+{% extends "layout.html" %}
+
+{% block title %}Profit & Loss Report - Pizza Restaurant{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>
+        <i class="fas fa-file-invoice-dollar"></i> Profit & Loss Report
+    </h1>
+    <div>
+        <button id="printReport" class="btn btn-secondary me-2">
+            <i class="fas fa-print"></i> Print Report
+        </button>
+        <button class="btn btn-primary" type="button" data-bs-toggle="collapse" data-bs-target="#reportFilters">
+            <i class="fas fa-filter"></i> Filter Options
+        </button>
+    </div>
+</div>
+
+<!-- Date Range Filter -->
+<div class="collapse mb-4" id="reportFilters">
+    <div class="card shadow">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0"><i class="fas fa-calendar"></i> Select Date Range</h5>
+        </div>
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('reports.profit_loss') }}">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        {{ form.start_date.label(class="form-label") }}
+                        {{ form.start_date(class="form-control", type="date") }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.end_date.label(class="form-label") }}
+                        {{ form.end_date(class="form-control", type="date") }}
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">Generate Report</button>
+                    </div>
+                </div>
+            </form>
+            <div class="mt-3">
+                <div class="btn-group w-100">
+                    <a href="{{ url_for('reports.profit_loss', start_date=(today - timedelta(days=7)).strftime('%Y-%m-%d'), end_date=today.strftime('%Y-%m-%d')) }}" class="btn btn-outline-primary">Last 7 Days</a>
+                    <a href="{{ url_for('reports.profit_loss', start_date=(today - timedelta(days=30)).strftime('%Y-%m-%d'), end_date=today.strftime('%Y-%m-%d')) }}" class="btn btn-outline-primary">Last 30 Days</a>
+                    <a href="{{ url_for('reports.profit_loss', start_date=today.replace(day=1).strftime('%Y-%m-%d'), end_date=today.strftime('%Y-%m-%d')) }}" class="btn btn-outline-primary">This Month</a>
+                    <a href="{{ url_for('reports.profit_loss', start_date=(today.replace(day=1) - timedelta(days=1)).replace(day=1).strftime('%Y-%m-%d'), end_date=(today.replace(day=1) - timedelta(days=1)).strftime('%Y-%m-%d')) }}" class="btn btn-outline-primary">Last Month</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Report Summary Alert -->
+<div class="alert {% if profit_loss >= 0 %}alert-success{% else %}alert-danger{% endif %} mb-4">
+    <i class="fas {% if profit_loss >= 0 %}fa-trophy{% else %}fa-exclamation-triangle{% endif %}"></i> 
+    For the period <strong>{{ start_date.strftime('%B %d, %Y') }}</strong> to <strong>{{ end_date.strftime('%B %d, %Y') }}</strong>, 
+    your restaurant 
+    {% if profit_loss >= 0 %}
+    made a <strong>profit of ${{ profit_loss|round(2) }}</strong>
+    {% else %}
+    had a <strong>loss of ${{ (-profit_loss)|round(2) }}</strong>
+    {% endif %}
+</div>
+
+<!-- P&L Summary Cards -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card h-100 bg-success text-white shadow">
+            <div class="card-body text-center">
+                <h1 class="display-4">${{ total_sales|round(2) }}</h1>
+                <p class="mb-0">Total Revenue</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 bg-danger text-white shadow">
+            <div class="card-body text-center">
+                <h1 class="display-4">${{ total_expenses|round(2) }}</h1>
+                <p class="mb-0">Total Expenses</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 {% if profit_loss >= 0 %}bg-success{% else %}bg-danger{% endif %} text-white shadow">
+            <div class="card-body text-center">
+                <h1 class="display-4">${{ profit_loss|abs|round(2) }}</h1>
+                <p class="mb-0">{% if profit_loss >= 0 %}Net Profit{% else %}Net Loss{% endif %}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Profit Margin & Financial Ratios -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card shadow h-100">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="fas fa-percentage"></i> Profit Margin</h5>
+            </div>
+            <div class="card-body">
+                {% set profit_margin = (profit_loss / total_sales * 100) if total_sales > 0 else 0 %}
+                <div class="text-center mb-3">
+                    <h1 class="display-4 {% if profit_margin >= 0 %}text-success{% else %}text-danger{% endif %}">
+                        {{ profit_margin|abs|round(1) }}%
+                    </h1>
+                    <p class="text-muted">{{ 'Profit Margin' if profit_margin >= 0 else 'Loss Margin' }}</p>
+                </div>
+                
+                <div class="progress mb-3" style="height: 30px;">
+                    {% if profit_margin >= 0 %}
+                    <div class="progress-bar bg-success" role="progressbar" style="width: {{ profit_margin }}%">{{ profit_margin|round(1) }}%</div>
+                    {% else %}
+                    <div class="progress-bar bg-danger" role="progressbar" style="width: {{ profit_margin|abs }}%">{{ profit_margin|abs|round(1) }}%</div>
+                    {% endif %}
+                </div>
+                
+                <div class="alert {% if profit_margin >= 15 %}alert-success{% elif profit_margin >= 0 %}alert-warning{% else %}alert-danger{% endif %}">
+                    <i class="fas {% if profit_margin >= 15 %}fa-thumbs-up{% elif profit_margin >= 0 %}fa-exclamation-circle{% else %}fa-thumbs-down{% endif %}"></i>
+                    {% if profit_margin >= 15 %}
+                    <strong>Excellent performance!</strong> Your profit margin is above industry average.
+                    {% elif profit_margin >= 10 %}
+                    <strong>Good performance.</strong> Your profit margin is in line with industry standards.
+                    {% elif profit_margin >= 5 %}
+                    <strong>Fair performance.</strong> Consider ways to increase revenue or reduce expenses.
+                    {% elif profit_margin >= 0 %}
+                    <strong>Low profit margin.</strong> Review your expenses and pricing strategy.
+                    {% else %}
+                    <strong>Operating at a loss.</strong> Immediate action required to reverse this trend.
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow h-100">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="fas fa-calculator"></i> Financial Summary</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <tbody>
+                            <tr>
+                                <th>Revenue</th>
+                                <td class="text-end text-success">${{ total_sales|round(2) }}</td>
+                            </tr>
+                            <tr>
+                                <th>Expenses</th>
+                                <td class="text-end text-danger">${{ total_expenses|round(2) }}</td>
+                            </tr>
+                            <tr>
+                                <th>Net Profit/Loss</th>
+                                <td class="text-end {% if profit_loss >= 0 %}text-success{% else %}text-danger{% endif %}">
+                                    ${{ profit_loss|round(2) }}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Profit Margin</th>
+                                <td class="text-end {% if profit_margin >= 0 %}text-success{% else %}text-danger{% endif %}">
+                                    {{ profit_margin|round(1) }}%
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Revenue per Day</th>
+                                <td class="text-end">
+                                    {% set days = (end_date - start_date).days + 1 %}
+                                    {% if days > 0 %}
+                                        ${{ (total_sales / days)|round(2) }}
+                                    {% else %}
+                                        $0.00
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Expense Ratio</th>
+                                <td class="text-end">
+                                    {% set expense_ratio = (total_expenses / total_sales * 100) if total_sales > 0 else 0 %}
+                                    {{ expense_ratio|round(1) }}%
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Revenue and Expense Trends -->
+<div class="card mb-4 shadow">
+    <div class="card-header bg-dark text-white">
+        <h5 class="mb-0"><i class="fas fa-chart-line"></i> Revenue vs Expenses</h5>
+    </div>
+    <div class="card-body">
+        <div style="height: 300px;">
+            <canvas id="revenueExpenseChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Expense Categories -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card shadow h-100">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="fas fa-chart-pie"></i> Expense Breakdown</h5>
+            </div>
+            <div class="card-body">
+                {% if expenses_by_category %}
+                <div style="height: 300px;">
+                    <canvas id="expenseCategoryChart"></canvas>
+                </div>
+                {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> No expense data available for the selected date range.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow h-100">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="fas fa-table"></i> Expense Categories</h5>
+            </div>
+            <div class="card-body">
+                {% if expenses_by_category %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Amount</th>
+                                <th>% of Expenses</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for category in expenses_by_category %}
+                            <tr>
+                                <td>{{ category.category }}</td>
+                                <td>${{ category.total|round(2) }}</td>
+                                <td>
+                                    {% set percentage = (category.total / total_expenses * 100) if total_expenses > 0 else 0 %}
+                                    <div class="progress">
+                                        <div class="progress-bar bg-danger" style="width: {{ percentage }}%">{{ percentage|round(1) }}%</div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-dark">
+                                <th>Total</th>
+                                <th>${{ total_expenses|round(2) }}</th>
+                                <th>100%</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> No expense data available for the selected date range.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Detailed Statements -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card shadow h-100">
+            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-money-bill-wave"></i> Revenue Details</h5>
+                <button class="btn btn-sm btn-outline-light" type="button" data-bs-toggle="collapse" data-bs-target="#revenueDetails">
+                    <i class="fas fa-plus"></i> Expand
+                </button>
+            </div>
+            <div class="collapse" id="revenueDetails">
+                <div class="card-body">
+                    {% if sales %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Category</th>
+                                    <th>Amount</th>
+                                    <th>Description</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for sale in sales|sort(attribute='date', reverse=true) %}
+                                <tr>
+                                    <td>{{ sale.date.strftime('%Y-%m-%d') }}</td>
+                                    <td><span class="badge bg-success">{{ sale.category }}</span></td>
+                                    <td>${{ sale.amount|round(2) }}</td>
+                                    <td>{{ sale.description or 'N/A' }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr class="table-dark">
+                                    <th colspan="2" class="text-end">Total:</th>
+                                    <th>${{ total_sales|round(2) }}</th>
+                                    <th></th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> No revenue data available for the selected date range.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow h-100">
+            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-receipt"></i> Expense Details</h5>
+                <button class="btn btn-sm btn-outline-light" type="button" data-bs-toggle="collapse" data-bs-target="#expenseDetails">
+                    <i class="fas fa-plus"></i> Expand
+                </button>
+            </div>
+            <div class="collapse" id="expenseDetails">
+                <div class="card-body">
+                    {% if expenses %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Category</th>
+                                    <th>Amount</th>
+                                    <th>Description</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for expense in expenses|sort(attribute='date', reverse=true) %}
+                                <tr>
+                                    <td>{{ expense.date.strftime('%Y-%m-%d') }}</td>
+                                    <td><span class="badge bg-danger">{{ expense.category }}</span></td>
+                                    <td>${{ expense.amount|round(2) }}</td>
+                                    <td>{{ expense.description or 'N/A' }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr class="table-dark">
+                                    <th colspan="2" class="text-end">Total:</th>
+                                    <th>${{ total_expenses|round(2) }}</th>
+                                    <th></th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> No expense data available for the selected date range.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Export Options -->
+<div class="card mt-4 shadow">
+    <div class="card-header bg-dark text-white">
+        <h5 class="mb-0"><i class="fas fa-download"></i> Export Options</h5>
+    </div>
+    <div class="card-body text-center">
+        <div class="btn-group">
+            <button id="exportCSV" class="btn btn-outline-primary">
+                <i class="fas fa-file-csv"></i> Export as CSV
+            </button>
+            <button id="exportPDF" class="btn btn-outline-danger">
+                <i class="fas fa-file-pdf"></i> Export as PDF
+            </button>
+            <button id="printReportBtn" class="btn btn-outline-secondary">
+                <i class="fas fa-print"></i> Print Report
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Report Date and User -->
+<div class="card mt-4 shadow">
+    <div class="card-body text-center">
+        <p class="mb-0">
+            <strong>Report Generated:</strong> {{ now().strftime('%Y-%m-%d %H:%M') }} | 
+            <strong>Generated By:</strong> {{ current_user.username }} |
+            <strong>Date Range:</strong> {{ start_date.strftime('%Y-%m-%d') }} to {{ end_date.strftime('%Y-%m-%d') }}
+        </p>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize tooltips
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+    
+    // Print report
+    document.getElementById('printReport').addEventListener('click', function() {
+        window.print();
+    });
+    
+    document.getElementById('printReportBtn').addEventListener('click', function() {
+        window.print();
+    });
+    
+    // Revenue vs Expense Chart
+    const revenueExpenseChart = document.getElementById('revenueExpenseChart');
+    if (revenueExpenseChart) {
+        // Gather sales data by date
+        const salesByDate = {};
+        {% for sale in sales %}
+        const saleDate = '{{ sale.date.strftime("%Y-%m-%d") }}';
+        if (saleDate in salesByDate) {
+            salesByDate[saleDate] += {{ sale.amount }};
+        } else {
+            salesByDate[saleDate] = {{ sale.amount }};
+        }
+        {% endfor %}
+        
+        // Gather expense data by date
+        const expensesByDate = {};
+        {% for expense in expenses %}
+        const expenseDate = '{{ expense.date.strftime("%Y-%m-%d") }}';
+        if (expenseDate in expensesByDate) {
+            expensesByDate[expenseDate] += {{ expense.amount }};
+        } else {
+            expensesByDate[expenseDate] = {{ expense.amount }};
+        }
+        {% endfor %}
+        
+        // Get all unique dates
+        const allDates = new Set([...Object.keys(salesByDate), ...Object.keys(expensesByDate)]);
+        const sortedDates = Array.from(allDates).sort();
+        
+        // Prepare the data for the chart
+        const salesData = [];
+        const expenseData = [];
+        const profitData = [];
+        
+        sortedDates.forEach(date => {
+            const sales = salesByDate[date] || 0;
+            const expenses = expensesByDate[date] || 0;
+            const profit = sales - expenses;
+            
+            salesData.push(sales);
+            expenseData.push(expenses);
+            profitData.push(profit);
+        });
+        
+        const ctx = revenueExpenseChart.getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: sortedDates,
+                datasets: [
+                    {
+                        label: 'Revenue',
+                        data: salesData,
+                        backgroundColor: 'rgba(40, 167, 69, 0.7)',
+                        borderColor: 'rgba(40, 167, 69, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'Expenses',
+                        data: expenseData,
+                        backgroundColor: 'rgba(220, 53, 69, 0.7)',
+                        borderColor: 'rgba(220, 53, 69, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'Profit/Loss',
+                        data: profitData,
+                        type: 'line',
+                        fill: false,
+                        borderColor: 'rgba(0, 123, 255, 1)',
+                        tension: 0.1
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '$' + value;
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.dataset.label + ': $' + context.raw.toFixed(2);
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    // Expense Category Chart
+    const expenseCategoryChart = document.getElementById('expenseCategoryChart');
+    if (expenseCategoryChart) {
+        const categories = [];
+        const categoryAmounts = [];
+        
+        {% for category in expenses_by_category %}
+        categories.push('{{ category.category }}');
+        categoryAmounts.push({{ category.total }});
+        {% endfor %}
+        
+        if (categories.length > 0) {
+            const ctx = expenseCategoryChart.getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: categories,
+                    datasets: [{
+                        data: categoryAmounts,
+                        backgroundColor: [
+                            'rgba(220, 53, 69, 0.7)',
+                            'rgba(255, 193, 7, 0.7)',
+                            'rgba(13, 110, 253, 0.7)',
+                            'rgba(40, 167, 69, 0.7)',
+                            'rgba(111, 66, 193, 0.7)',
+                            'rgba(23, 162, 184, 0.7)',
+                            'rgba(108, 117, 125, 0.7)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.raw;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = Math.round((value / total) * 100);
+                                    return `${label}: $${value.toFixed(2)} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    }
+    
+    // Export as CSV
+    document.getElementById('exportCSV').addEventListener('click', function() {
+        // Create a CSV content
+        let csv = 'Profit & Loss Report\n';
+        csv += 'Date Range: {{ start_date.strftime("%Y-%m-%d") }} to {{ end_date.strftime("%Y-%m-%d") }}\n\n';
+        
+        csv += 'Summary\n';
+        csv += 'Revenue,${{ total_sales|round(2) }}\n';
+        csv += 'Expenses,${{ total_expenses|round(2) }}\n';
+        csv += 'Profit/Loss,${{ profit_loss|round(2) }}\n';
+        csv += 'Profit Margin,{{ profit_margin|round(1) }}%\n\n';
+        
+        csv += 'Expense Categories\n';
+        csv += 'Category,Amount,Percentage\n';
+        {% for category in expenses_by_category %}
+        csv += '{{ category.category }},${{ category.total|round(2) }},{{ (category.total / total_expenses * 100)|round(1) if total_expenses > 0 else 0 }}%\n';
+        {% endfor %}
+        
+        // Create and download CSV file
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.setAttribute('href', url);
+        link.setAttribute('download', 'profit_loss_report_{{ start_date.strftime("%Y-%m-%d") }}_to_{{ end_date.strftime("%Y-%m-%d") }}.csv');
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    });
+});
+</script>
+{% endblock %}

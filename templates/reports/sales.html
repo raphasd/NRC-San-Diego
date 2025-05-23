@@ -1,0 +1,457 @@
+{% extends "layout.html" %}
+
+{% block title %}Sales Report - Pizza Restaurant{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>
+        <i class="fas fa-chart-line"></i> Sales Report
+    </h1>
+    <div>
+        <button id="printReport" class="btn btn-secondary me-2">
+            <i class="fas fa-print"></i> Print Report
+        </button>
+        <button class="btn btn-success" type="button" data-bs-toggle="collapse" data-bs-target="#reportFilters">
+            <i class="fas fa-filter"></i> Filter Options
+        </button>
+    </div>
+</div>
+
+<!-- Date Range Filter -->
+<div class="collapse mb-4" id="reportFilters">
+    <div class="card shadow">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0"><i class="fas fa-calendar"></i> Select Date Range</h5>
+        </div>
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('reports.sales') }}">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        {{ form.start_date.label(class="form-label") }}
+                        {{ form.start_date(class="form-control", type="date") }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form.end_date.label(class="form-label") }}
+                        {{ form.end_date(class="form-control", type="date") }}
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">Generate Report</button>
+                    </div>
+                </div>
+            </form>
+            <div class="mt-3">
+                <div class="btn-group w-100">
+                    <a href="{{ url_for('reports.sales', start_date=(today - timedelta(days=7)).strftime('%Y-%m-%d'), end_date=today.strftime('%Y-%m-%d')) }}" class="btn btn-outline-primary">Last 7 Days</a>
+                    <a href="{{ url_for('reports.sales', start_date=(today - timedelta(days=30)).strftime('%Y-%m-%d'), end_date=today.strftime('%Y-%m-%d')) }}" class="btn btn-outline-primary">Last 30 Days</a>
+                    <a href="{{ url_for('reports.sales', start_date=today.replace(day=1).strftime('%Y-%m-%d'), end_date=today.strftime('%Y-%m-%d')) }}" class="btn btn-outline-primary">This Month</a>
+                    <a href="{{ url_for('reports.sales', start_date=(today.replace(day=1) - timedelta(days=1)).replace(day=1).strftime('%Y-%m-%d'), end_date=(today.replace(day=1) - timedelta(days=1)).strftime('%Y-%m-%d')) }}" class="btn btn-outline-primary">Last Month</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Report Summary Alert -->
+<div class="alert alert-info mb-4">
+    <i class="fas fa-info-circle"></i> Showing sales data from <strong>{{ start_date.strftime('%B %d, %Y') }}</strong> to <strong>{{ end_date.strftime('%B %d, %Y') }}</strong>
+</div>
+
+<!-- Sales Summary Stats -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card h-100 bg-success text-white shadow">
+            <div class="card-body text-center">
+                <h1 class="display-4">${{ total_sales|round(2) }}</h1>
+                <p class="mb-0">Total Sales</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100 shadow">
+            <div class="card-body text-center">
+                <h1 class="display-4">{{ sales|length }}</h1>
+                <p class="mb-0">Transactions</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100 shadow">
+            <div class="card-body text-center">
+                <h1 class="display-4">
+                    {% if sales %}
+                        ${{ (total_sales / sales|length)|round(2) }}
+                    {% else %}
+                        $0.00
+                    {% endif %}
+                </h1>
+                <p class="mb-0">Average Sale</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100 shadow">
+            <div class="card-body text-center">
+                <h1 class="display-4">
+                    {% if sales %}
+                        {% set max_sale = namespace(value=0) %}
+                        {% for sale in sales %}
+                            {% if sale.amount > max_sale.value %}
+                                {% set max_sale.value = sale.amount %}
+                            {% endif %}
+                        {% endfor %}
+                        ${{ max_sale.value|round(2) }}
+                    {% else %}
+                        $0.00
+                    {% endif %}
+                </h1>
+                <p class="mb-0">Highest Sale</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sales Trend Chart -->
+<div class="card mb-4 shadow">
+    <div class="card-header bg-dark text-white">
+        <h5 class="mb-0"><i class="fas fa-chart-line"></i> Sales Trend</h5>
+    </div>
+    <div class="card-body">
+        {% if dates and amounts %}
+        <div style="height: 300px;">
+            <canvas id="salesTrendChart" data-dates="{{ dates|tojson }}" data-amounts="{{ amounts|tojson }}"></canvas>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> No sales data available for the selected date range.
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Sales by Category -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card shadow h-100">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="fas fa-chart-pie"></i> Sales by Category</h5>
+            </div>
+            <div class="card-body">
+                {% if sales_by_category %}
+                <div style="height: 250px;">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+                {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> No category data available for the selected date range.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow h-100">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="fas fa-table"></i> Category Breakdown</h5>
+            </div>
+            <div class="card-body">
+                {% if sales_by_category %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Amount</th>
+                                <th>% of Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for category in sales_by_category %}
+                            <tr>
+                                <td>{{ category.category }}</td>
+                                <td>${{ category.total|round(2) }}</td>
+                                <td>
+                                    {% set percentage = (category.total / total_sales * 100) if total_sales > 0 else 0 %}
+                                    <div class="progress">
+                                        <div class="progress-bar bg-success" style="width: {{ percentage }}%">{{ percentage|round(1) }}%</div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> No category data available for the selected date range.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sales Transactions -->
+<div class="card shadow">
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="fas fa-list"></i> Sales Transactions</h5>
+        <div>
+            <input type="text" id="salesSearch" class="form-control form-control-sm" placeholder="Search transactions...">
+        </div>
+    </div>
+    <div class="card-body">
+        {% if sales %}
+        <div class="table-responsive">
+            <table class="table table-hover" id="salesTable">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Amount</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th>Recorded By</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sale in sales|sort(attribute='date', reverse=true) %}
+                    <tr class="sale-entry" data-category="{{ sale.category }}" data-description="{{ sale.description or '' }}">
+                        <td>{{ sale.date.strftime('%Y-%m-%d') }}</td>
+                        <td>${{ sale.amount|round(2) }}</td>
+                        <td><span class="badge bg-success">{{ sale.category }}</span></td>
+                        <td>{{ sale.description or 'N/A' }}</td>
+                        <td>{{ sale.creator.username }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr class="table-dark">
+                        <th colspan="1" class="text-end">Total:</th>
+                        <th>${{ total_sales|round(2) }}</th>
+                        <th colspan="3"></th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> No sales data available for the selected date range.
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Export Options -->
+<div class="card mt-4 shadow">
+    <div class="card-header bg-dark text-white">
+        <h5 class="mb-0"><i class="fas fa-download"></i> Export Options</h5>
+    </div>
+    <div class="card-body text-center">
+        <div class="btn-group">
+            <button id="exportCSV" class="btn btn-outline-primary">
+                <i class="fas fa-file-csv"></i> Export as CSV
+            </button>
+            <button id="exportPDF" class="btn btn-outline-danger">
+                <i class="fas fa-file-pdf"></i> Export as PDF
+            </button>
+            <button id="printReport" class="btn btn-outline-secondary">
+                <i class="fas fa-print"></i> Print Report
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Report Date and User -->
+<div class="card mt-4 shadow">
+    <div class="card-body text-center">
+        <p class="mb-0">
+            <strong>Report Generated:</strong> {{ now().strftime('%Y-%m-%d %H:%M') }} | 
+            <strong>Generated By:</strong> {{ current_user.username }} |
+            <strong>Date Range:</strong> {{ start_date.strftime('%Y-%m-%d') }} to {{ end_date.strftime('%Y-%m-%d') }}
+        </p>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize tooltips
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+    
+    // Print report
+    const printButtons = document.querySelectorAll('#printReport');
+    printButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            window.print();
+        });
+    });
+    
+    // Sales search
+    const salesSearch = document.getElementById('salesSearch');
+    if (salesSearch) {
+        salesSearch.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            const saleEntries = document.querySelectorAll('.sale-entry');
+            
+            saleEntries.forEach(entry => {
+                const category = entry.getAttribute('data-category').toLowerCase();
+                const description = entry.getAttribute('data-description').toLowerCase();
+                const date = entry.cells[0].textContent.toLowerCase();
+                
+                if (category.includes(searchTerm) || description.includes(searchTerm) || date.includes(searchTerm)) {
+                    entry.style.display = '';
+                } else {
+                    entry.style.display = 'none';
+                }
+            });
+        });
+    }
+    
+    // Export as CSV
+    document.getElementById('exportCSV').addEventListener('click', function() {
+        // Get table data
+        const table = document.getElementById('salesTable');
+        if (!table) return;
+        
+        let csv = [];
+        // Header row
+        const headerRow = [];
+        const headerCells = table.querySelectorAll('thead th');
+        headerCells.forEach(cell => {
+            headerRow.push('"' + cell.textContent.trim() + '"');
+        });
+        csv.push(headerRow.join(','));
+        
+        // Data rows
+        const rows = table.querySelectorAll('tbody tr:not([style*="display: none"])');
+        rows.forEach(row => {
+            const rowData = [];
+            const cells = row.querySelectorAll('td');
+            cells.forEach(cell => {
+                rowData.push('"' + cell.textContent.trim().replace(/"/g, '""') + '"');
+            });
+            csv.push(rowData.join(','));
+        });
+        
+        // Create and download CSV file
+        const csvContent = csv.join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.setAttribute('href', url);
+        link.setAttribute('download', 'sales_report_{{ start_date.strftime("%Y-%m-%d") }}_to_{{ end_date.strftime("%Y-%m-%d") }}.csv');
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    });
+    
+    // Sales Trend Chart
+    const salesTrendChart = document.getElementById('salesTrendChart');
+    if (salesTrendChart) {
+        const dates = JSON.parse(salesTrendChart.getAttribute('data-dates'));
+        const amounts = JSON.parse(salesTrendChart.getAttribute('data-amounts'));
+        
+        if (dates && amounts && dates.length > 0) {
+            const ctx = salesTrendChart.getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: dates,
+                    datasets: [{
+                        label: 'Daily Sales',
+                        data: amounts,
+                        backgroundColor: 'rgba(40, 167, 69, 0.2)',
+                        borderColor: 'rgba(40, 167, 69, 1)',
+                        borderWidth: 2,
+                        tension: 0.1,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + value;
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return '$' + context.raw.toFixed(2);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    }
+    
+    // Category Chart
+    const categoryChart = document.getElementById('categoryChart');
+    if (categoryChart) {
+        const categories = [];
+        const categoryAmounts = [];
+        
+        {% for category in sales_by_category %}
+        categories.push('{{ category.category }}');
+        categoryAmounts.push({{ category.total }});
+        {% endfor %}
+        
+        if (categories.length > 0) {
+            const ctx = categoryChart.getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: categories,
+                    datasets: [{
+                        data: categoryAmounts,
+                        backgroundColor: [
+                            'rgba(40, 167, 69, 0.7)',
+                            'rgba(255, 193, 7, 0.7)',
+                            'rgba(13, 110, 253, 0.7)',
+                            'rgba(220, 53, 69, 0.7)',
+                            'rgba(111, 66, 193, 0.7)',
+                            'rgba(23, 162, 184, 0.7)',
+                            'rgba(108, 117, 125, 0.7)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.raw;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = Math.round((value / total) * 100);
+                                    return `${label}: $${value.toFixed(2)} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    }
+});
+</script>
+{% endblock %}

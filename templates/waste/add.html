@@ -1,0 +1,279 @@
+{% extends "layout.html" %}
+
+{% block title %}Log Waste - Pizza Restaurant{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>
+        <i class="fas fa-plus-circle"></i> Log New Waste
+    </h1>
+    <a href="{{ url_for('waste.index') }}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back to Waste Logs
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">Waste Details</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('waste.add_waste') }}">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form.inventory_item_id.label(class="form-label") }}
+                            {% if form.inventory_item_id.errors %}
+                                {{ form.inventory_item_id(class="form-select is-invalid") }}
+                                <div class="invalid-feedback">
+                                    {% for error in form.inventory_item_id.errors %}
+                                        <span>{{ error }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                {{ form.inventory_item_id(class="form-select") }}
+                                {% if not form.inventory_item_id.choices %}
+                                <div class="mt-2">
+                                    <div class="alert alert-warning">
+                                        <i class="fas fa-exclamation-triangle"></i> No inventory items available. 
+                                        <a href="{{ url_for('inventory.add_item') }}">Add items to your inventory</a> first.
+                                    </div>
+                                </div>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.quantity.label(class="form-label") }}
+                            {% if form.quantity.errors %}
+                                {{ form.quantity(class="form-control is-invalid", type="number", step="0.01") }}
+                                <div class="invalid-feedback">
+                                    {% for error in form.quantity.errors %}
+                                        <span>{{ error }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                {{ form.quantity(class="form-control", type="number", step="0.01", min="0.01") }}
+                            {% endif %}
+                            <div class="form-text" id="itemQuantityInfo"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.reason.label(class="form-label") }}
+                        {% if form.reason.errors %}
+                            {{ form.reason(class="form-control is-invalid") }}
+                            <div class="invalid-feedback">
+                                {% for error in form.reason.errors %}
+                                    <span>{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            {{ form.reason(class="form-control", list="reasonSuggestions") }}
+                            <datalist id="reasonSuggestions">
+                                <option value="Expired">
+                                <option value="Spoiled">
+                                <option value="Damaged">
+                                <option value="Preparation Error">
+                                <option value="Customer Return">
+                                <option value="Quality Control">
+                                <option value="Overproduction">
+                                <option value="Staff Meal">
+                                <option value="Spilled">
+                                <option value="Other">
+                            </datalist>
+                        {% endif %}
+                        <div class="form-text">Specify why this item is being wasted</div>
+                    </div>
+                    
+                    <div class="mb-3" id="costPreviewContainer" style="display: none;">
+                        <label class="form-label">Estimated Cost of Waste:</label>
+                        <div class="alert alert-danger" id="costPreview">$0.00</div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('waste.index') }}" class="btn btn-secondary me-md-2">Cancel</a>
+                        {{ form.submit(class="btn btn-warning") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card mb-4 shadow">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> Common Waste Reasons</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    <a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center reason-item" data-reason="Expired">
+                        <div>
+                            <h6 class="mb-0">Expired</h6>
+                            <small class="text-muted">Items past their usable date</small>
+                        </div>
+                        <span class="badge bg-primary rounded-pill">
+                            <i class="fas fa-calendar-times"></i>
+                        </span>
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center reason-item" data-reason="Spoiled">
+                        <div>
+                            <h6 class="mb-0">Spoiled</h6>
+                            <small class="text-muted">Items that went bad before expiration</small>
+                        </div>
+                        <span class="badge bg-danger rounded-pill">
+                            <i class="fas fa-biohazard"></i>
+                        </span>
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center reason-item" data-reason="Preparation Error">
+                        <div>
+                            <h6 class="mb-0">Preparation Error</h6>
+                            <small class="text-muted">Mistakes during food preparation</small>
+                        </div>
+                        <span class="badge bg-warning rounded-pill">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </span>
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center reason-item" data-reason="Overproduction">
+                        <div>
+                            <h6 class="mb-0">Overproduction</h6>
+                            <small class="text-muted">Made too much, couldn't sell</small>
+                        </div>
+                        <span class="badge bg-info rounded-pill">
+                            <i class="fas fa-chart-line"></i>
+                        </span>
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center reason-item" data-reason="Damaged">
+                        <div>
+                            <h6 class="mb-0">Damaged</h6>
+                            <small class="text-muted">Physical damage to items</small>
+                        </div>
+                        <span class="badge bg-secondary rounded-pill">
+                            <i class="fas fa-hammer"></i>
+                        </span>
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card shadow">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-lightbulb"></i> Tips to Reduce Waste</h5>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item">Use FIFO (First In, First Out) for inventory</li>
+                    <li class="list-group-item">Store perishables properly at correct temperatures</li>
+                    <li class="list-group-item">Train staff on proper portioning</li>
+                    <li class="list-group-item">Forecast demand to avoid overproduction</li>
+                    <li class="list-group-item">Use prep lists to minimize excess preparation</li>
+                </ul>
+                <div class="mt-3">
+                    <img src="https://pixabay.com/get/ga2ba397d2c1c51ecd3e783c2a4012fcc26af9f5f7d7ecf8dcf027c4d9d3cf8adc2d8807eab8296e1f4d1750bdcd50fd43ec133713610bb3cd6da37fca786c204_1280.jpg" 
+                        alt="Inventory Management" class="img-fluid rounded">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle item selection to show available quantity
+    const inventoryItemSelect = document.getElementById('inventory_item_id');
+    const quantityInput = document.getElementById('quantity');
+    const itemQuantityInfo = document.getElementById('itemQuantityInfo');
+    const costPreviewContainer = document.getElementById('costPreviewContainer');
+    const costPreview = document.getElementById('costPreview');
+    
+    // Set up reason quick selection
+    const reasonItems = document.querySelectorAll('.reason-item');
+    const reasonInput = document.getElementById('reason');
+    
+    reasonItems.forEach(item => {
+        item.addEventListener('click', function(e) {
+            e.preventDefault();
+            const reason = this.getAttribute('data-reason');
+            reasonInput.value = reason;
+            
+            // Highlight the selected reason
+            reasonItems.forEach(ri => ri.classList.remove('active'));
+            this.classList.add('active');
+        });
+    });
+    
+    if (inventoryItemSelect && quantityInput) {
+        // Create a dictionary of item quantities and costs
+        const itemDetails = {};
+        
+        {% for choice in form.inventory_item_id.choices %}
+        itemDetails[{{ choice[0] }}] = {
+            name: "{{ choice[1].split('(')[0]|trim }}",
+            unit: "{{ choice[1].split('(')[1].split(')')[0] }}",
+            quantity: {{ choice[0]|attr('inventory_item')|attr('quantity') }},
+            cost: {{ choice[0]|attr('inventory_item')|attr('cost_per_unit') }}
+        };
+        {% endfor %}
+        
+        // Update the display when an item is selected
+        inventoryItemSelect.addEventListener('change', function() {
+            const selectedItemId = parseInt(this.value);
+            
+            if (selectedItemId && itemDetails[selectedItemId]) {
+                const item = itemDetails[selectedItemId];
+                itemQuantityInfo.textContent = `Available: ${item.quantity} ${item.unit}`;
+                itemQuantityInfo.classList.remove('text-danger');
+                
+                // Set the max quantity to the available quantity
+                quantityInput.max = item.quantity;
+                
+                // Update the cost preview
+                updateCostPreview();
+                costPreviewContainer.style.display = 'block';
+            } else {
+                itemQuantityInfo.textContent = '';
+                costPreviewContainer.style.display = 'none';
+            }
+        });
+        
+        // Update the cost preview when quantity changes
+        quantityInput.addEventListener('input', function() {
+            updateCostPreview();
+            
+            // Check if quantity is greater than available
+            const selectedItemId = parseInt(inventoryItemSelect.value);
+            if (selectedItemId && itemDetails[selectedItemId]) {
+                const item = itemDetails[selectedItemId];
+                const enteredQuantity = parseFloat(this.value) || 0;
+                
+                if (enteredQuantity > item.quantity) {
+                    itemQuantityInfo.textContent = `Warning: Entered quantity exceeds available stock (${item.quantity} ${item.unit})`;
+                    itemQuantityInfo.classList.add('text-danger');
+                } else {
+                    itemQuantityInfo.textContent = `Available: ${item.quantity} ${item.unit}`;
+                    itemQuantityInfo.classList.remove('text-danger');
+                }
+            }
+        });
+        
+        function updateCostPreview() {
+            const selectedItemId = parseInt(inventoryItemSelect.value);
+            const quantity = parseFloat(quantityInput.value) || 0;
+            
+            if (selectedItemId && itemDetails[selectedItemId]) {
+                const cost = itemDetails[selectedItemId].cost * quantity;
+                costPreview.textContent = `$${cost.toFixed(2)}`;
+            } else {
+                costPreview.textContent = '$0.00';
+            }
+        }
+        
+        // Initial update if there's a default value
+        if (inventoryItemSelect.value) {
+            inventoryItemSelect.dispatchEvent(new Event('change'));
+        }
+    }
+});
+</script>
+{% endblock %}

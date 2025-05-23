@@ -1,0 +1,339 @@
+{% extends "layout.html" %}
+
+{% block title %}Edit Recipe - {{ recipe.name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>
+        <i class="fas fa-edit"></i> Edit Recipe: {{ recipe.name }}
+    </h1>
+    <div>
+        <button id="printRecipe" class="btn btn-info me-2">
+            <i class="fas fa-print"></i> Print
+        </button>
+        <a href="{{ url_for('recipes.index') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Recipes
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Recipe Details Form -->
+        <div class="card mb-4 shadow">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> Recipe Information</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('recipes.edit_recipe', id=recipe.id) }}">
+                    {{ recipe_form.hidden_tag() }}
+                    
+                    <div class="mb-3">
+                        {{ recipe_form.name.label(class="form-label") }}
+                        {% if recipe_form.name.errors %}
+                            {{ recipe_form.name(class="form-control is-invalid") }}
+                            <div class="invalid-feedback">
+                                {% for error in recipe_form.name.errors %}
+                                    <span>{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            {{ recipe_form.name(class="form-control") }}
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ recipe_form.description.label(class="form-label") }}
+                        {% if recipe_form.description.errors %}
+                            {{ recipe_form.description(class="form-control is-invalid") }}
+                            <div class="invalid-feedback">
+                                {% for error in recipe_form.description.errors %}
+                                    <span>{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            {{ recipe_form.description(class="form-control", rows=4) }}
+                        {% endif %}
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        {{ recipe_form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Recipe Ingredients -->
+        <div class="card mb-4 shadow">
+            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-list"></i> Recipe Ingredients</h5>
+                <div class="ms-auto">
+                    <button class="btn btn-sm btn-outline-light" type="button" data-bs-toggle="collapse" data-bs-target="#addIngredientForm">
+                        <i class="fas fa-plus"></i> Add Ingredient
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Add Ingredient Form (Collapsible) -->
+            <div class="collapse" id="addIngredientForm">
+                <div class="card-body border-bottom">
+                    <form method="POST" action="{{ url_for('recipes.add_recipe_item') }}">
+                        {{ item_form.hidden_tag() }}
+                        {{ item_form.recipe_id }}
+                        
+                        <div class="row g-3">
+                            <div class="col-md-5">
+                                {{ item_form.inventory_item_id.label(class="form-label") }}
+                                {% if item_form.inventory_item_id.errors %}
+                                    {{ item_form.inventory_item_id(class="form-select is-invalid") }}
+                                    <div class="invalid-feedback">
+                                        {% for error in item_form.inventory_item_id.errors %}
+                                            <span>{{ error }}</span>
+                                        {% endfor %}
+                                    </div>
+                                {% else %}
+                                    <select class="form-select" name="inventory_item_id" id="inventory_item_id" required>
+                                        <option value="">Select an ingredient</option>
+                                        {% for choice in item_form.inventory_item_id.choices %}
+                                        <option value="{{ choice[0] }}" 
+                                                data-cost="{{ choice[1].split('(')[0]|trim|attr('inventory_item')|attr('cost_per_unit') }}">
+                                            {{ choice[1] }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                {% endif %}
+                                {% if not item_form.inventory_item_id.choices %}
+                                <div class="form-text text-warning">
+                                    <i class="fas fa-exclamation-triangle"></i> No inventory items available. 
+                                    <a href="{{ url_for('inventory.add_item') }}">Add items to inventory</a> first.
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-3">
+                                {{ item_form.quantity.label(class="form-label") }}
+                                {% if item_form.quantity.errors %}
+                                    {{ item_form.quantity(class="form-control is-invalid", type="number", step="0.01") }}
+                                    <div class="invalid-feedback">
+                                        {% for error in item_form.quantity.errors %}
+                                            <span>{{ error }}</span>
+                                        {% endfor %}
+                                    </div>
+                                {% else %}
+                                    {{ item_form.quantity(class="form-control", type="number", step="0.01", min="0.01") }}
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-4 d-flex align-items-end">
+                                <div>
+                                    <p id="costPreview" class="mb-2 text-muted">Estimated Cost: $0.00</p>
+                                    {{ item_form.submit(class="btn btn-success w-100") }}
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Ingredients List -->
+            <div class="card-body">
+                {% if recipe.recipe_items %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Ingredient</th>
+                                <th>Quantity</th>
+                                <th>Unit</th>
+                                <th>Cost</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in recipe.recipe_items %}
+                            <tr class="recipe-item">
+                                <td>{{ item.inventory_item.name }}</td>
+                                <td>
+                                    <input type="number" class="form-control form-control-sm recipe-item-quantity" 
+                                           value="{{ item.quantity }}" min="0.01" step="0.01" style="width: 80px;"
+                                           data-item-id="{{ item.id }}" data-cost-per-unit="{{ item.inventory_item.cost_per_unit }}">
+                                </td>
+                                <td>{{ item.inventory_item.unit }}</td>
+                                <td class="recipe-item-cost" data-item-id="{{ item.id }}">${{ item.cost|round(2) }}</td>
+                                <td>
+                                    <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteRecipeItemModal" 
+                                            data-bs-item-id="{{ item.id }}" data-bs-item-name="{{ item.inventory_item.name }}">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-dark">
+                                <th colspan="3" class="text-end">Total Recipe Cost:</th>
+                                <th id="totalRecipeCost">${{ recipe.total_cost|round(2) }}</th>
+                                <th></th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> No ingredients added to this recipe yet. Click "Add Ingredient" to start building your recipe.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Recipe Summary Card -->
+        <div class="card mb-4 shadow">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-calculator"></i> Recipe Cost Summary</h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <h2 class="display-5">${{ recipe.total_cost|round(2) }}</h2>
+                    <p class="text-muted">Total Cost per Recipe</p>
+                </div>
+                
+                <div class="progress mb-3" style="height: 25px;">
+                    <div class="progress-bar bg-success" role="progressbar" style="width: 100%;">
+                        Recipe Cost: ${{ recipe.total_cost|round(2) }}
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="suggestedMarkup" class="form-label">Suggested Markup (%)</label>
+                    <input type="number" class="form-control" id="suggestedMarkup" value="300" min="0">
+                    
+                    <div class="mt-3">
+                        <p><strong>Suggested Selling Price:</strong> 
+                            <span id="suggestedPrice" class="fs-4 text-success">${{ (recipe.total_cost * 3)|round(2) }}</span>
+                        </p>
+                        <p><strong>Profit Margin:</strong> 
+                            <span id="profitMargin" class="fs-5">75%</span>
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info mt-3">
+                    <i class="fas fa-info-circle"></i> This calculation includes all ingredients added to the recipe. Make sure to account for labor and overhead costs when setting final prices.
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recipe Information Card -->
+        <div class="card mb-4 shadow">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> Recipe Details</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Created By:
+                        <span>{{ recipe.creator.username }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Creation Date:
+                        <span>{{ recipe.created_at.strftime('%Y-%m-%d') }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Last Updated:
+                        <span>{{ recipe.updated_at.strftime('%Y-%m-%d') }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Ingredients Count:
+                        <span class="badge bg-info rounded-pill">{{ recipe.recipe_items|length }}</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Quick Actions Card -->
+        <div class="card shadow">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="fas fa-bolt"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <button id="printRecipe" class="btn btn-info">
+                        <i class="fas fa-print"></i> Print Recipe
+                    </button>
+                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteRecipeModal" 
+                            data-bs-recipe-id="{{ recipe.id }}" data-bs-recipe-name="{{ recipe.name }}">
+                        <i class="fas fa-trash"></i> Delete Recipe
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Recipe Item Modal -->
+<div class="modal fade" id="deleteRecipeItemModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Remove Ingredient</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to remove this ingredient from the recipe?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteRecipeItemForm" method="POST" action="">
+                    <button type="submit" class="btn btn-danger">Remove</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Recipe Modal -->
+<div class="modal fade" id="deleteRecipeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Delete Recipe</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete this recipe? This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteRecipeForm" method="POST" action="{{ url_for('recipes.delete_recipe', id=recipe.id) }}">
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/recipes.js') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Calculate suggested price based on markup
+    const suggestedMarkupInput = document.getElementById('suggestedMarkup');
+    const suggestedPriceSpan = document.getElementById('suggestedPrice');
+    const profitMarginSpan = document.getElementById('profitMargin');
+    const recipeCost = {{ recipe.total_cost }};
+    
+    suggestedMarkupInput.addEventListener('input', function() {
+        const markup = parseFloat(this.value) || 0;
+        const sellingPrice = recipeCost * (1 + (markup / 100));
+        const profitMargin = (markup / (100 + markup)) * 100;
+        
+        suggestedPriceSpan.textContent = '$' + sellingPrice.toFixed(2);
+        profitMarginSpan.textContent = profitMargin.toFixed(1) + '%';
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends "layout.html" %}
+
+{% block title %}Add Recipe - Pizza Restaurant{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>
+        <i class="fas fa-plus-circle"></i> Create New Recipe
+    </h1>
+    <a href="{{ url_for('recipes.index') }}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back to Recipes
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">Recipe Details</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('recipes.add_recipe') }}">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="mb-3">
+                        {{ form.name.label(class="form-label") }}
+                        {% if form.name.errors %}
+                            {{ form.name(class="form-control is-invalid") }}
+                            <div class="invalid-feedback">
+                                {% for error in form.name.errors %}
+                                    <span>{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            {{ form.name(class="form-control", placeholder="e.g., Margherita Pizza, Pepperoni Pizza") }}
+                        {% endif %}
+                        <div class="form-text">Give your recipe a clear, descriptive name</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.description.label(class="form-label") }}
+                        {% if form.description.errors %}
+                            {{ form.description(class="form-control is-invalid") }}
+                            <div class="invalid-feedback">
+                                {% for error in form.description.errors %}
+                                    <span>{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            {{ form.description(class="form-control", rows=4, placeholder="Describe the recipe, preparation steps, and any special instructions...") }}
+                        {% endif %}
+                        <div class="form-text">Optional: Add preparation instructions or other notes</div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('recipes.index') }}" class="btn btn-secondary me-md-2">Cancel</a>
+                        {{ form.submit(class="btn btn-success") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card mb-4 shadow">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> Recipe Creation Process</h5>
+            </div>
+            <div class="card-body">
+                <ol class="list-group list-group-numbered mb-0">
+                    <li class="list-group-item d-flex justify-content-between align-items-start">
+                        <div class="ms-2 me-auto">
+                            <div class="fw-bold">Create Recipe Base</div>
+                            Enter the recipe name and description
+                        </div>
+                        <span class="badge bg-primary rounded-pill">Step 1</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-start">
+                        <div class="ms-2 me-auto">
+                            <div class="fw-bold">Add Ingredients</div>
+                            Add ingredients from your inventory with quantities
+                        </div>
+                        <span class="badge bg-primary rounded-pill">Step 2</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-start">
+                        <div class="ms-2 me-auto">
+                            <div class="fw-bold">Review Costs</div>
+                            See the total recipe cost calculation
+                        </div>
+                        <span class="badge bg-primary rounded-pill">Step 3</span>
+                    </li>
+                </ol>
+            </div>
+        </div>
+        
+        <div class="card mb-4 shadow">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="fas fa-lightbulb"></i> Recipe Tips</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item">
+                        <strong>Standardize Portions:</strong> Define exact quantities for consistent quality and cost
+                    </li>
+                    <li class="list-group-item">
+                        <strong>Be Specific:</strong> Include preparation details in the description
+                    </li>
+                    <li class="list-group-item">
+                        <strong>Consider Yield:</strong> Note how many pizzas or servings the recipe makes
+                    </li>
+                    <li class="list-group-item">
+                        <strong>Track All Ingredients:</strong> Even small items like salt and spices impact cost
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="card shadow">
+            <div class="card-body">
+                <img src="https://pixabay.com/get/gc0aa3a162a3ffa07eba1134c059d48e82a92331c3bbf33f3c1115682e01f1627e44a9bf7547b89dae744cefbc74f2ab6e3a32a76f4e3904d3dd349ecd481913a_1280.jpg" 
+                     alt="Pizza Kitchen" class="img-fluid rounded mb-3">
+                <p class="card-text text-muted">
+                    <i class="fas fa-lightbulb"></i> <strong>Pro Tip:</strong> Take a photo of each assembled recipe for visual reference and include it with the recipe details.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/recipes.js') }}"></script>
+{% endblock %}
