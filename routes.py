@@ -372,6 +372,7 @@ def delete_waste(id):
 def sales():
     sales = Sale.query.order_by(Sale.date.desc()).all()
     form = SaleForm()
+    today = datetime.now()
     form.date.data = datetime.now().date()
     
     return render_template(
@@ -416,6 +417,7 @@ def delete_sale(id):
 def expenses():
     expenses = Expense.query.order_by(Expense.date.desc()).all()
     form = ExpenseForm()
+    today = datetime.now()
     form.date.data = datetime.now().date()
     
     return render_template(
@@ -471,12 +473,13 @@ def inventory():
     
     return render_template(
         'reports/inventory.html',
-        title='Inventory Report',
+        title='Relatório de Estoque',
         categories=categories,
         items=items,
         total_value=total_value,
         low_stock_items=low_stock_items,
-        category_values=category_values
+        category_values=category_values,
+        now=datetime.now
     )
 
 @reports_bp.route('/sales', methods=['GET', 'POST'])
