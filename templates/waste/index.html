@@ -1,21 +1,21 @@
 {% extends "layout.html" %}
 
-{% block title %}Waste Tracking - Pizza Restaurant{% endblock %}
+{% block title %}Controle de Desperdício - Pizzaria{% endblock %}
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h1>
-        <i class="fas fa-trash-alt"></i> Waste Tracking
+        <i class="fas fa-trash-alt"></i> Controle de Desperdício
     </h1>
     <a href="{{ url_for('waste.add_waste') }}" class="btn btn-warning">
-        <i class="fas fa-plus"></i> Log New Waste
+        <i class="fas fa-plus"></i> Registrar Novo Desperdício
     </a>
 </div>
 
 <!-- Waste Summary Card -->
 <div class="card mb-4 shadow">
     <div class="card-header bg-dark text-white">
-        <h5 class="mb-0"><i class="fas fa-chart-pie"></i> Waste Summary</h5>
+        <h5 class="mb-0"><i class="fas fa-chart-pie"></i> Resumo de Desperdício</h5>
     </div>
     <div class="card-body">
         <div class="row">
@@ -23,9 +23,9 @@
                 <div class="card bg-danger text-white h-100">
                     <div class="card-body text-center">
                         <h1 class="display-5 mb-2">
-                            ${{ waste_logs|sum(attribute='cost', start=0)|round(2) }}
+                            R${{ waste_logs|sum(attribute='cost', start=0)|round(2) }}
                         </h1>
-                        <h6 class="card-title mb-0">Total Waste Value</h6>
+                        <h6 class="card-title mb-0">Valor Total de Desperdício</h6>
                     </div>
                 </div>
             </div>
@@ -34,7 +34,7 @@
                 <div class="card bg-primary text-white h-100">
                     <div class="card-body text-center">
                         <h1 class="display-5 mb-2">{{ waste_logs|length }}</h1>
-                        <h6 class="card-title mb-0">Total Waste Entries</h6>
+                        <h6 class="card-title mb-0">Total de Registros</h6>
                     </div>
                 </div>
             </div>
@@ -42,7 +42,7 @@
             <div class="col-md-6">
                 <div class="card h-100">
                     <div class="card-body">
-                        <h5 class="card-title">Most Common Waste Reasons</h5>
+                        <h5 class="card-title">Motivos Mais Comuns de Desperdício</h5>
                         {% if waste_logs %}
                             {% set reasons = namespace(dict={}) %}
                             {% for log in waste_logs %}
@@ -70,7 +70,7 @@
                             </div>
                         {% else %}
                             <div class="alert alert-info mt-3 mb-0">
-                                <i class="fas fa-info-circle"></i> No waste logs recorded yet.
+                                <i class="fas fa-info-circle"></i> Nenhum registro de desperdício ainda.
                             </div>
                         {% endif %}
                     </div>
@@ -83,9 +83,9 @@
 <!-- Waste Logs Table -->
 <div class="card shadow">
     <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
-        <h5 class="mb-0"><i class="fas fa-list"></i> Waste Log History</h5>
+        <h5 class="mb-0"><i class="fas fa-list"></i> Histórico de Desperdício</h5>
         <div>
-            <input type="text" id="wasteSearch" class="form-control form-control-sm" placeholder="Search waste logs...">
+            <input type="text" id="wasteSearch" class="form-control form-control-sm" placeholder="Pesquisar registros...">
         </div>
     </div>
     <div class="card-body">
@@ -94,22 +94,22 @@
             <table class="table table-hover" id="wasteTable">
                 <thead>
                     <tr>
-                        <th>Date</th>
+                        <th>Data</th>
                         <th>Item</th>
-                        <th>Quantity</th>
-                        <th>Value</th>
-                        <th>Reason</th>
-                        <th>Logged By</th>
-                        <th>Actions</th>
+                        <th>Quantidade</th>
+                        <th>Valor</th>
+                        <th>Motivo</th>
+                        <th>Registrado Por</th>
+                        <th>Ações</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for waste in waste_logs %}
                     <tr class="waste-entry" data-item="{{ waste.inventory_item.name }}" data-reason="{{ waste.reason }}">
-                        <td>{{ waste.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>{{ waste.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
                         <td>{{ waste.inventory_item.name }}</td>
                         <td>{{ waste.quantity }} {{ waste.inventory_item.unit }}</td>
-                        <td>${{ waste.cost|round(2) }}</td>
+                        <td>R${{ waste.cost|round(2) }}</td>
                         <td>
                             <span class="waste-reason">{{ waste.reason }}</span>
                         </td>
@@ -127,7 +127,7 @@
         </div>
         {% else %}
         <div class="alert alert-info">
-            <i class="fas fa-info-circle"></i> No waste logs recorded yet. Click "Log New Waste" to begin tracking waste.
+            <i class="fas fa-info-circle"></i> Nenhum registro de desperdício ainda. Clique em "Registrar Novo Desperdício" para começar o controle.
         </div>
         {% endif %}
     </div>
@@ -137,26 +137,26 @@
 {% if not waste_logs %}
 <div class="card mt-4 shadow">
     <div class="card-header bg-dark text-white">
-        <h5 class="mb-0"><i class="fas fa-info-circle"></i> Why Track Waste?</h5>
+        <h5 class="mb-0"><i class="fas fa-info-circle"></i> Por que Controlar Desperdício?</h5>
     </div>
     <div class="card-body">
         <div class="row align-items-center">
             <div class="col-md-7">
-                <h5>Benefits of Waste Tracking</h5>
+                <h5>Benefícios do Controle de Desperdício</h5>
                 <ul>
-                    <li>Identify patterns in wasted inventory</li>
-                    <li>Reduce costs by minimizing avoidable waste</li>
-                    <li>Ensure proper inventory adjustments</li>
-                    <li>Train staff on handling products to reduce spoilage</li>
-                    <li>Make better purchasing decisions</li>
+                    <li>Identificar padrões de desperdício no estoque</li>
+                    <li>Reduzir custos minimizando desperdícios evitáveis</li>
+                    <li>Garantir ajustes adequados de estoque</li>
+                    <li>Treinar funcionários no manuseio de produtos para reduzir perdas</li>
+                    <li>Tomar melhores decisões de compra</li>
                 </ul>
                 <a href="{{ url_for('waste.add_waste') }}" class="btn btn-warning mt-2">
-                    <i class="fas fa-plus"></i> Start Tracking Waste
+                    <i class="fas fa-plus"></i> Começar a Controlar Desperdício
                 </a>
             </div>
             <div class="col-md-5 text-center">
                 <img src="https://pixabay.com/get/gd32a1d159e8ab91f776bd4bda6481c4e0d093d48abe69b642559a8f216fe57f31360c6ebbfb0fa74c59bd3d148ea487bb5e7ce6ed9eb230affbaa7e11b253c2d_1280.jpg" 
-                     alt="Inventory Tracking" class="img-fluid rounded" style="max-height: 200px;">
+                     alt="Controle de Estoque" class="img-fluid rounded" style="max-height: 200px;">
             </div>
         </div>
     </div>
@@ -168,17 +168,17 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Delete Waste Log</h5>
+                <h5 class="modal-title">Excluir Registro de Desperdício</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <p>Are you sure you want to delete this waste log? This action cannot be undone.</p>
-                <p class="text-danger"><strong>Note:</strong> Deleting this log will not restore the wasted quantity to inventory.</p>
+                <p>Tem certeza de que deseja excluir este registro de desperdício? Esta ação não pode ser desfeita.</p>
+                <p class="text-danger"><strong>Observação:</strong> Excluir este registro não restaurará a quantidade desperdiçada ao estoque.</p>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
                 <form id="deleteWasteForm" method="POST" action="">
-                    <button type="submit" class="btn btn-danger">Delete</button>
+                    <button type="submit" class="btn btn-danger">Excluir</button>
                 </form>
             </div>
         </div>
@@ -207,7 +207,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const modalTitle = deleteWasteModal.querySelector('.modal-title');
             const deleteForm = deleteWasteModal.querySelector('#deleteWasteForm');
             
-            modalTitle.textContent = 'Delete Waste Log for ' + itemName;
+            modalTitle.textContent = 'Excluir Registro de Desperdício para ' + itemName;
             deleteForm.action = '/waste/delete/' + wasteId;
         });
     }
