@@ -428,10 +428,17 @@ document.addEventListener('DOMContentLoaded', function() {
         const salesByDate = {};
         {% for sale in sales %}
         const saleDate = '{{ sale.date.strftime("%Y-%m-%d") }}';
+        const saleDisplayDate = '{{ sale.date.strftime("%d/%m/%Y") }}';
         if (saleDate in salesByDate) {
-            salesByDate[saleDate] += {{ sale.amount }};
+            salesByDate[saleDate] = {
+                amount: salesByDate[saleDate].amount + {{ sale.amount }},
+                displayDate: saleDisplayDate
+            };
         } else {
-            salesByDate[saleDate] = {{ sale.amount }};
+            salesByDate[saleDate] = {
+                amount: {{ sale.amount }},
+                displayDate: saleDisplayDate
+            };
         }
         {% endfor %}
         
@@ -439,10 +446,17 @@ document.addEventListener('DOMContentLoaded', function() {
         const expensesByDate = {};
         {% for expense in expenses %}
         const expenseDate = '{{ expense.date.strftime("%Y-%m-%d") }}';
+        const expenseDisplayDate = '{{ expense.date.strftime("%d/%m/%Y") }}';
         if (expenseDate in expensesByDate) {
-            expensesByDate[expenseDate] += {{ expense.amount }};
+            expensesByDate[expenseDate] = {
+                amount: expensesByDate[expenseDate].amount + {{ expense.amount }},
+                displayDate: expenseDisplayDate
+            };
         } else {
-            expensesByDate[expenseDate] = {{ expense.amount }};
+            expensesByDate[expenseDate] = {
+                amount: {{ expense.amount }},
+                displayDate: expenseDisplayDate
+            };
         }
         {% endfor %}
         
@@ -454,39 +468,41 @@ document.addEventListener('DOMContentLoaded', function() {
         const salesData = [];
         const expenseData = [];
         const profitData = [];
+        const displayLabels = [];
         
         sortedDates.forEach(date => {
-            const sales = salesByDate[date] || 0;
-            const expenses = expensesByDate[date] || 0;
+            const sales = salesByDate[date] ? salesByDate[date].amount : 0;
+            const expenses = expensesByDate[date] ? expensesByDate[date].amount : 0;
             const profit = sales - expenses;
             
             salesData.push(sales);
             expenseData.push(expenses);
             profitData.push(profit);
+            displayLabels.push(salesByDate[date]?.displayDate || expensesByDate[date]?.displayDate || date);
         });
         
         const ctx = revenueExpenseChart.getContext('2d');
         new Chart(ctx, {
             type: 'bar',
             data: {
-                labels: sortedDates,
+                labels: displayLabels,
                 datasets: [
                     {
-                        label: 'Revenue',
+                        label: 'Receita',
                         data: salesData,
                         backgroundColor: 'rgba(40, 167, 69, 0.7)',
                         borderColor: 'rgba(40, 167, 69, 1)',
                         borderWidth: 1
                     },
                     {
-                        label: 'Expenses',
+                        label: 'Despesas',
                         data: expenseData,
                         backgroundColor: 'rgba(220, 53, 69, 0.7)',
                         borderColor: 'rgba(220, 53, 69, 1)',
                         borderWidth: 1
                     },
                     {
-                        label: 'Profit/Loss',
+                        label: 'Lucro/Prejuízo',
                         data: profitData,
                         type: 'line',
                         fill: false,
@@ -503,7 +519,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         beginAtZero: true,
                         ticks: {
                             callback: function(value) {
-                                return '$' + value;
+                                return 'R$' + value;
                             }
                         }
                     }
@@ -512,7 +528,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     tooltip: {
                         callbacks: {
                             label: function(context) {
-                                return context.dataset.label + ': $' + context.raw.toFixed(2);
+                                return context.dataset.label + ': R$' + context.raw.toFixed(2);
                             }
                         }
                     }
@@ -566,7 +582,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                     const value = context.raw;
                                     const total = context.dataset.data.reduce((a, b) => a + b, 0);
                                     const percentage = Math.round((value / total) * 100);
-                                    return `${label}: $${value.toFixed(2)} (${percentage}%)`;
+                                    return `${label}: R$${value.toFixed(2)} (${percentage}%)`;
                                 }
                             }
                         }
@@ -579,19 +595,19 @@ document.addEventListener('DOMContentLoaded', function() {
     // Export as CSV
     document.getElementById('exportCSV').addEventListener('click', function() {
         // Create a CSV content
-        let csv = 'Profit & Loss Report\n';
-        csv += 'Date Range: {{ start_date.strftime("%Y-%m-%d") }} to {{ end_date.strftime("%Y-%m-%d") }}\n\n';
+        let csv = 'Relatório de Lucros e Perdas\n';
+        csv += 'Período: {{ start_date.strftime("%d/%m/%Y") }} a {{ end_date.strftime("%d/%m/%Y") }}\n\n';
         
-        csv += 'Summary\n';
-        csv += 'Revenue,${{ total_sales|round(2) }}\n';
-        csv += 'Expenses,${{ total_expenses|round(2) }}\n';
-        csv += 'Profit/Loss,${{ profit_loss|round(2) }}\n';
-        csv += 'Profit Margin,{{ profit_margin|round(1) }}%\n\n';
+        csv += 'Resumo\n';
+        csv += 'Receita,R${{ total_sales|round(2) }}\n';
+        csv += 'Despesas,R${{ total_expenses|round(2) }}\n';
+        csv += 'Lucro/Prejuízo,R${{ profit_loss|round(2) }}\n';
+        csv += 'Margem de Lucro,{{ profit_margin|round(1) }}%\n\n';
         
-        csv += 'Expense Categories\n';
-        csv += 'Category,Amount,Percentage\n';
+        csv += 'Categorias de Despesas\n';
+        csv += 'Categoria,Valor,Porcentagem\n';
         {% for category in expenses_by_category %}
-        csv += '{{ category.category }},${{ category.total|round(2) }},{{ (category.total / total_expenses * 100)|round(1) if total_expenses > 0 else 0 }}%\n';
+        csv += '{{ category.category }},R${{ category.total|round(2) }},{{ (category.total / total_expenses * 100)|round(1) if total_expenses > 0 else 0 }}%\n';
         {% endfor %}
         
         // Create and download CSV file
@@ -599,7 +615,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.setAttribute('href', url);
-        link.setAttribute('download', 'profit_loss_report_{{ start_date.strftime("%Y-%m-%d") }}_to_{{ end_date.strftime("%Y-%m-%d") }}.csv');
+        link.setAttribute('download', 'relatorio_lucros_perdas_{{ start_date.strftime("%d_%m_%Y") }}_a_{{ end_date.strftime("%d_%m_%Y") }}.csv');
         link.style.visibility = 'hidden';
         document.body.appendChild(link);
         link.click();
