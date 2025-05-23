@@ -1,18 +1,18 @@
 {% extends "layout.html" %}
 
-{% block title %}Inventory Management - Pizza Restaurant{% endblock %}
+{% block title %}Controle de Estoque - Pizzaria{% endblock %}
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h1>
-        <i class="fas fa-boxes"></i> Inventory Management
+        <i class="fas fa-boxes"></i> Controle de Estoque
     </h1>
     <div>
         <a href="{{ url_for('inventory.add_item') }}" class="btn btn-success me-2">
-            <i class="fas fa-plus"></i> Add Item
+            <i class="fas fa-plus"></i> Adicionar Item
         </a>
         <a href="{{ url_for('inventory.add_category') }}" class="btn btn-primary">
-            <i class="fas fa-folder-plus"></i> Add Category
+            <i class="fas fa-folder-plus"></i> Adicionar Categoria
         </a>
     </div>
 </div>
@@ -22,23 +22,23 @@
     <div class="card-body">
         <div class="row g-3">
             <div class="col-md-4">
-                <label for="categoryFilter" class="form-label">Filter by Category:</label>
+                <label for="categoryFilter" class="form-label">Filtrar por Categoria:</label>
                 <select id="categoryFilter" class="form-select">
-                    <option value="all">All Categories</option>
+                    <option value="all">Todas as Categorias</option>
                     {% for category in categories %}
                     <option value="{{ category.id }}">{{ category.name }}</option>
                     {% endfor %}
                 </select>
             </div>
             <div class="col-md-6">
-                <label for="inventorySearch" class="form-label">Search Items:</label>
-                <input type="text" id="inventorySearch" class="form-control" placeholder="Search by name or description...">
+                <label for="inventorySearch" class="form-label">Pesquisar Itens:</label>
+                <input type="text" id="inventorySearch" class="form-control" placeholder="Pesquisar por nome ou descrição...">
             </div>
             <div class="col-md-2">
                 <div class="form-check mt-4">
                     <input class="form-check-input" type="checkbox" id="lowStockFilter">
                     <label class="form-check-label" for="lowStockFilter">
-                        Low Stock Only
+                        Apenas Estoque Baixo
                     </label>
                 </div>
             </div>
@@ -49,7 +49,7 @@
 <!-- Categories Section -->
 <div class="card mb-4 shadow">
     <div class="card-header bg-dark text-white">
-        <h5 class="mb-0"><i class="fas fa-folder"></i> Categories</h5>
+        <h5 class="mb-0"><i class="fas fa-folder"></i> Categorias</h5>
     </div>
     <div class="card-body">
         {% if categories %}
@@ -57,10 +57,10 @@
             <table class="table table-hover">
                 <thead>
                     <tr>
-                        <th>Name</th>
-                        <th>Description</th>
-                        <th>Items Count</th>
-                        <th>Actions</th>
+                        <th>Nome</th>
+                        <th>Descrição</th>
+                        <th>Quantidade de Itens</th>
+                        <th>Ações</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -70,7 +70,7 @@
                         <td>{{ category.description }}</td>
                         <td>{{ category.inventory_items|length }}</td>
                         <td>
-                            <a href="{{ url_for('inventory.edit_category', id=category.id) }}" class="btn btn-sm btn-primary" data-bs-toggle="tooltip" title="Edit Category">
+                            <a href="{{ url_for('inventory.edit_category', id=category.id) }}" class="btn btn-sm btn-primary" data-bs-toggle="tooltip" title="Editar Categoria">
                                 <i class="fas fa-edit"></i>
                             </a>
                         </td>
@@ -81,7 +81,7 @@
         </div>
         {% else %}
         <div class="alert alert-info">
-            <i class="fas fa-info-circle"></i> No categories found. Create a category to organize your inventory.
+            <i class="fas fa-info-circle"></i> Nenhuma categoria encontrada. Crie uma categoria para organizar seu estoque.
         </div>
         {% endif %}
     </div>
@@ -91,21 +91,21 @@
 {% if low_stock_items %}
 <div class="card mb-4 border-danger shadow">
     <div class="card-header bg-danger text-white">
-        <h5 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Low Stock Alert</h5>
+        <h5 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Alerta de Estoque Baixo</h5>
     </div>
     <div class="card-body">
         <div class="alert alert-danger">
-            <i class="fas fa-exclamation-circle"></i> The following items are below their par levels and need to be restocked.
+            <i class="fas fa-exclamation-circle"></i> Os itens a seguir estão abaixo dos níveis mínimos e precisam ser reabastecidos.
         </div>
         <div class="table-responsive">
             <table class="table table-hover">
                 <thead>
                     <tr>
                         <th>Item</th>
-                        <th>Category</th>
-                        <th>Current Quantity</th>
-                        <th>Par Level</th>
-                        <th>Actions</th>
+                        <th>Categoria</th>
+                        <th>Quantidade Atual</th>
+                        <th>Nível Mínimo</th>
+                        <th>Ações</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -116,7 +116,7 @@
                         <td class="text-danger fw-bold">{{ item.quantity }} {{ item.unit }}</td>
                         <td>{{ item.par_level }} {{ item.unit }}</td>
                         <td>
-                            <a href="{{ url_for('inventory.edit_item', id=item.id) }}" class="btn btn-sm btn-primary" data-bs-toggle="tooltip" title="Edit Item">
+                            <a href="{{ url_for('inventory.edit_item', id=item.id) }}" class="btn btn-sm btn-primary" data-bs-toggle="tooltip" title="Editar Item">
                                 <i class="fas fa-edit"></i>
                             </a>
                         </td>
@@ -132,7 +132,7 @@
 <!-- Inventory Items Section -->
 <div class="card shadow">
     <div class="card-header bg-dark text-white">
-        <h5 class="mb-0"><i class="fas fa-list"></i> All Inventory Items</h5>
+        <h5 class="mb-0"><i class="fas fa-list"></i> Todos os Itens do Estoque</h5>
     </div>
     <div class="card-body">
         {% if items %}
@@ -141,12 +141,12 @@
                 <thead>
                     <tr>
                         <th>Item</th>
-                        <th>Category</th>
-                        <th>Quantity</th>
-                        <th>Par Level</th>
-                        <th>Cost/Unit</th>
-                        <th>Total Value</th>
-                        <th>Actions</th>
+                        <th>Categoria</th>
+                        <th>Quantidade</th>
+                        <th>Nível Mínimo</th>
+                        <th>Custo/Unidade</th>
+                        <th>Valor Total</th>
+                        <th>Ações</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -159,22 +159,22 @@
                         data-low-stock="{{ 'true' if item.is_below_par() else 'false' }}">
                         <td>
                             {% if item.is_below_par() %}
-                            <span class="low-stock-indicator" data-item-id="{{ item.id }}" data-bs-toggle="tooltip" title="Below Par Level"></span>
+                            <span class="low-stock-indicator" data-item-id="{{ item.id }}" data-bs-toggle="tooltip" title="Abaixo do Nível Mínimo"></span>
                             {% endif %}
                             {{ item.name }}
                         </td>
                         <td>{{ item.category.name }}</td>
                         <td class="quantity-display" data-item-id="{{ item.id }}">{{ item.quantity }} {{ item.unit }}</td>
                         <td>{{ item.par_level }} {{ item.unit }}</td>
-                        <td>${{ item.cost_per_unit|round(2) }}</td>
-                        <td>${{ (item.quantity * item.cost_per_unit)|round(2) }}</td>
+                        <td>R${{ item.cost_per_unit|round(2) }}</td>
+                        <td>R${{ (item.quantity * item.cost_per_unit)|round(2) }}</td>
                         <td>
                             <div class="btn-group" role="group">
-                                <a href="{{ url_for('inventory.edit_item', id=item.id) }}" class="btn btn-sm btn-primary" data-bs-toggle="tooltip" title="Edit Item">
+                                <a href="{{ url_for('inventory.edit_item', id=item.id) }}" class="btn btn-sm btn-primary" data-bs-toggle="tooltip" title="Editar Item">
                                     <i class="fas fa-edit"></i>
                                 </a>
                                 <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal" 
-                                        data-bs-item-id="{{ item.id }}" data-bs-item-name="{{ item.name }}" title="Delete Item">
+                                        data-bs-item-id="{{ item.id }}" data-bs-item-name="{{ item.name }}" title="Excluir Item">
                                     <i class="fas fa-trash"></i>
                                 </button>
                             </div>
@@ -186,7 +186,7 @@
         </div>
         {% else %}
         <div class="alert alert-info">
-            <i class="fas fa-info-circle"></i> No inventory items found. Add items to start tracking your inventory.
+            <i class="fas fa-info-circle"></i> Nenhum item de estoque encontrado. Adicione itens para começar a controlar seu estoque.
         </div>
         {% endif %}
     </div>
@@ -197,16 +197,16 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="deleteModalLabel">Delete Item</h5>
+                <h5 class="modal-title" id="deleteModalLabel">Excluir Item</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <p>Are you sure you want to delete this item? This action cannot be undone.</p>
+                <p>Tem certeza de que deseja excluir este item? Esta ação não pode ser desfeita.</p>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
                 <form id="deleteItemForm" method="POST" action="">
-                    <button type="submit" class="btn btn-danger">Delete</button>
+                    <button type="submit" class="btn btn-danger">Excluir</button>
                 </form>
             </div>
         </div>
