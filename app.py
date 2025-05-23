@@ -70,7 +70,12 @@ def load_user(user_id):
     from models import User
     return User.query.get(int(user_id))
 
-# Add datetime to all templates
+# Add datetime and other utilities to all templates
 @app.context_processor
-def inject_now():
-    return {'now': datetime.now()}
+def inject_utilities():
+    return {
+        'now': datetime.now(),
+        'zip': zip,
+        'enumerate': enumerate,
+        'len': len
+    }
