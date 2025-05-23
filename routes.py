@@ -323,7 +323,7 @@ def index():
         waste_logs=waste_logs
     )
 
-@waste_bp.route('/add', methods=['GET', 'POST'])
+@waste_bp.route('/add_waste', methods=['GET', 'POST'])
 @login_required
 def add_waste():
     form = WasteLogForm()
