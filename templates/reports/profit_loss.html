@@ -1,18 +1,18 @@
 {% extends "layout.html" %}
 
-{% block title %}Profit & Loss Report - Pizza Restaurant{% endblock %}
+{% block title %}Relatório de Lucros e Perdas - Pizzaria{% endblock %}
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h1>
-        <i class="fas fa-file-invoice-dollar"></i> Profit & Loss Report
+        <i class="fas fa-file-invoice-dollar"></i> Relatório de Lucros e Perdas
     </h1>
     <div>
         <button id="printReport" class="btn btn-secondary me-2">
-            <i class="fas fa-print"></i> Print Report
+            <i class="fas fa-print"></i> Imprimir Relatório
         </button>
         <button class="btn btn-primary" type="button" data-bs-toggle="collapse" data-bs-target="#reportFilters">
-            <i class="fas fa-filter"></i> Filter Options
+            <i class="fas fa-filter"></i> Opções de Filtro
         </button>
     </div>
 </div>
@@ -21,7 +21,7 @@
 <div class="collapse mb-4" id="reportFilters">
     <div class="card shadow">
         <div class="card-header bg-dark text-white">
-            <h5 class="mb-0"><i class="fas fa-calendar"></i> Select Date Range</h5>
+            <h5 class="mb-0"><i class="fas fa-calendar"></i> Selecionar Período</h5>
         </div>
         <div class="card-body">
             <form method="GET" action="{{ url_for('reports.profit_loss') }}">
@@ -35,16 +35,16 @@
                         {{ form.end_date(class="form-control", type="date") }}
                     </div>
                     <div class="col-md-4 d-flex align-items-end">
-                        <button type="submit" class="btn btn-primary w-100">Generate Report</button>
+                        <button type="submit" class="btn btn-primary w-100">Gerar Relatório</button>
                     </div>
                 </div>
             </form>
             <div class="mt-3">
                 <div class="btn-group w-100">
-                    <a href="{{ url_for('reports.profit_loss', start_date=(today - timedelta(days=7)).strftime('%Y-%m-%d'), end_date=today.strftime('%Y-%m-%d')) }}" class="btn btn-outline-primary">Last 7 Days</a>
-                    <a href="{{ url_for('reports.profit_loss', start_date=(today - timedelta(days=30)).strftime('%Y-%m-%d'), end_date=today.strftime('%Y-%m-%d')) }}" class="btn btn-outline-primary">Last 30 Days</a>
-                    <a href="{{ url_for('reports.profit_loss', start_date=today.replace(day=1).strftime('%Y-%m-%d'), end_date=today.strftime('%Y-%m-%d')) }}" class="btn btn-outline-primary">This Month</a>
-                    <a href="{{ url_for('reports.profit_loss', start_date=(today.replace(day=1) - timedelta(days=1)).replace(day=1).strftime('%Y-%m-%d'), end_date=(today.replace(day=1) - timedelta(days=1)).strftime('%Y-%m-%d')) }}" class="btn btn-outline-primary">Last Month</a>
+                    <a href="{{ url_for('reports.profit_loss', start_date=(today - timedelta(days=7)).strftime('%Y-%m-%d'), end_date=today.strftime('%Y-%m-%d')) }}" class="btn btn-outline-primary">Últimos 7 Dias</a>
+                    <a href="{{ url_for('reports.profit_loss', start_date=(today - timedelta(days=30)).strftime('%Y-%m-%d'), end_date=today.strftime('%Y-%m-%d')) }}" class="btn btn-outline-primary">Últimos 30 Dias</a>
+                    <a href="{{ url_for('reports.profit_loss', start_date=today.replace(day=1).strftime('%Y-%m-%d'), end_date=today.strftime('%Y-%m-%d')) }}" class="btn btn-outline-primary">Este Mês</a>
+                    <a href="{{ url_for('reports.profit_loss', start_date=(today.replace(day=1) - timedelta(days=1)).replace(day=1).strftime('%Y-%m-%d'), end_date=(today.replace(day=1) - timedelta(days=1)).strftime('%Y-%m-%d')) }}" class="btn btn-outline-primary">Mês Anterior</a>
                 </div>
             </div>
         </div>
@@ -54,12 +54,12 @@
 <!-- Report Summary Alert -->
 <div class="alert {% if profit_loss >= 0 %}alert-success{% else %}alert-danger{% endif %} mb-4">
     <i class="fas {% if profit_loss >= 0 %}fa-trophy{% else %}fa-exclamation-triangle{% endif %}"></i> 
-    For the period <strong>{{ start_date.strftime('%B %d, %Y') }}</strong> to <strong>{{ end_date.strftime('%B %d, %Y') }}</strong>, 
-    your restaurant 
+    Para o período de <strong>{{ start_date.strftime('%d/%m/%Y') }}</strong> a <strong>{{ end_date.strftime('%d/%m/%Y') }}</strong>, 
+    seu restaurante 
     {% if profit_loss >= 0 %}
-    made a <strong>profit of ${{ profit_loss|round(2) }}</strong>
+    obteve um <strong>lucro de R${{ profit_loss|round(2) }}</strong>
     {% else %}
-    had a <strong>loss of ${{ (-profit_loss)|round(2) }}</strong>
+    teve um <strong>prejuízo de R${{ (-profit_loss)|round(2) }}</strong>
     {% endif %}
 </div>
 
@@ -68,24 +68,24 @@
     <div class="col-md-4">
         <div class="card h-100 bg-success text-white shadow">
             <div class="card-body text-center">
-                <h1 class="display-4">${{ total_sales|round(2) }}</h1>
-                <p class="mb-0">Total Revenue</p>
+                <h1 class="display-4">R${{ total_sales|round(2) }}</h1>
+                <p class="mb-0">Receita Total</p>
             </div>
         </div>
     </div>
     <div class="col-md-4">
         <div class="card h-100 bg-danger text-white shadow">
             <div class="card-body text-center">
-                <h1 class="display-4">${{ total_expenses|round(2) }}</h1>
-                <p class="mb-0">Total Expenses</p>
+                <h1 class="display-4">R${{ total_expenses|round(2) }}</h1>
+                <p class="mb-0">Despesas Totais</p>
             </div>
         </div>
     </div>
     <div class="col-md-4">
         <div class="card h-100 {% if profit_loss >= 0 %}bg-success{% else %}bg-danger{% endif %} text-white shadow">
             <div class="card-body text-center">
-                <h1 class="display-4">${{ profit_loss|abs|round(2) }}</h1>
-                <p class="mb-0">{% if profit_loss >= 0 %}Net Profit{% else %}Net Loss{% endif %}</p>
+                <h1 class="display-4">R${{ profit_loss|abs|round(2) }}</h1>
+                <p class="mb-0">{% if profit_loss >= 0 %}Lucro Líquido{% else %}Prejuízo Líquido{% endif %}</p>
             </div>
         </div>
     </div>
@@ -96,7 +96,7 @@
     <div class="col-md-6">
         <div class="card shadow h-100">
             <div class="card-header bg-dark text-white">
-                <h5 class="mb-0"><i class="fas fa-percentage"></i> Profit Margin</h5>
+                <h5 class="mb-0"><i class="fas fa-percentage"></i> Margem de Lucro</h5>
             </div>
             <div class="card-body">
                 {% set profit_margin = (profit_loss / total_sales * 100) if total_sales > 0 else 0 %}
@@ -104,7 +104,7 @@
                     <h1 class="display-4 {% if profit_margin >= 0 %}text-success{% else %}text-danger{% endif %}">
                         {{ profit_margin|abs|round(1) }}%
                     </h1>
-                    <p class="text-muted">{{ 'Profit Margin' if profit_margin >= 0 else 'Loss Margin' }}</p>
+                    <p class="text-muted">{{ 'Margem de Lucro' if profit_margin >= 0 else 'Margem de Prejuízo' }}</p>
                 </div>
                 
                 <div class="progress mb-3" style="height: 30px;">
@@ -118,15 +118,15 @@
                 <div class="alert {% if profit_margin >= 15 %}alert-success{% elif profit_margin >= 0 %}alert-warning{% else %}alert-danger{% endif %}">
                     <i class="fas {% if profit_margin >= 15 %}fa-thumbs-up{% elif profit_margin >= 0 %}fa-exclamation-circle{% else %}fa-thumbs-down{% endif %}"></i>
                     {% if profit_margin >= 15 %}
-                    <strong>Excellent performance!</strong> Your profit margin is above industry average.
+                    <strong>Excelente desempenho!</strong> Sua margem de lucro está acima da média do setor.
                     {% elif profit_margin >= 10 %}
-                    <strong>Good performance.</strong> Your profit margin is in line with industry standards.
+                    <strong>Bom desempenho.</strong> Sua margem de lucro está alinhada com os padrões do setor.
                     {% elif profit_margin >= 5 %}
-                    <strong>Fair performance.</strong> Consider ways to increase revenue or reduce expenses.
+                    <strong>Desempenho razoável.</strong> Considere formas de aumentar a receita ou reduzir despesas.
                     {% elif profit_margin >= 0 %}
-                    <strong>Low profit margin.</strong> Review your expenses and pricing strategy.
+                    <strong>Margem de lucro baixa.</strong> Revise suas despesas e estratégia de preços.
                     {% else %}
-                    <strong>Operating at a loss.</strong> Immediate action required to reverse this trend.
+                    <strong>Operando com prejuízo.</strong> Ação imediata necessária para reverter essa tendência.
                     {% endif %}
                 </div>
             </div>
@@ -135,45 +135,45 @@
     <div class="col-md-6">
         <div class="card shadow h-100">
             <div class="card-header bg-dark text-white">
-                <h5 class="mb-0"><i class="fas fa-calculator"></i> Financial Summary</h5>
+                <h5 class="mb-0"><i class="fas fa-calculator"></i> Resumo Financeiro</h5>
             </div>
             <div class="card-body">
                 <div class="table-responsive">
                     <table class="table table-hover">
                         <tbody>
                             <tr>
-                                <th>Revenue</th>
-                                <td class="text-end text-success">${{ total_sales|round(2) }}</td>
+                                <th>Receita</th>
+                                <td class="text-end text-success">R${{ total_sales|round(2) }}</td>
                             </tr>
                             <tr>
-                                <th>Expenses</th>
-                                <td class="text-end text-danger">${{ total_expenses|round(2) }}</td>
+                                <th>Despesas</th>
+                                <td class="text-end text-danger">R${{ total_expenses|round(2) }}</td>
                             </tr>
                             <tr>
-                                <th>Net Profit/Loss</th>
+                                <th>Lucro/Prejuízo Líquido</th>
                                 <td class="text-end {% if profit_loss >= 0 %}text-success{% else %}text-danger{% endif %}">
-                                    ${{ profit_loss|round(2) }}
+                                    R${{ profit_loss|round(2) }}
                                 </td>
                             </tr>
                             <tr>
-                                <th>Profit Margin</th>
+                                <th>Margem de Lucro</th>
                                 <td class="text-end {% if profit_margin >= 0 %}text-success{% else %}text-danger{% endif %}">
                                     {{ profit_margin|round(1) }}%
                                 </td>
                             </tr>
                             <tr>
-                                <th>Revenue per Day</th>
+                                <th>Receita por Dia</th>
                                 <td class="text-end">
                                     {% set days = (end_date - start_date).days + 1 %}
                                     {% if days > 0 %}
-                                        ${{ (total_sales / days)|round(2) }}
+                                        R${{ (total_sales / days)|round(2) }}
                                     {% else %}
-                                        $0.00
+                                        R$0,00
                                     {% endif %}
                                 </td>
                             </tr>
                             <tr>
-                                <th>Expense Ratio</th>
+                                <th>Relação de Despesas</th>
                                 <td class="text-end">
                                     {% set expense_ratio = (total_expenses / total_sales * 100) if total_sales > 0 else 0 %}
                                     {{ expense_ratio|round(1) }}%
@@ -190,7 +190,7 @@
 <!-- Revenue and Expense Trends -->
 <div class="card mb-4 shadow">
     <div class="card-header bg-dark text-white">
-        <h5 class="mb-0"><i class="fas fa-chart-line"></i> Revenue vs Expenses</h5>
+        <h5 class="mb-0"><i class="fas fa-chart-line"></i> Receitas vs Despesas</h5>
     </div>
     <div class="card-body">
         <div style="height: 300px;">
@@ -204,7 +204,7 @@
     <div class="col-md-6">
         <div class="card shadow h-100">
             <div class="card-header bg-dark text-white">
-                <h5 class="mb-0"><i class="fas fa-chart-pie"></i> Expense Breakdown</h5>
+                <h5 class="mb-0"><i class="fas fa-chart-pie"></i> Detalhamento de Despesas</h5>
             </div>
             <div class="card-body">
                 {% if expenses_by_category %}
@@ -213,7 +213,7 @@
                 </div>
                 {% else %}
                 <div class="alert alert-info">
-                    <i class="fas fa-info-circle"></i> No expense data available for the selected date range.
+                    <i class="fas fa-info-circle"></i> Nenhum dado de despesa disponível para o período selecionado.
                 </div>
                 {% endif %}
             </div>
@@ -222,7 +222,7 @@
     <div class="col-md-6">
         <div class="card shadow h-100">
             <div class="card-header bg-dark text-white">
-                <h5 class="mb-0"><i class="fas fa-table"></i> Expense Categories</h5>
+                <h5 class="mb-0"><i class="fas fa-table"></i> Categorias de Despesas</h5>
             </div>
             <div class="card-body">
                 {% if expenses_by_category %}
@@ -230,16 +230,16 @@
                     <table class="table table-hover">
                         <thead>
                             <tr>
-                                <th>Category</th>
-                                <th>Amount</th>
-                                <th>% of Expenses</th>
+                                <th>Categoria</th>
+                                <th>Valor</th>
+                                <th>% das Despesas</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for category in expenses_by_category %}
                             <tr>
                                 <td>{{ category.category }}</td>
-                                <td>${{ category.total|round(2) }}</td>
+                                <td>R${{ category.total|round(2) }}</td>
                                 <td>
                                     {% set percentage = (category.total / total_expenses * 100) if total_expenses > 0 else 0 %}
                                     <div class="progress">
@@ -252,7 +252,7 @@
                         <tfoot>
                             <tr class="table-dark">
                                 <th>Total</th>
-                                <th>${{ total_expenses|round(2) }}</th>
+                                <th>R${{ total_expenses|round(2) }}</th>
                                 <th>100%</th>
                             </tr>
                         </tfoot>
@@ -260,7 +260,7 @@
                 </div>
                 {% else %}
                 <div class="alert alert-info">
-                    <i class="fas fa-info-circle"></i> No expense data available for the selected date range.
+                    <i class="fas fa-info-circle"></i> Nenhum dado de despesa disponível para o período selecionado.
                 </div>
                 {% endif %}
             </div>
@@ -273,9 +273,9 @@
     <div class="col-md-6">
         <div class="card shadow h-100">
             <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
-                <h5 class="mb-0"><i class="fas fa-money-bill-wave"></i> Revenue Details</h5>
+                <h5 class="mb-0"><i class="fas fa-money-bill-wave"></i> Detalhes da Receita</h5>
                 <button class="btn btn-sm btn-outline-light" type="button" data-bs-toggle="collapse" data-bs-target="#revenueDetails">
-                    <i class="fas fa-plus"></i> Expand
+                    <i class="fas fa-plus"></i> Expandir
                 </button>
             </div>
             <div class="collapse" id="revenueDetails">
@@ -285,18 +285,18 @@
                         <table class="table table-sm table-hover">
                             <thead>
                                 <tr>
-                                    <th>Date</th>
-                                    <th>Category</th>
-                                    <th>Amount</th>
-                                    <th>Description</th>
+                                    <th>Data</th>
+                                    <th>Categoria</th>
+                                    <th>Valor</th>
+                                    <th>Descrição</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {% for sale in sales|sort(attribute='date', reverse=true) %}
                                 <tr>
-                                    <td>{{ sale.date.strftime('%Y-%m-%d') }}</td>
+                                    <td>{{ sale.date.strftime('%d/%m/%Y') }}</td>
                                     <td><span class="badge bg-success">{{ sale.category }}</span></td>
-                                    <td>${{ sale.amount|round(2) }}</td>
+                                    <td>R${{ sale.amount|round(2) }}</td>
                                     <td>{{ sale.description or 'N/A' }}</td>
                                 </tr>
                                 {% endfor %}
@@ -304,7 +304,7 @@
                             <tfoot>
                                 <tr class="table-dark">
                                     <th colspan="2" class="text-end">Total:</th>
-                                    <th>${{ total_sales|round(2) }}</th>
+                                    <th>R${{ total_sales|round(2) }}</th>
                                     <th></th>
                                 </tr>
                             </tfoot>
@@ -312,7 +312,7 @@
                     </div>
                     {% else %}
                     <div class="alert alert-info">
-                        <i class="fas fa-info-circle"></i> No revenue data available for the selected date range.
+                        <i class="fas fa-info-circle"></i> Nenhum dado de receita disponível para o período selecionado.
                     </div>
                     {% endif %}
                 </div>
@@ -322,9 +322,9 @@
     <div class="col-md-6">
         <div class="card shadow h-100">
             <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
-                <h5 class="mb-0"><i class="fas fa-receipt"></i> Expense Details</h5>
+                <h5 class="mb-0"><i class="fas fa-receipt"></i> Detalhes das Despesas</h5>
                 <button class="btn btn-sm btn-outline-light" type="button" data-bs-toggle="collapse" data-bs-target="#expenseDetails">
-                    <i class="fas fa-plus"></i> Expand
+                    <i class="fas fa-plus"></i> Expandir
                 </button>
             </div>
             <div class="collapse" id="expenseDetails">
@@ -334,18 +334,18 @@
                         <table class="table table-sm table-hover">
                             <thead>
                                 <tr>
-                                    <th>Date</th>
-                                    <th>Category</th>
-                                    <th>Amount</th>
-                                    <th>Description</th>
+                                    <th>Data</th>
+                                    <th>Categoria</th>
+                                    <th>Valor</th>
+                                    <th>Descrição</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {% for expense in expenses|sort(attribute='date', reverse=true) %}
                                 <tr>
-                                    <td>{{ expense.date.strftime('%Y-%m-%d') }}</td>
+                                    <td>{{ expense.date.strftime('%d/%m/%Y') }}</td>
                                     <td><span class="badge bg-danger">{{ expense.category }}</span></td>
-                                    <td>${{ expense.amount|round(2) }}</td>
+                                    <td>R${{ expense.amount|round(2) }}</td>
                                     <td>{{ expense.description or 'N/A' }}</td>
                                 </tr>
                                 {% endfor %}
@@ -353,7 +353,7 @@
                             <tfoot>
                                 <tr class="table-dark">
                                     <th colspan="2" class="text-end">Total:</th>
-                                    <th>${{ total_expenses|round(2) }}</th>
+                                    <th>R${{ total_expenses|round(2) }}</th>
                                     <th></th>
                                 </tr>
                             </tfoot>
@@ -361,7 +361,7 @@
                     </div>
                     {% else %}
                     <div class="alert alert-info">
-                        <i class="fas fa-info-circle"></i> No expense data available for the selected date range.
+                        <i class="fas fa-info-circle"></i> Nenhum dado de despesa disponível para o período selecionado.
                     </div>
                     {% endif %}
                 </div>
@@ -373,18 +373,18 @@
 <!-- Export Options -->
 <div class="card mt-4 shadow">
     <div class="card-header bg-dark text-white">
-        <h5 class="mb-0"><i class="fas fa-download"></i> Export Options</h5>
+        <h5 class="mb-0"><i class="fas fa-download"></i> Opções de Exportação</h5>
     </div>
     <div class="card-body text-center">
         <div class="btn-group">
             <button id="exportCSV" class="btn btn-outline-primary">
-                <i class="fas fa-file-csv"></i> Export as CSV
+                <i class="fas fa-file-csv"></i> Exportar como CSV
             </button>
             <button id="exportPDF" class="btn btn-outline-danger">
-                <i class="fas fa-file-pdf"></i> Export as PDF
+                <i class="fas fa-file-pdf"></i> Exportar como PDF
             </button>
             <button id="printReportBtn" class="btn btn-outline-secondary">
-                <i class="fas fa-print"></i> Print Report
+                <i class="fas fa-print"></i> Imprimir Relatório
             </button>
         </div>
     </div>
@@ -394,9 +394,9 @@
 <div class="card mt-4 shadow">
     <div class="card-body text-center">
         <p class="mb-0">
-            <strong>Report Generated:</strong> {{ now().strftime('%Y-%m-%d %H:%M') }} | 
-            <strong>Generated By:</strong> {{ current_user.username }} |
-            <strong>Date Range:</strong> {{ start_date.strftime('%Y-%m-%d') }} to {{ end_date.strftime('%Y-%m-%d') }}
+            <strong>Relatório Gerado em:</strong> {{ now().strftime('%d/%m/%Y %H:%M') }} | 
+            <strong>Gerado Por:</strong> {{ current_user.username }} |
+            <strong>Período:</strong> {{ start_date.strftime('%d/%m/%Y') }} a {{ end_date.strftime('%d/%m/%Y') }}
         </p>
     </div>
 </div>
