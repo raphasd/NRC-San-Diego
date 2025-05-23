@@ -65,6 +65,7 @@ def dashboard():
     # Calculate waste statistics
     waste_stats = calculate_waste_stats()
     
+    # Add today and timedelta to template context
     return render_template(
         'dashboard.html',
         title='Dashboard',
@@ -76,7 +77,11 @@ def dashboard():
         sales_amounts=sales_amounts,
         expense_dates=expense_dates,
         expense_amounts=expense_amounts,
-        waste_stats=waste_stats
+        waste_stats=waste_stats,
+        today=today,
+        timedelta=timedelta,
+        start_date=week_ago,
+        end_date=today
     )
 
 # Inventory routes
