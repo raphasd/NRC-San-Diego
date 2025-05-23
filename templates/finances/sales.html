@@ -294,7 +294,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const saleDetails = deleteSaleModal.querySelector('#saleDetails');
             const deleteForm = deleteSaleModal.querySelector('#deleteSaleForm');
             
-            saleDetails.textContent = `$${amount} on ${date}`;
+            saleDetails.textContent = `R$${amount} em ${date}`;
             deleteForm.action = '/finances/delete_sale/' + saleId;
         });
     }
@@ -325,7 +325,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const salesByDate = {};
     
     {% for sale in sales|sort(attribute='date') %}
-    const dateKey = '{{ sale.date.strftime("%Y-%m-%d") }}';
+    const dateKey = '{{ sale.date.strftime("%d/%m/%Y") }}';
     if (dateKey in salesByDate) {
         salesByDate[dateKey] += {{ sale.amount }};
     } else {
@@ -342,7 +342,7 @@ document.addEventListener('DOMContentLoaded', function() {
         data: {
             labels: dates,
             datasets: [{
-                label: 'Daily Sales',
+                label: 'Vendas Diárias',
                 data: amounts,
                 backgroundColor: 'rgba(40, 167, 69, 0.7)',
                 borderColor: 'rgba(40, 167, 69, 1)',
@@ -357,7 +357,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     beginAtZero: true,
                     ticks: {
                         callback: function(value) {
-                            return '$' + value;
+                            return 'R$' + value;
                         }
                     }
                 }
@@ -366,7 +366,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 tooltip: {
                     callbacks: {
                         label: function(context) {
-                            return '$' + context.raw.toFixed(2);
+                            return 'R$' + context.raw.toFixed(2);
                         }
                     }
                 }
