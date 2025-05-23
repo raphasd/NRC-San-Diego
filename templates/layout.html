@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<html lang="pt-BR" data-bs-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Pizza Restaurant Management{% endblock %}</title>
+    <title>{% block title %}Gestão de Pizzaria{% endblock %}</title>
     <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css">
     <!-- Font Awesome -->
@@ -19,7 +19,7 @@
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container-fluid">
             <a class="navbar-brand" href="{{ url_for('main.dashboard') if current_user.is_authenticated else url_for('main.index') }}">
-                <i class="fas fa-pizza-slice"></i> Pizza Restaurant
+                <i class="fas fa-pizza-slice"></i> Pizzaria
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
@@ -29,42 +29,42 @@
                     {% if current_user.is_authenticated %}
                     <li class="nav-item">
                         <a class="nav-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}" href="{{ url_for('main.dashboard') }}">
-                            <i class="fas fa-tachometer-alt"></i> Dashboard
+                            <i class="fas fa-tachometer-alt"></i> Painel
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link {% if request.endpoint.startswith('inventory.') %}active{% endif %}" href="{{ url_for('inventory.index') }}">
-                            <i class="fas fa-boxes"></i> Inventory
+                            <i class="fas fa-boxes"></i> Estoque
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link {% if request.endpoint.startswith('recipes.') %}active{% endif %}" href="{{ url_for('recipes.index') }}">
-                            <i class="fas fa-book"></i> Recipes
+                            <i class="fas fa-book"></i> Receitas
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link {% if request.endpoint.startswith('waste.') %}active{% endif %}" href="{{ url_for('waste.index') }}">
-                            <i class="fas fa-trash-alt"></i> Waste
+                            <i class="fas fa-trash-alt"></i> Desperdício
                         </a>
                     </li>
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle {% if request.endpoint.startswith('finances.') %}active{% endif %}" href="#" id="financesDropdown" role="button" data-bs-toggle="dropdown">
-                            <i class="fas fa-dollar-sign"></i> Finances
+                            <i class="fas fa-dollar-sign"></i> Finanças
                         </a>
                         <ul class="dropdown-menu" aria-labelledby="financesDropdown">
-                            <li><a class="dropdown-item" href="{{ url_for('finances.sales') }}">Sales</a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('finances.expenses') }}">Expenses</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('finances.sales') }}">Vendas</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('finances.expenses') }}">Despesas</a></li>
                         </ul>
                     </li>
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle {% if request.endpoint.startswith('reports.') %}active{% endif %}" href="#" id="reportsDropdown" role="button" data-bs-toggle="dropdown">
-                            <i class="fas fa-chart-bar"></i> Reports
+                            <i class="fas fa-chart-bar"></i> Relatórios
                         </a>
                         <ul class="dropdown-menu" aria-labelledby="reportsDropdown">
-                            <li><a class="dropdown-item" href="{{ url_for('reports.inventory') }}">Inventory Report</a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('reports.sales') }}">Sales Report</a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('reports.waste') }}">Waste Report</a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('reports.profit_loss') }}">Profit & Loss</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('reports.inventory') }}">Relatório de Estoque</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('reports.sales') }}">Relatório de Vendas</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('reports.waste') }}">Relatório de Desperdício</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('reports.profit_loss') }}">Lucros & Perdas</a></li>
                         </ul>
                     </li>
                     {% endif %}
@@ -76,15 +76,15 @@
                             <i class="fas fa-user"></i> {{ current_user.username }}
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-                            <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}"><i class="fas fa-sign-out-alt"></i> Sair</a></li>
                         </ul>
                     </li>
                     {% else %}
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('auth.login') }}"><i class="fas fa-sign-in-alt"></i> Login</a>
+                        <a class="nav-link" href="{{ url_for('auth.login') }}"><i class="fas fa-sign-in-alt"></i> Entrar</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('auth.register') }}"><i class="fas fa-user-plus"></i> Register</a>
+                        <a class="nav-link" href="{{ url_for('auth.register') }}"><i class="fas fa-user-plus"></i> Cadastrar</a>
                     </li>
                     {% endif %}
                 </ul>
@@ -116,7 +116,7 @@
     <!-- Footer -->
     <footer class="bg-dark text-white mt-5 py-3">
         <div class="container text-center">
-            <p>&copy; {{ now.year }} Pizza Restaurant Management System</p>
+            <p>&copy; {{ now.year }} Sistema de Gestão de Pizzaria</p>
         </div>
     </footer>
 

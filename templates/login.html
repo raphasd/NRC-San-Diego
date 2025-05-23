@@ -1,6 +1,6 @@
 {% extends "layout.html" %}
 
-{% block title %}Login - Pizza Restaurant Management{% endblock %}
+{% block title %}Entrar - Gestão de Pizzaria{% endblock %}
 
 {% block content %}
 <div class="row">
@@ -8,7 +8,7 @@
         <div class="card shadow">
             <div class="card-header bg-dark text-white">
                 <h3 class="mb-0">
-                    <i class="fas fa-sign-in-alt"></i> Login
+                    <i class="fas fa-sign-in-alt"></i> Entrar
                 </h3>
             </div>
             <div class="card-body">
@@ -50,14 +50,14 @@
                 </form>
             </div>
             <div class="card-footer text-center">
-                <small>Need an account? <a href="{{ url_for('auth.register') }}">Sign up now</a></small>
+                <small>Precisa de uma conta? <a href="{{ url_for('auth.register') }}">Cadastre-se agora</a></small>
             </div>
         </div>
         
         <!-- Restaurant Image -->
         <div class="mt-4 text-center">
             <img src="https://pixabay.com/get/gb3b0e256161e7898d53ed675291afeaa9c52818724a55ca13902ea19f3bdfdc5c371e0251e788b40a656297f66e5dfb9762535a64a88df8353955f93408a881f_1280.jpg" 
-                 alt="Pizza Restaurant" 
+                 alt="Pizzaria" 
                  class="img-fluid rounded shadow" 
                  style="max-height: 300px;">
         </div>
@@ -66,16 +66,16 @@
         <div class="mt-4">
             <div class="card shadow">
                 <div class="card-body">
-                    <h4 class="card-title">Restaurant Management System</h4>
+                    <h4 class="card-title">Sistema de Gestão de Pizzaria</h4>
                     <p class="card-text">
-                        A comprehensive system designed for family-owned pizza restaurants to streamline operations:
+                        Um sistema completo projetado para pizzarias familiares otimizarem suas operações:
                     </p>
                     <ul class="list-group list-group-flush">
-                        <li class="list-group-item"><i class="fas fa-boxes text-primary me-2"></i> Inventory & Stock Management</li>
-                        <li class="list-group-item"><i class="fas fa-book text-success me-2"></i> Recipe Costing</li>
-                        <li class="list-group-item"><i class="fas fa-trash-alt text-danger me-2"></i> Waste Tracking</li>
-                        <li class="list-group-item"><i class="fas fa-dollar-sign text-warning me-2"></i> Financial Reports</li>
-                        <li class="list-group-item"><i class="fas fa-chart-bar text-info me-2"></i> Analytics Dashboard</li>
+                        <li class="list-group-item"><i class="fas fa-boxes text-primary me-2"></i> Gestão de Estoque</li>
+                        <li class="list-group-item"><i class="fas fa-book text-success me-2"></i> Custo de Receitas</li>
+                        <li class="list-group-item"><i class="fas fa-trash-alt text-danger me-2"></i> Controle de Desperdício</li>
+                        <li class="list-group-item"><i class="fas fa-dollar-sign text-warning me-2"></i> Relatórios Financeiros</li>
+                        <li class="list-group-item"><i class="fas fa-chart-bar text-info me-2"></i> Painel de Análises</li>
                     </ul>
                 </div>
             </div>

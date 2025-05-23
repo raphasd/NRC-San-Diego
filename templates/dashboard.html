@@ -1,10 +1,10 @@
 {% extends "layout.html" %}
 
-{% block title %}Dashboard - Pizza Restaurant Management{% endblock %}
+{% block title %}Painel - Gestão de Pizzaria{% endblock %}
 
 {% block content %}
 <h1 class="mb-4">
-    <i class="fas fa-tachometer-alt"></i> Dashboard
+    <i class="fas fa-tachometer-alt"></i> Painel
 </h1>
 
 <!-- Date Range Selector -->
@@ -13,20 +13,20 @@
         <form id="dateRangeForm" action="{{ url_for('main.dashboard') }}" method="GET">
             <div class="row align-items-center">
                 <div class="col-md-3">
-                    <label for="dateRangeSelect" class="form-label">Date Range:</label>
+                    <label for="dateRangeSelect" class="form-label">Período:</label>
                     <select id="dateRangeSelect" class="form-select">
-                        <option value="last7days">Last 7 Days</option>
-                        <option value="last30days">Last 30 Days</option>
-                        <option value="thisMonth">This Month</option>
-                        <option value="lastMonth">Last Month</option>
-                        <option value="thisYear">This Year</option>
+                        <option value="last7days">Últimos 7 Dias</option>
+                        <option value="last30days">Últimos 30 Dias</option>
+                        <option value="thisMonth">Este Mês</option>
+                        <option value="lastMonth">Mês Passado</option>
+                        <option value="thisYear">Este Ano</option>
                     </select>
                     <input type="hidden" id="startDate" name="start_date">
                     <input type="hidden" id="endDate" name="end_date">
                 </div>
                 <div class="col-md-9">
                     <div class="alert alert-info mb-0">
-                        <i class="fas fa-info-circle"></i> Showing data from <strong>{{ request.args.get('start_date', (today - timedelta(days=7)).strftime('%Y-%m-%d')) }}</strong> to <strong>{{ request.args.get('end_date', today.strftime('%Y-%m-%d')) }}</strong>
+                        <i class="fas fa-info-circle"></i> Mostrando dados de <strong>{{ request.args.get('start_date', (today - timedelta(days=7)).strftime('%Y-%m-%d')) }}</strong> até <strong>{{ request.args.get('end_date', today.strftime('%Y-%m-%d')) }}</strong>
                     </div>
                 </div>
             </div>
@@ -41,9 +41,9 @@
         <div class="card h-100 border-primary dashboard-widget">
             <div class="card-body text-center">
                 <h1 class="display-5 mb-3"><i class="fas fa-boxes text-primary"></i></h1>
-                <h5 class="card-title">Inventory Value</h5>
-                <h3 class="card-text" id="totalInventoryValue">${{ total_value|round(2) }}</h3>
-                <p class="card-text text-muted">{{ total_items }} Total Items</p>
+                <h5 class="card-title">Valor do Estoque</h5>
+                <h3 class="card-text" id="totalInventoryValue">R${{ total_value|round(2) }}</h3>
+                <p class="card-text text-muted">{{ total_items }} Itens no Total</p>
             </div>
         </div>
     </div>
@@ -53,12 +53,12 @@
         <div class="card h-100 border-danger dashboard-widget">
             <div class="card-body text-center">
                 <h1 class="display-5 mb-3"><i class="fas fa-exclamation-triangle text-danger"></i></h1>
-                <h5 class="card-title">Low Stock Alert</h5>
+                <h5 class="card-title">Alerta de Estoque Baixo</h5>
                 <h3 class="card-text" id="lowStockCount">{{ low_stock_items|length }}</h3>
-                <p class="card-text text-muted">Items Below Par Level</p>
+                <p class="card-text text-muted">Itens Abaixo do Nível Mínimo</p>
             </div>
             <div class="card-footer">
-                <a href="{{ url_for('inventory.index') }}" class="btn btn-sm btn-outline-danger w-100">View Items</a>
+                <a href="{{ url_for('inventory.index') }}" class="btn btn-sm btn-outline-danger w-100">Ver Itens</a>
             </div>
         </div>
     </div>
@@ -68,7 +68,7 @@
         <div class="card h-100 border-success dashboard-widget">
             <div class="card-body text-center">
                 <h1 class="display-5 mb-3"><i class="fas fa-cash-register text-success"></i></h1>
-                <h5 class="card-title">Sales Today</h5>
+                <h5 class="card-title">Vendas Hoje</h5>
                 <h3 class="card-text">
                     {% set today_sales = namespace(value=0) %}
                     {% for date, amount in zip(sales_dates, sales_amounts) %}
@@ -76,9 +76,9 @@
                             {% set today_sales.value = amount %}
                         {% endif %}
                     {% endfor %}
-                    ${{ today_sales.value|round(2) }}
+                    R${{ today_sales.value|round(2) }}
                 </h3>
-                <p class="card-text text-muted">{{ today.strftime('%A, %b %d') }}</p>
+                <p class="card-text text-muted">{{ today.strftime('%A, %d %b') }}</p>
             </div>
         </div>
     </div>
@@ -88,12 +88,12 @@
         <div class="card h-100 border-warning dashboard-widget">
             <div class="card-body text-center">
                 <h1 class="display-5 mb-3"><i class="fas fa-trash-alt text-warning"></i></h1>
-                <h5 class="card-title">Total Waste (30d)</h5>
-                <h3 class="card-text">${{ waste_stats.total_waste_cost|round(2) }}</h3>
-                <p class="card-text text-muted">{{ recent_waste|length }} Recent Entries</p>
+                <h5 class="card-title">Desperdício Total (30d)</h5>
+                <h3 class="card-text">R${{ waste_stats.total_waste_cost|round(2) }}</h3>
+                <p class="card-text text-muted">{{ recent_waste|length }} Registros Recentes</p>
             </div>
             <div class="card-footer">
-                <a href="{{ url_for('waste.index') }}" class="btn btn-sm btn-outline-warning w-100">View Waste</a>
+                <a href="{{ url_for('waste.index') }}" class="btn btn-sm btn-outline-warning w-100">Ver Desperdícios</a>
             </div>
         </div>
     </div>
@@ -105,7 +105,7 @@
     <div class="col-lg-6">
         <div class="card mb-4 shadow">
             <div class="card-header bg-dark text-white">
-                <h5 class="mb-0"><i class="fas fa-chart-line"></i> Sales - Last 7 Days</h5>
+                <h5 class="mb-0"><i class="fas fa-chart-line"></i> Vendas - Últimos 7 Dias</h5>
             </div>
             <div class="card-body">
                 <div class="chart-container">
@@ -121,7 +121,7 @@
     <div class="col-lg-6">
         <div class="card mb-4 shadow">
             <div class="card-header bg-dark text-white">
-                <h5 class="mb-0"><i class="fas fa-chart-area"></i> Expenses - Last 7 Days</h5>
+                <h5 class="mb-0"><i class="fas fa-chart-area"></i> Despesas - Últimos 7 Dias</h5>
             </div>
             <div class="card-body">
                 <div class="chart-container">
@@ -139,8 +139,8 @@
     <div class="col-lg-6">
         <div class="card mb-4 shadow">
             <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
-                <h5 class="mb-0"><i class="fas fa-exclamation-circle"></i> Low Stock Items</h5>
-                <a href="{{ url_for('inventory.index') }}" class="btn btn-sm btn-outline-light">View All</a>
+                <h5 class="mb-0"><i class="fas fa-exclamation-circle"></i> Itens com Estoque Baixo</h5>
+                <a href="{{ url_for('inventory.index') }}" class="btn btn-sm btn-outline-light">Ver Todos</a>
             </div>
             <div class="card-body">
                 {% if low_stock_items %}
@@ -149,10 +149,10 @@
                         <thead>
                             <tr>
                                 <th>Item</th>
-                                <th>Category</th>
-                                <th>Current</th>
-                                <th>Par Level</th>
-                                <th>Action</th>
+                                <th>Categoria</th>
+                                <th>Atual</th>
+                                <th>Nível Mínimo</th>
+                                <th>Ação</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -174,7 +174,7 @@
                 </div>
                 {% else %}
                 <div class="alert alert-success">
-                    <i class="fas fa-check-circle"></i> All inventory items are at or above par levels.
+                    <i class="fas fa-check-circle"></i> Todos os itens do estoque estão acima do nível mínimo.
                 </div>
                 {% endif %}
             </div>
@@ -185,8 +185,8 @@
     <div class="col-lg-6">
         <div class="card mb-4 shadow">
             <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
-                <h5 class="mb-0"><i class="fas fa-trash-alt"></i> Recent Waste</h5>
-                <a href="{{ url_for('waste.add_waste') }}" class="btn btn-sm btn-outline-light">Log Waste</a>
+                <h5 class="mb-0"><i class="fas fa-trash-alt"></i> Desperdícios Recentes</h5>
+                <a href="{{ url_for('waste.add_waste') }}" class="btn btn-sm btn-outline-light">Registrar Desperdício</a>
             </div>
             <div class="card-body">
                 {% if recent_waste %}
@@ -199,13 +199,13 @@
                             <br>
                             <small class="text-muted">{{ waste.reason }}</small>
                         </div>
-                        <span class="badge bg-danger rounded-pill">${{ waste.cost|round(2) }}</span>
+                        <span class="badge bg-danger rounded-pill">R${{ waste.cost|round(2) }}</span>
                     </li>
                     {% endfor %}
                 </ul>
                 {% else %}
                 <div class="alert alert-info">
-                    <i class="fas fa-info-circle"></i> No recent waste logs found.
+                    <i class="fas fa-info-circle"></i> Nenhum registro de desperdício recente encontrado.
                 </div>
                 {% endif %}
             </div>
@@ -219,7 +219,7 @@
     <div class="col-lg-6">
         <div class="card mb-4 shadow">
             <div class="card-header bg-dark text-white">
-                <h5 class="mb-0"><i class="fas fa-chart-pie"></i> Inventory Status</h5>
+                <h5 class="mb-0"><i class="fas fa-chart-pie"></i> Situação do Estoque</h5>
             </div>
             <div class="card-body">
                 <div class="chart-container">
@@ -235,7 +235,7 @@
     <div class="col-lg-6">
         <div class="card mb-4 shadow">
             <div class="card-header bg-dark text-white">
-                <h5 class="mb-0"><i class="fas fa-chart-pie"></i> Waste by Reason (30 Days)</h5>
+                <h5 class="mb-0"><i class="fas fa-chart-pie"></i> Desperdício por Motivo (30 Dias)</h5>
             </div>
             <div class="card-body">
                 <div class="chart-container">
@@ -251,7 +251,7 @@
 <!-- Restaurant Images Carousel -->
 <div class="card mb-4 shadow">
     <div class="card-header bg-dark text-white">
-        <h5 class="mb-0"><i class="fas fa-image"></i> Restaurant Gallery</h5>
+        <h5 class="mb-0"><i class="fas fa-image"></i> Galeria da Pizzaria</h5>
     </div>
     <div class="card-body">
         <div id="restaurantCarousel" class="carousel slide" data-bs-ride="carousel">
@@ -264,48 +264,48 @@
             <div class="carousel-inner">
                 <div class="carousel-item active">
                     <img src="https://pixabay.com/get/g2e0437cd537323915a8cb46862c486e122dfe8292ef39986d53f674999939c6a15f6e7e401129758442b132194f73fb1c3f7864517555eb50afc9fd09ee88649_1280.jpg" 
-                         class="d-block w-100" alt="Pizza Restaurant Kitchen" 
+                         class="d-block w-100" alt="Cozinha da Pizzaria" 
                          style="max-height: 400px; object-fit: cover;">
                     <div class="carousel-caption d-none d-md-block">
-                        <h5>Professional Kitchen</h5>
-                        <p>Efficient workflow for pizza preparation</p>
+                        <h5>Cozinha Profissional</h5>
+                        <p>Fluxo de trabalho eficiente para preparação de pizzas</p>
                     </div>
                 </div>
                 <div class="carousel-item">
                     <img src="https://pixabay.com/get/gc0aa3a162a3ffa07eba1134c059d48e82a92331c3bbf33f3c1115682e01f1627e44a9bf7547b89dae744cefbc74f2ab6e3a32a76f4e3904d3dd349ecd481913a_1280.jpg" 
-                         class="d-block w-100" alt="Pizza Oven" 
+                         class="d-block w-100" alt="Forno de Pizza" 
                          style="max-height: 400px; object-fit: cover;">
                     <div class="carousel-caption d-none d-md-block">
-                        <h5>Wood-Fired Oven</h5>
-                        <p>Traditional cooking methods for authentic flavor</p>
+                        <h5>Forno à Lenha</h5>
+                        <p>Métodos tradicionais de cozimento para sabor autêntico</p>
                     </div>
                 </div>
                 <div class="carousel-item">
                     <img src="https://pixabay.com/get/g94dba4f134023f639044099266f84028561fa9d1e7894d4dc14c161b4f3cf67e2b3dcc3974c45498e6320e9b666b03310006271b7fc785b753a528fba6591eaf_1280.jpg" 
-                         class="d-block w-100" alt="Restaurant Management" 
+                         class="d-block w-100" alt="Gestão de Restaurante" 
                          style="max-height: 400px; object-fit: cover;">
                     <div class="carousel-caption d-none d-md-block">
-                        <h5>Efficient Management</h5>
-                        <p>Keep track of all restaurant operations</p>
+                        <h5>Gestão Eficiente</h5>
+                        <p>Acompanhe todas as operações do restaurante</p>
                     </div>
                 </div>
                 <div class="carousel-item">
                     <img src="https://pixabay.com/get/gd32a1d159e8ab91f776bd4bda6481c4e0d093d48abe69b642559a8f216fe57f31360c6ebbfb0fa74c59bd3d148ea487bb5e7ce6ed9eb230affbaa7e11b253c2d_1280.jpg" 
-                         class="d-block w-100" alt="Inventory Tracking" 
+                         class="d-block w-100" alt="Controle de Estoque" 
                          style="max-height: 400px; object-fit: cover;">
                     <div class="carousel-caption d-none d-md-block">
-                        <h5>Inventory Control</h5>
-                        <p>Maintain optimal stock levels for all ingredients</p>
+                        <h5>Controle de Estoque</h5>
+                        <p>Mantenha níveis ótimos de estoque para todos os ingredientes</p>
                     </div>
                 </div>
             </div>
             <button class="carousel-control-prev" type="button" data-bs-target="#restaurantCarousel" data-bs-slide="prev">
                 <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                <span class="visually-hidden">Previous</span>
+                <span class="visually-hidden">Anterior</span>
             </button>
             <button class="carousel-control-next" type="button" data-bs-target="#restaurantCarousel" data-bs-slide="next">
                 <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                <span class="visually-hidden">Next</span>
+                <span class="visually-hidden">Próximo</span>
             </button>
         </div>
     </div>

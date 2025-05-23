@@ -7,48 +7,48 @@ from models import User, InventoryCategory, InventoryItem, Recipe
 
 # Authentication Forms
 class LoginForm(FlaskForm):
-    username = StringField('Username', validators=[DataRequired(), Length(min=2, max=20)])
-    password = PasswordField('Password', validators=[DataRequired()])
-    remember = BooleanField('Remember Me')
-    submit = SubmitField('Login')
+    username = StringField('Nome de Usuário', validators=[DataRequired(), Length(min=2, max=20)])
+    password = PasswordField('Senha', validators=[DataRequired()])
+    remember = BooleanField('Lembrar-me')
+    submit = SubmitField('Entrar')
 
 class RegisterForm(FlaskForm):
-    username = StringField('Username', validators=[DataRequired(), Length(min=2, max=20)])
+    username = StringField('Nome de Usuário', validators=[DataRequired(), Length(min=2, max=20)])
     email = StringField('Email', validators=[DataRequired(), Email()])
-    password = PasswordField('Password', validators=[DataRequired()])
-    confirm_password = PasswordField('Confirm Password', validators=[DataRequired(), EqualTo('password')])
-    submit = SubmitField('Sign Up')
+    password = PasswordField('Senha', validators=[DataRequired()])
+    confirm_password = PasswordField('Confirmar Senha', validators=[DataRequired(), EqualTo('password')])
+    submit = SubmitField('Cadastrar')
     
     def validate_username(self, username):
         user = User.query.filter_by(username=username.data).first()
         if user:
-            raise ValidationError('That username is taken. Please choose a different one.')
+            raise ValidationError('Este nome de usuário já está em uso. Por favor, escolha outro.')
     
     def validate_email(self, email):
         user = User.query.filter_by(email=email.data).first()
         if user:
-            raise ValidationError('That email is taken. Please choose a different one.')
+            raise ValidationError('Este email já está em uso. Por favor, escolha outro.')
 
 # Inventory Forms
 class InventoryCategoryForm(FlaskForm):
-    name = StringField('Category Name', validators=[DataRequired(), Length(max=64)])
-    description = TextAreaField('Description', validators=[Optional(), Length(max=256)])
-    submit = SubmitField('Save Category')
+    name = StringField('Nome da Categoria', validators=[DataRequired(), Length(max=64)])
+    description = TextAreaField('Descrição', validators=[Optional(), Length(max=256)])
+    submit = SubmitField('Salvar Categoria')
     
     def validate_name(self, name):
         category = InventoryCategory.query.filter_by(name=name.data).first()
         if category and (not hasattr(self, 'id') or category.id != self.id.data):
-            raise ValidationError('That category name already exists. Please choose a different one.')
+            raise ValidationError('Este nome de categoria já existe. Por favor, escolha outro.')
 
 class InventoryItemForm(FlaskForm):
-    name = StringField('Item Name', validators=[DataRequired(), Length(max=64)])
-    description = TextAreaField('Description', validators=[Optional(), Length(max=256)])
-    category_id = SelectField('Category', coerce=int, validators=[DataRequired()])
-    unit = StringField('Unit of Measurement', validators=[DataRequired(), Length(max=32)])
-    quantity = FloatField('Current Quantity', validators=[DataRequired(), NumberRange(min=0)])
-    par_level = FloatField('Par Level', validators=[DataRequired(), NumberRange(min=0)])
-    cost_per_unit = FloatField('Cost Per Unit', validators=[DataRequired(), NumberRange(min=0)])
-    submit = SubmitField('Save Item')
+    name = StringField('Nome do Item', validators=[DataRequired(), Length(max=64)])
+    description = TextAreaField('Descrição', validators=[Optional(), Length(max=256)])
+    category_id = SelectField('Categoria', coerce=int, validators=[DataRequired()])
+    unit = StringField('Unidade de Medida', validators=[DataRequired(), Length(max=32)])
+    quantity = FloatField('Quantidade Atual', validators=[DataRequired(), NumberRange(min=0)])
+    par_level = FloatField('Nível Mínimo', validators=[DataRequired(), NumberRange(min=0)])
+    cost_per_unit = FloatField('Custo Por Unidade', validators=[DataRequired(), NumberRange(min=0)])
+    submit = SubmitField('Salvar Item')
     
     def __init__(self, *args, **kwargs):
         super(InventoryItemForm, self).__init__(*args, **kwargs)
@@ -56,20 +56,20 @@ class InventoryItemForm(FlaskForm):
 
 # Recipe Forms
 class RecipeForm(FlaskForm):
-    name = StringField('Recipe Name', validators=[DataRequired(), Length(max=64)])
-    description = TextAreaField('Description', validators=[Optional(), Length(max=256)])
-    submit = SubmitField('Save Recipe')
+    name = StringField('Nome da Receita', validators=[DataRequired(), Length(max=64)])
+    description = TextAreaField('Descrição', validators=[Optional(), Length(max=256)])
+    submit = SubmitField('Salvar Receita')
     
     def validate_name(self, name):
         recipe = Recipe.query.filter_by(name=name.data).first()
         if recipe and (not hasattr(self, 'id') or recipe.id != self.id.data):
-            raise ValidationError('That recipe name already exists. Please choose a different one.')
+            raise ValidationError('Este nome de receita já existe. Por favor, escolha outro.')
 
 class RecipeItemForm(FlaskForm):
     recipe_id = IntegerField(widget=HiddenInput())
-    inventory_item_id = SelectField('Ingredient', coerce=int, validators=[DataRequired()])
-    quantity = FloatField('Quantity', validators=[DataRequired(), NumberRange(min=0.01)])
-    submit = SubmitField('Add Ingredient')
+    inventory_item_id = SelectField('Ingrediente', coerce=int, validators=[DataRequired()])
+    quantity = FloatField('Quantidade', validators=[DataRequired(), NumberRange(min=0.01)])
+    submit = SubmitField('Adicionar Ingrediente')
     
     def __init__(self, *args, **kwargs):
         super(RecipeItemForm, self).__init__(*args, **kwargs)
@@ -78,9 +78,9 @@ class RecipeItemForm(FlaskForm):
 # Waste Forms
 class WasteLogForm(FlaskForm):
     inventory_item_id = SelectField('Item', coerce=int, validators=[DataRequired()])
-    quantity = FloatField('Quantity Wasted', validators=[DataRequired(), NumberRange(min=0.01)])
-    reason = StringField('Reason for Waste', validators=[DataRequired(), Length(max=256)])
-    submit = SubmitField('Log Waste')
+    quantity = FloatField('Quantidade Desperdiçada', validators=[DataRequired(), NumberRange(min=0.01)])
+    reason = StringField('Motivo do Desperdício', validators=[DataRequired(), Length(max=256)])
+    submit = SubmitField('Registrar Desperdício')
     
     def __init__(self, *args, **kwargs):
         super(WasteLogForm, self).__init__(*args, **kwargs)
@@ -88,35 +88,35 @@ class WasteLogForm(FlaskForm):
 
 # Financial Forms
 class SaleForm(FlaskForm):
-    date = DateField('Date', validators=[DataRequired()])
-    amount = FloatField('Amount', validators=[DataRequired(), NumberRange(min=0.01)])
-    description = TextAreaField('Description', validators=[Optional(), Length(max=256)])
-    category = SelectField('Category', validators=[DataRequired()], choices=[
-        ('Dine-in', 'Dine-in'),
-        ('Takeout', 'Takeout'),
-        ('Delivery', 'Delivery'),
-        ('Catering', 'Catering'),
-        ('Other', 'Other')
+    date = DateField('Data', validators=[DataRequired()])
+    amount = FloatField('Valor', validators=[DataRequired(), NumberRange(min=0.01)])
+    description = TextAreaField('Descrição', validators=[Optional(), Length(max=256)])
+    category = SelectField('Categoria', validators=[DataRequired()], choices=[
+        ('Dine-in', 'No Local'),
+        ('Takeout', 'Para Viagem'),
+        ('Delivery', 'Entrega'),
+        ('Catering', 'Eventos'),
+        ('Other', 'Outros')
     ])
-    submit = SubmitField('Record Sale')
+    submit = SubmitField('Registrar Venda')
 
 class ExpenseForm(FlaskForm):
-    date = DateField('Date', validators=[DataRequired()])
-    amount = FloatField('Amount', validators=[DataRequired(), NumberRange(min=0.01)])
-    description = TextAreaField('Description', validators=[Optional(), Length(max=256)])
-    category = SelectField('Category', validators=[DataRequired()], choices=[
-        ('Ingredients', 'Ingredients'),
-        ('Utilities', 'Utilities'),
-        ('Rent', 'Rent'),
-        ('Wages', 'Wages'),
-        ('Equipment', 'Equipment'),
+    date = DateField('Data', validators=[DataRequired()])
+    amount = FloatField('Valor', validators=[DataRequired(), NumberRange(min=0.01)])
+    description = TextAreaField('Descrição', validators=[Optional(), Length(max=256)])
+    category = SelectField('Categoria', validators=[DataRequired()], choices=[
+        ('Ingredients', 'Ingredientes'),
+        ('Utilities', 'Utilidades'),
+        ('Rent', 'Aluguel'),
+        ('Wages', 'Salários'),
+        ('Equipment', 'Equipamentos'),
         ('Marketing', 'Marketing'),
-        ('Other', 'Other')
+        ('Other', 'Outros')
     ])
-    submit = SubmitField('Record Expense')
+    submit = SubmitField('Registrar Despesa')
 
 # Report Forms
 class DateRangeForm(FlaskForm):
-    start_date = DateField('Start Date', validators=[DataRequired()])
-    end_date = DateField('End Date', validators=[DataRequired()])
-    submit = SubmitField('Generate Report')
+    start_date = DateField('Data Inicial', validators=[DataRequired()])
+    end_date = DateField('Data Final', validators=[DataRequired()])
+    submit = SubmitField('Gerar Relatório')
