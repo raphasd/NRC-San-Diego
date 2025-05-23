@@ -1,14 +1,14 @@
 {% extends "layout.html" %}
 
-{% block title %}Add Category - Pizza Restaurant{% endblock %}
+{% block title %}Adicionar Categoria - Pizzaria{% endblock %}
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h1>
-        <i class="fas fa-folder-plus"></i> Add Inventory Category
+        <i class="fas fa-folder-plus"></i> Adicionar Categoria de Estoque
     </h1>
     <a href="{{ url_for('inventory.index') }}" class="btn btn-secondary">
-        <i class="fas fa-arrow-left"></i> Back to Inventory
+        <i class="fas fa-arrow-left"></i> Voltar ao Estoque
     </a>
 </div>
 
@@ -16,7 +16,7 @@
     <div class="col-lg-8">
         <div class="card shadow">
             <div class="card-header bg-dark text-white">
-                <h5 class="mb-0">Category Details</h5>
+                <h5 class="mb-0">Detalhes da Categoria</h5>
             </div>
             <div class="card-body">
                 <form method="POST" action="{{ url_for('inventory.add_category') }}">
@@ -34,7 +34,7 @@
                         {% else %}
                             {{ form.name(class="form-control") }}
                         {% endif %}
-                        <div class="form-text">Choose a clear, descriptive name for this category</div>
+                        <div class="form-text">Escolha um nome claro e descritivo para esta categoria</div>
                     </div>
                     
                     <div class="mb-3">
@@ -49,11 +49,11 @@
                         {% else %}
                             {{ form.description(class="form-control", rows=3) }}
                         {% endif %}
-                        <div class="form-text">Optional: Provide additional details about this category</div>
+                        <div class="form-text">Opcional: Forneça detalhes adicionais sobre esta categoria</div>
                     </div>
                     
                     <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-                        <a href="{{ url_for('inventory.index') }}" class="btn btn-secondary me-md-2">Cancel</a>
+                        <a href="{{ url_for('inventory.index') }}" class="btn btn-secondary me-md-2">Cancelar</a>
                         {{ form.submit(class="btn btn-primary") }}
                     </div>
                 </form>
@@ -64,36 +64,36 @@
     <div class="col-lg-4">
         <div class="card mb-4 shadow">
             <div class="card-header bg-dark text-white">
-                <h5 class="mb-0"><i class="fas fa-lightbulb"></i> Suggested Categories</h5>
+                <h5 class="mb-0"><i class="fas fa-lightbulb"></i> Categorias Sugeridas</h5>
             </div>
             <div class="card-body">
-                <p class="card-text">Here are some common categories for pizza restaurant inventory:</p>
+                <p class="card-text">Aqui estão algumas categorias comuns para o estoque de pizzarias:</p>
                 <ul class="list-group list-group-flush">
-                    <li class="list-group-item"><i class="fas fa-circle text-primary me-2"></i> Dry Goods (flour, sugar, salt, etc.)</li>
-                    <li class="list-group-item"><i class="fas fa-circle text-success me-2"></i> Dairy (cheese, milk, cream, etc.)</li>
-                    <li class="list-group-item"><i class="fas fa-circle text-danger me-2"></i> Meats (pepperoni, ham, sausage, etc.)</li>
-                    <li class="list-group-item"><i class="fas fa-circle text-warning me-2"></i> Produce (vegetables, fruits, herbs)</li>
-                    <li class="list-group-item"><i class="fas fa-circle text-info me-2"></i> Sauces (tomato sauce, garlic sauce, etc.)</li>
-                    <li class="list-group-item"><i class="fas fa-circle text-secondary me-2"></i> Packaging (boxes, containers, bags)</li>
-                    <li class="list-group-item"><i class="fas fa-circle text-dark me-2"></i> Beverages (soda, water, juice)</li>
-                    <li class="list-group-item"><i class="fas fa-circle text-primary me-2"></i> Cleaning Supplies</li>
-                    <li class="list-group-item"><i class="fas fa-circle text-success me-2"></i> Office Supplies</li>
+                    <li class="list-group-item"><i class="fas fa-circle text-primary me-2"></i> Secos (farinha, açúcar, sal, etc.)</li>
+                    <li class="list-group-item"><i class="fas fa-circle text-success me-2"></i> Laticínios (queijo, leite, creme, etc.)</li>
+                    <li class="list-group-item"><i class="fas fa-circle text-danger me-2"></i> Carnes (calabresa, presunto, linguiça, etc.)</li>
+                    <li class="list-group-item"><i class="fas fa-circle text-warning me-2"></i> Hortifruti (vegetais, frutas, ervas)</li>
+                    <li class="list-group-item"><i class="fas fa-circle text-info me-2"></i> Molhos (molho de tomate, molho de alho, etc.)</li>
+                    <li class="list-group-item"><i class="fas fa-circle text-secondary me-2"></i> Embalagens (caixas, recipientes, sacos)</li>
+                    <li class="list-group-item"><i class="fas fa-circle text-dark me-2"></i> Bebidas (refrigerante, água, suco)</li>
+                    <li class="list-group-item"><i class="fas fa-circle text-primary me-2"></i> Produtos de Limpeza</li>
+                    <li class="list-group-item"><i class="fas fa-circle text-success me-2"></i> Material de Escritório</li>
                 </ul>
             </div>
         </div>
         
         <div class="card shadow">
             <div class="card-body">
-                <h5 class="card-title"><i class="fas fa-info-circle"></i> Why Use Categories?</h5>
+                <h5 class="card-title"><i class="fas fa-info-circle"></i> Por que Usar Categorias?</h5>
                 <p class="card-text">
-                    Organizing your inventory with categories helps you:
+                    Organizar seu estoque com categorias ajuda você a:
                 </p>
                 <ul class="list-unstyled">
-                    <li><i class="fas fa-check text-success me-2"></i> Find items quickly</li>
-                    <li><i class="fas fa-check text-success me-2"></i> Track inventory by department</li>
-                    <li><i class="fas fa-check text-success me-2"></i> Generate more detailed reports</li>
-                    <li><i class="fas fa-check text-success me-2"></i> Identify trends in specific product types</li>
-                    <li><i class="fas fa-check text-success me-2"></i> Delegate responsibility by category</li>
+                    <li><i class="fas fa-check text-success me-2"></i> Encontrar itens rapidamente</li>
+                    <li><i class="fas fa-check text-success me-2"></i> Acompanhar o estoque por departamento</li>
+                    <li><i class="fas fa-check text-success me-2"></i> Gerar relatórios mais detalhados</li>
+                    <li><i class="fas fa-check text-success me-2"></i> Identificar tendências em tipos específicos de produtos</li>
+                    <li><i class="fas fa-check text-success me-2"></i> Delegar responsabilidades por categoria</li>
                 </ul>
             </div>
         </div>

@@ -1,14 +1,14 @@
 {% extends "layout.html" %}
 
-{% block title %}Edit Category - Pizza Restaurant{% endblock %}
+{% block title %}Editar Categoria - Pizzaria{% endblock %}
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h1>
-        <i class="fas fa-edit"></i> Edit Category
+        <i class="fas fa-edit"></i> Editar Categoria
     </h1>
     <a href="{{ url_for('inventory.index') }}" class="btn btn-secondary">
-        <i class="fas fa-arrow-left"></i> Back to Inventory
+        <i class="fas fa-arrow-left"></i> Voltar ao Estoque
     </a>
 </div>
 
@@ -16,7 +16,7 @@
     <div class="col-lg-8">
         <div class="card shadow">
             <div class="card-header bg-dark text-white">
-                <h5 class="mb-0">Edit {{ category.name }}</h5>
+                <h5 class="mb-0">Editar {{ category.name }}</h5>
             </div>
             <div class="card-body">
                 <form method="POST" action="{{ url_for('inventory.edit_category', id=category.id) }}">
@@ -51,7 +51,7 @@
                     </div>
                     
                     <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-                        <a href="{{ url_for('inventory.index') }}" class="btn btn-secondary me-md-2">Cancel</a>
+                        <a href="{{ url_for('inventory.index') }}" class="btn btn-secondary me-md-2">Cancelar</a>
                         {{ form.submit(class="btn btn-primary") }}
                     </div>
                 </form>
@@ -61,7 +61,7 @@
         <!-- Items in this category -->
         <div class="card mt-4 shadow">
             <div class="card-header bg-dark text-white">
-                <h5 class="mb-0"><i class="fas fa-list"></i> Items in this Category</h5>
+                <h5 class="mb-0"><i class="fas fa-list"></i> Itens nesta Categoria</h5>
             </div>
             <div class="card-body">
                 {% if category.inventory_items %}
@@ -69,12 +69,12 @@
                     <table class="table table-hover">
                         <thead>
                             <tr>
-                                <th>Item Name</th>
-                                <th>Quantity</th>
-                                <th>Par Level</th>
-                                <th>Cost/Unit</th>
-                                <th>Total Value</th>
-                                <th>Actions</th>
+                                <th>Nome do Item</th>
+                                <th>Quantidade</th>
+                                <th>Nível Mínimo</th>
+                                <th>Custo/Unidade</th>
+                                <th>Valor Total</th>
+                                <th>Ações</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -82,14 +82,14 @@
                             <tr>
                                 <td>
                                     {% if item.is_below_par() %}
-                                    <span class="low-stock-indicator" data-bs-toggle="tooltip" title="Below Par Level"></span>
+                                    <span class="low-stock-indicator" data-bs-toggle="tooltip" title="Abaixo do Nível Mínimo"></span>
                                     {% endif %}
                                     {{ item.name }}
                                 </td>
                                 <td>{{ item.quantity }} {{ item.unit }}</td>
                                 <td>{{ item.par_level }} {{ item.unit }}</td>
-                                <td>${{ item.cost_per_unit|round(2) }}</td>
-                                <td>${{ (item.quantity * item.cost_per_unit)|round(2) }}</td>
+                                <td>R${{ item.cost_per_unit|round(2) }}</td>
+                                <td>R${{ (item.quantity * item.cost_per_unit)|round(2) }}</td>
                                 <td>
                                     <a href="{{ url_for('inventory.edit_item', id=item.id) }}" class="btn btn-sm btn-primary">
                                         <i class="fas fa-edit"></i>
@@ -102,13 +102,13 @@
                 </div>
                 {% else %}
                 <div class="alert alert-info">
-                    <i class="fas fa-info-circle"></i> No items in this category yet.
+                    <i class="fas fa-info-circle"></i> Nenhum item nesta categoria ainda.
                 </div>
                 {% endif %}
                 
                 <div class="text-center mt-3">
                     <a href="{{ url_for('inventory.add_item') }}" class="btn btn-success">
-                        <i class="fas fa-plus"></i> Add New Item to this Category
+                        <i class="fas fa-plus"></i> Adicionar Novo Item a esta Categoria
                     </a>
                 </div>
             </div>
@@ -118,16 +118,16 @@
     <div class="col-lg-4">
         <div class="card mb-4 shadow">
             <div class="card-header bg-dark text-white">
-                <h5 class="mb-0"><i class="fas fa-info-circle"></i> Category Summary</h5>
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> Resumo da Categoria</h5>
             </div>
             <div class="card-body">
                 <ul class="list-group list-group-flush">
                     <li class="list-group-item d-flex justify-content-between align-items-center">
-                        Total Items:
+                        Total de Itens:
                         <span class="badge bg-primary rounded-pill">{{ category.inventory_items|length }}</span>
                     </li>
                     <li class="list-group-item d-flex justify-content-between align-items-center">
-                        Low Stock Items:
+                        Itens com Estoque Baixo:
                         <span class="badge bg-danger rounded-pill">
                             {% set low_stock_count = namespace(value=0) %}
                             {% for item in category.inventory_items %}
@@ -139,18 +139,18 @@
                         </span>
                     </li>
                     <li class="list-group-item d-flex justify-content-between align-items-center">
-                        Total Value:
+                        Valor Total:
                         <span class="badge bg-success rounded-pill">
-                            ${{ category.inventory_items|sum(attribute='quantity', start=0) * category.inventory_items|sum(attribute='cost_per_unit', start=0)|round(2) }}
+                            R${{ category.inventory_items|sum(attribute='quantity', start=0) * category.inventory_items|sum(attribute='cost_per_unit', start=0)|round(2) }}
                         </span>
                     </li>
                     <li class="list-group-item d-flex justify-content-between align-items-center">
-                        Created:
-                        <span>{{ category.created_at.strftime('%Y-%m-%d') }}</span>
+                        Criado em:
+                        <span>{{ category.created_at.strftime('%d/%m/%Y') }}</span>
                     </li>
                     <li class="list-group-item d-flex justify-content-between align-items-center">
-                        Last Updated:
-                        <span>{{ category.updated_at.strftime('%Y-%m-%d') }}</span>
+                        Última Atualização:
+                        <span>{{ category.updated_at.strftime('%d/%m/%Y') }}</span>
                     </li>
                 </ul>
             </div>
@@ -158,17 +158,17 @@
         
         <div class="card shadow">
             <div class="card-body">
-                <h5 class="card-title"><i class="fas fa-chart-pie"></i> Category Statistics</h5>
+                <h5 class="card-title"><i class="fas fa-chart-pie"></i> Estatísticas da Categoria</h5>
                 {% if category.inventory_items %}
                 <div class="mb-3">
                     <canvas id="categoryItemsChart" height="200"></canvas>
                 </div>
                 <div class="small text-muted">
-                    <i class="fas fa-info-circle"></i> The chart above shows inventory value distribution for items in this category.
+                    <i class="fas fa-info-circle"></i> O gráfico acima mostra a distribuição de valores de estoque para itens nesta categoria.
                 </div>
                 {% else %}
                 <div class="alert alert-info">
-                    <i class="fas fa-info-circle"></i> Add items to this category to see statistics.
+                    <i class="fas fa-info-circle"></i> Adicione itens a esta categoria para ver estatísticas.
                 </div>
                 {% endif %}
             </div>
@@ -224,7 +224,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             const value = context.raw;
                             const total = context.dataset.data.reduce((a, b) => a + b, 0);
                             const percentage = Math.round((value / total) * 100);
-                            return `${context.label}: $${value.toFixed(2)} (${percentage}%)`;
+                            return `${context.label}: R$${value.toFixed(2)} (${percentage}%)`;
                         }
                     }
                 }

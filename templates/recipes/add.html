@@ -1,14 +1,14 @@
 {% extends "layout.html" %}
 
-{% block title %}Add Recipe - Pizza Restaurant{% endblock %}
+{% block title %}Adicionar Receita - Pizzaria{% endblock %}
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h1>
-        <i class="fas fa-plus-circle"></i> Create New Recipe
+        <i class="fas fa-plus-circle"></i> Criar Nova Receita
     </h1>
     <a href="{{ url_for('recipes.index') }}" class="btn btn-secondary">
-        <i class="fas fa-arrow-left"></i> Back to Recipes
+        <i class="fas fa-arrow-left"></i> Voltar às Receitas
     </a>
 </div>
 
@@ -16,7 +16,7 @@
     <div class="col-lg-8">
         <div class="card shadow">
             <div class="card-header bg-dark text-white">
-                <h5 class="mb-0">Recipe Details</h5>
+                <h5 class="mb-0">Detalhes da Receita</h5>
             </div>
             <div class="card-body">
                 <form method="POST" action="{{ url_for('recipes.add_recipe') }}">
@@ -32,9 +32,9 @@
                                 {% endfor %}
                             </div>
                         {% else %}
-                            {{ form.name(class="form-control", placeholder="e.g., Margherita Pizza, Pepperoni Pizza") }}
+                            {{ form.name(class="form-control", placeholder="ex: Pizza Margherita, Pizza de Calabresa") }}
                         {% endif %}
-                        <div class="form-text">Give your recipe a clear, descriptive name</div>
+                        <div class="form-text">Dê à sua receita um nome claro e descritivo</div>
                     </div>
                     
                     <div class="mb-3">
@@ -47,13 +47,13 @@
                                 {% endfor %}
                             </div>
                         {% else %}
-                            {{ form.description(class="form-control", rows=4, placeholder="Describe the recipe, preparation steps, and any special instructions...") }}
+                            {{ form.description(class="form-control", rows=4, placeholder="Descreva a receita, etapas de preparação e quaisquer instruções especiais...") }}
                         {% endif %}
-                        <div class="form-text">Optional: Add preparation instructions or other notes</div>
+                        <div class="form-text">Opcional: Adicione instruções de preparação ou outras observações</div>
                     </div>
                     
                     <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-                        <a href="{{ url_for('recipes.index') }}" class="btn btn-secondary me-md-2">Cancel</a>
+                        <a href="{{ url_for('recipes.index') }}" class="btn btn-secondary me-md-2">Cancelar</a>
                         {{ form.submit(class="btn btn-success") }}
                     </div>
                 </form>
@@ -64,30 +64,30 @@
     <div class="col-lg-4">
         <div class="card mb-4 shadow">
             <div class="card-header bg-dark text-white">
-                <h5 class="mb-0"><i class="fas fa-info-circle"></i> Recipe Creation Process</h5>
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> Processo de Criação de Receita</h5>
             </div>
             <div class="card-body">
                 <ol class="list-group list-group-numbered mb-0">
                     <li class="list-group-item d-flex justify-content-between align-items-start">
                         <div class="ms-2 me-auto">
-                            <div class="fw-bold">Create Recipe Base</div>
-                            Enter the recipe name and description
+                            <div class="fw-bold">Criar Base da Receita</div>
+                            Digite o nome e descrição da receita
                         </div>
-                        <span class="badge bg-primary rounded-pill">Step 1</span>
+                        <span class="badge bg-primary rounded-pill">Etapa 1</span>
                     </li>
                     <li class="list-group-item d-flex justify-content-between align-items-start">
                         <div class="ms-2 me-auto">
-                            <div class="fw-bold">Add Ingredients</div>
-                            Add ingredients from your inventory with quantities
+                            <div class="fw-bold">Adicionar Ingredientes</div>
+                            Adicione ingredientes do seu estoque com quantidades
                         </div>
-                        <span class="badge bg-primary rounded-pill">Step 2</span>
+                        <span class="badge bg-primary rounded-pill">Etapa 2</span>
                     </li>
                     <li class="list-group-item d-flex justify-content-between align-items-start">
                         <div class="ms-2 me-auto">
-                            <div class="fw-bold">Review Costs</div>
-                            See the total recipe cost calculation
+                            <div class="fw-bold">Revisar Custos</div>
+                            Veja o cálculo do custo total da receita
                         </div>
-                        <span class="badge bg-primary rounded-pill">Step 3</span>
+                        <span class="badge bg-primary rounded-pill">Etapa 3</span>
                     </li>
                 </ol>
             </div>
@@ -95,21 +95,21 @@
         
         <div class="card mb-4 shadow">
             <div class="card-header bg-dark text-white">
-                <h5 class="mb-0"><i class="fas fa-lightbulb"></i> Recipe Tips</h5>
+                <h5 class="mb-0"><i class="fas fa-lightbulb"></i> Dicas para Receitas</h5>
             </div>
             <div class="card-body">
                 <ul class="list-group list-group-flush">
                     <li class="list-group-item">
-                        <strong>Standardize Portions:</strong> Define exact quantities for consistent quality and cost
+                        <strong>Padronize Porções:</strong> Defina quantidades exatas para qualidade e custo consistentes
                     </li>
                     <li class="list-group-item">
-                        <strong>Be Specific:</strong> Include preparation details in the description
+                        <strong>Seja Específico:</strong> Inclua detalhes de preparação na descrição
                     </li>
                     <li class="list-group-item">
-                        <strong>Consider Yield:</strong> Note how many pizzas or servings the recipe makes
+                        <strong>Considere o Rendimento:</strong> Anote quantas pizzas ou porções a receita rende
                     </li>
                     <li class="list-group-item">
-                        <strong>Track All Ingredients:</strong> Even small items like salt and spices impact cost
+                        <strong>Rastreie Todos os Ingredientes:</strong> Até itens pequenos como sal e temperos impactam o custo
                     </li>
                 </ul>
             </div>
@@ -118,9 +118,9 @@
         <div class="card shadow">
             <div class="card-body">
                 <img src="https://pixabay.com/get/gc0aa3a162a3ffa07eba1134c059d48e82a92331c3bbf33f3c1115682e01f1627e44a9bf7547b89dae744cefbc74f2ab6e3a32a76f4e3904d3dd349ecd481913a_1280.jpg" 
-                     alt="Pizza Kitchen" class="img-fluid rounded mb-3">
+                     alt="Cozinha de Pizza" class="img-fluid rounded mb-3">
                 <p class="card-text text-muted">
-                    <i class="fas fa-lightbulb"></i> <strong>Pro Tip:</strong> Take a photo of each assembled recipe for visual reference and include it with the recipe details.
+                    <i class="fas fa-lightbulb"></i> <strong>Dica Profissional:</strong> Tire uma foto de cada receita montada para referência visual e inclua-a junto com os detalhes da receita.
                 </p>
             </div>
         </div>
