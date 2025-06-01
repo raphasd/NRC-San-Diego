@@ -377,9 +377,10 @@ def sales():
     
     return render_template(
         'finances/sales.html',
-        title='Sales',
+        title='Gerenciamento de Vendas',
         sales=sales,
-        form=form
+        form=form,
+        today=today
     )
 
 @finances_bp.route('/add_sale', methods=['POST'])
@@ -422,9 +423,10 @@ def expenses():
     
     return render_template(
         'finances/expenses.html',
-        title='Expenses',
+        title='Gerenciamento de Despesas',
         expenses=expenses,
-        form=form
+        form=form,
+        today=today
     )
 
 @finances_bp.route('/add_expense', methods=['POST'])
