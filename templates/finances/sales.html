@@ -245,7 +245,8 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                <form id="deleteSaleForm" method="POST" action="">
+                <form id="deleteSaleForm" method="POST" action="" style="display: inline;">
+                    {{ csrf_token() }}
                     <button type="submit" class="btn btn-danger">Excluir</button>
                 </form>
             </div>

@@ -259,7 +259,8 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                <form id="deleteExpenseForm" method="POST" action="">
+                <form id="deleteExpenseForm" method="POST" action="" style="display: inline;">
+                    {{ csrf_token() }}
                     <button type="submit" class="btn btn-danger">Excluir</button>
                 </form>
             </div>
@@ -397,19 +398,21 @@ document.addEventListener('DOMContentLoaded', function() {
     const expensesByCategory = {};
     
     {% for expense in expenses %}
-    const categoryKey = '{{ expense.category }}';
-    if (categoryKey in expensesByCategory) {
-        expensesByCategory[categoryKey] += {{ expense.amount }};
+    {% set expense_category = expense.category %}
+    if ('{{ expense_category }}' in expensesByCategory) {
+        expensesByCategory['{{ expense_category }}'] += {{ expense.amount }};
     } else {
-        expensesByCategory[categoryKey] = {{ expense.amount }};
+        expensesByCategory['{{ expense_category }}'] = {{ expense.amount }};
     }
     {% endfor %}
     
     const categories = Object.keys(expensesByCategory);
     const categoryAmounts = Object.values(expensesByCategory);
     
-    const categoryCtx = document.getElementById('categoryChart').getContext('2d');
-    new Chart(categoryCtx, {
+    const categoryChartElement = document.getElementById('categoryChart');
+    if (categoryChartElement && categories.length > 0) {
+        const categoryCtx = categoryChartElement.getContext('2d');
+        new Chart(categoryCtx, {
         type: 'doughnut',
         data: {
             labels: categories,

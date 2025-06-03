@@ -646,6 +646,9 @@ def profit_loss():
     categories = [category.category for category in expenses_by_category]
     category_amounts = [float(category.total) for category in expenses_by_category]
     
+    # Calculate profit margin
+    profit_margin = (profit_loss / total_sales * 100) if total_sales > 0 else 0
+    
     return render_template(
         'reports/profit_loss.html',
         title='Relatório de Lucros & Perdas',
@@ -655,6 +658,7 @@ def profit_loss():
         total_sales=total_sales,
         total_expenses=total_expenses,
         profit_loss=profit_loss,
+        profit_margin=profit_margin,
         expenses_by_category=expenses_by_category,
         categories=categories,
         category_amounts=category_amounts,
