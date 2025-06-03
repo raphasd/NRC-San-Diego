@@ -394,7 +394,7 @@
 <div class="card mt-4 shadow">
     <div class="card-body text-center">
         <p class="mb-0">
-            <strong>Relatório Gerado em:</strong> {{ now().strftime('%d/%m/%Y %H:%M') }} | 
+            <strong>Relatório Gerado em:</strong> {{ today.strftime('%d/%m/%Y %H:%M') }} | 
             <strong>Gerado Por:</strong> {{ current_user.username }} |
             <strong>Período:</strong> {{ start_date.strftime('%d/%m/%Y') }} a {{ end_date.strftime('%d/%m/%Y') }}
         </p>

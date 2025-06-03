@@ -322,57 +322,65 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Create sales trend chart
     {% if sales %}
-    const salesByDate = {};
-    
-    {% for sale in sales|sort(attribute='date') %}
-    const saleDate = '{{ sale.date.strftime("%d/%m/%Y") }}';
-    if (saleDate in salesByDate) {
-        salesByDate[saleDate] += {{ sale.amount }};
-    } else {
-        salesByDate[saleDate] = {{ sale.amount }};
-    }
-    {% endfor %}
-    
-    const dates = Object.keys(salesByDate);
-    const amounts = Object.values(salesByDate);
-    
-    const ctx = document.getElementById('salesTrendChart').getContext('2d');
-    new Chart(ctx, {
-        type: 'bar',
-        data: {
-            labels: dates,
-            datasets: [{
-                label: 'Vendas Diárias',
-                data: amounts,
-                backgroundColor: 'rgba(40, 167, 69, 0.7)',
-                borderColor: 'rgba(40, 167, 69, 1)',
-                borderWidth: 1
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    ticks: {
-                        callback: function(value) {
-                            return 'R$' + value;
-                        }
-                    }
-                }
-            },
-            plugins: {
-                tooltip: {
-                    callbacks: {
-                        label: function(context) {
-                            return 'R$' + context.raw.toFixed(2);
-                        }
-                    }
-                }
-            }
+    function createSalesChart() {
+        const salesByDate = {};
+        
+        {% for sale in sales|sort(attribute='date') %}
+        {% set sale_date_key = sale.date.strftime("%d/%m/%Y") %}
+        if ('{{ sale_date_key }}' in salesByDate) {
+            salesByDate['{{ sale_date_key }}'] += {{ sale.amount }};
+        } else {
+            salesByDate['{{ sale_date_key }}'] = {{ sale.amount }};
         }
-    });
+        {% endfor %}
+        
+        const dates = Object.keys(salesByDate);
+        const amounts = Object.values(salesByDate);
+        
+        const chartElement = document.getElementById('salesTrendChart');
+        if (chartElement && dates.length > 0) {
+            const ctx = chartElement.getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: dates,
+                    datasets: [{
+                        label: 'Vendas Diárias',
+                        data: amounts,
+                        backgroundColor: 'rgba(40, 167, 69, 0.7)',
+                        borderColor: 'rgba(40, 167, 69, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return 'R$ ' + value.toFixed(2);
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Vendas: R$ ' + context.raw.toFixed(2);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    }
+    
+    // Initialize chart after DOM is loaded
+    createSalesChart();
     {% endif %}
 });
 </script>
