@@ -16,68 +16,64 @@
 </head>
 <body>
     <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <nav class="navbar navbar-dark bg-dark shadow-sm">
         <div class="container-fluid">
-            <a class="navbar-brand" href="{{ url_for('main.dashboard') if current_user.is_authenticated else url_for('main.index') }}">
-                <i class="fas fa-pizza-slice"></i> Pizzaria
+            <a class="navbar-brand fw-bold" href="{{ url_for('main.dashboard') if current_user.is_authenticated else url_for('main.index') }}">
+                <i class="fas fa-pizza-slice text-warning"></i> <span class="text-warning">Pizzaria</span>
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <!-- Botões de Navegação Principal -->
-                <div class="d-flex align-items-center me-auto">
-                    {% if current_user.is_authenticated %}
-                    <div class="btn-group me-2" role="group">
-                        <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-light btn-sm {% if request.endpoint == 'main.dashboard' %}active{% endif %}">
-                            <i class="fas fa-home"></i> Painel
-                        </a>
-                        <a href="{{ url_for('inventory.index') }}" class="btn btn-outline-light btn-sm {% if request.endpoint.startswith('inventory.') %}active{% endif %}">
-                            <i class="fas fa-boxes"></i> Estoque
-                        </a>
-                        <a href="{{ url_for('recipes.index') }}" class="btn btn-outline-light btn-sm {% if request.endpoint.startswith('recipes.') %}active{% endif %}">
-                            <i class="fas fa-utensils"></i> Receitas
-                        </a>
-                    </div>
-                    
-                    <div class="btn-group me-2" role="group">
-                        <a href="{{ url_for('finances.sales') }}" class="btn btn-outline-success btn-sm {% if request.endpoint == 'finances.sales' %}active{% endif %}">
-                            <i class="fas fa-cash-register"></i> Vendas
-                        </a>
-                        <a href="{{ url_for('finances.expenses') }}" class="btn btn-outline-danger btn-sm {% if request.endpoint == 'finances.expenses' %}active{% endif %}">
-                            <i class="fas fa-receipt"></i> Despesas
-                        </a>
-                    </div>
-                    
-                    <div class="btn-group me-2" role="group">
-                        <a href="{{ url_for('waste.index') }}" class="btn btn-outline-warning btn-sm {% if request.endpoint.startswith('waste.') %}active{% endif %}">
-                            <i class="fas fa-trash-alt"></i> Desperdício
-                        </a>
-                        <a href="{{ url_for('reports.profit_loss') }}" class="btn btn-outline-info btn-sm {% if request.endpoint.startswith('reports.') %}active{% endif %}">
-                            <i class="fas fa-chart-line"></i> Relatórios
-                        </a>
-                    </div>
-                    {% endif %}
+            
+            <!-- Botões de Navegação Principal - Sempre Visíveis -->
+            {% if current_user.is_authenticated %}
+            <div class="d-flex align-items-center flex-wrap justify-content-center flex-grow-1 mx-3">
+                <div class="btn-group me-2 mb-1" role="group">
+                    <a href="{{ url_for('main.dashboard') }}" class="btn {% if request.endpoint == 'main.dashboard' %}btn-primary{% else %}btn-outline-primary{% endif %} btn-sm">
+                        <i class="fas fa-home"></i> <span class="d-none d-md-inline">Painel</span>
+                    </a>
+                    <a href="{{ url_for('inventory.index') }}" class="btn {% if request.endpoint.startswith('inventory.') %}btn-info{% else %}btn-outline-info{% endif %} btn-sm">
+                        <i class="fas fa-boxes"></i> <span class="d-none d-md-inline">Estoque</span>
+                    </a>
+                    <a href="{{ url_for('recipes.index') }}" class="btn {% if request.endpoint.startswith('recipes.') %}btn-secondary{% else %}btn-outline-secondary{% endif %} btn-sm">
+                        <i class="fas fa-utensils"></i> <span class="d-none d-md-inline">Receitas</span>
+                    </a>
                 </div>
                 
-                <!-- Menu de Usuário Simplificado -->
-                <div class="d-flex align-items-center">
-                    {% if current_user.is_authenticated %}
-                    <span class="text-light me-3">Olá, {{ current_user.username }}!</span>
-                    <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-light btn-sm">
-                        <i class="fas fa-sign-out-alt"></i> Sair
+                <div class="btn-group me-2 mb-1" role="group">
+                    <a href="{{ url_for('finances.sales') }}" class="btn {% if request.endpoint == 'finances.sales' %}btn-success{% else %}btn-outline-success{% endif %} btn-sm">
+                        <i class="fas fa-cash-register"></i> <span class="d-none d-md-inline">Vendas</span>
                     </a>
-                    {% else %}
-                    <div class="btn-group" role="group">
-                        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-sm">
-                            <i class="fas fa-sign-in-alt"></i> Entrar
-                        </a>
-                        <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-sm">
-                            <i class="fas fa-user-plus"></i> Cadastrar
-                        </a>
-                    </div>
-                    {% endif %}
+                    <a href="{{ url_for('finances.expenses') }}" class="btn {% if request.endpoint == 'finances.expenses' %}btn-danger{% else %}btn-outline-danger{% endif %} btn-sm">
+                        <i class="fas fa-receipt"></i> <span class="d-none d-md-inline">Despesas</span>
+                    </a>
                 </div>
+                
+                <div class="btn-group me-2 mb-1" role="group">
+                    <a href="{{ url_for('waste.index') }}" class="btn {% if request.endpoint.startswith('waste.') %}btn-warning{% else %}btn-outline-warning{% endif %} btn-sm">
+                        <i class="fas fa-trash-alt"></i> <span class="d-none d-md-inline">Desperdício</span>
+                    </a>
+                    <a href="{{ url_for('reports.profit_loss') }}" class="btn {% if request.endpoint.startswith('reports.') %}btn-light{% else %}btn-outline-light{% endif %} btn-sm">
+                        <i class="fas fa-chart-line"></i> <span class="d-none d-md-inline">Relatórios</span>
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Menu de Usuário -->
+            <div class="d-flex align-items-center">
+                {% if current_user.is_authenticated %}
+                <span class="text-light me-3 d-none d-sm-inline">{{ current_user.username }}</span>
+                <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-warning btn-sm">
+                    <i class="fas fa-sign-out-alt"></i> <span class="d-none d-md-inline">Sair</span>
+                </a>
+                {% else %}
+                <div class="btn-group" role="group">
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-sm">
+                        <i class="fas fa-sign-in-alt"></i> <span class="d-none d-md-inline">Entrar</span>
+                    </a>
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-warning btn-sm">
+                        <i class="fas fa-user-plus"></i> <span class="d-none d-md-inline">Cadastrar</span>
+                    </a>
+                </div>
+                {% endif %}
             </div>
         </div>
     </nav>
