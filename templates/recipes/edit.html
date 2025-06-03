@@ -95,8 +95,7 @@
                                     <select class="form-select" name="inventory_item_id" id="inventory_item_id" required>
                                         <option value="">Selecione um ingrediente</option>
                                         {% for choice in item_form.inventory_item_id.choices %}
-                                        <option value="{{ choice[0] }}" 
-                                                data-cost="{{ choice[1].split('(')[0]|trim|attr('inventory_item')|attr('cost_per_unit') }}">
+                                        <option value="{{ choice[0] }}">
                                             {{ choice[1] }}
                                         </option>
                                         {% endfor %}

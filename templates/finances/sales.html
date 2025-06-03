@@ -295,7 +295,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const deleteForm = deleteSaleModal.querySelector('#deleteSaleForm');
             
             saleDetails.textContent = `R$${amount} em ${date}`;
-            deleteForm.action = '/finances/delete_sale/' + saleId;
+            deleteForm.action = '{{ url_for("finances.delete_sale", id=0) }}'.replace('0', saleId);
         });
     }
     
@@ -325,11 +325,11 @@ document.addEventListener('DOMContentLoaded', function() {
     const salesByDate = {};
     
     {% for sale in sales|sort(attribute='date') %}
-    const dateKey = '{{ sale.date.strftime("%d/%m/%Y") }}';
-    if (dateKey in salesByDate) {
-        salesByDate[dateKey] += {{ sale.amount }};
+    const saleDate = '{{ sale.date.strftime("%d/%m/%Y") }}';
+    if (saleDate in salesByDate) {
+        salesByDate[saleDate] += {{ sale.amount }};
     } else {
-        salesByDate[dateKey] = {{ sale.amount }};
+        salesByDate[saleDate] = {{ sale.amount }};
     }
     {% endfor %}
     

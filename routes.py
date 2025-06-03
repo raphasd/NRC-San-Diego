@@ -648,7 +648,7 @@ def profit_loss():
     
     return render_template(
         'reports/profit_loss.html',
-        title='Profit & Loss Report',
+        title='Relatório de Lucros & Perdas',
         form=form,
         sales=sales,
         expenses=expenses,
@@ -658,6 +658,8 @@ def profit_loss():
         expenses_by_category=expenses_by_category,
         categories=categories,
         category_amounts=category_amounts,
+        today=datetime.now(),
+        timedelta=timedelta,
         start_date=start_date,
         end_date=end_date
     )
