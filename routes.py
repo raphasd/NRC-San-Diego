@@ -3,7 +3,7 @@ from flask import Blueprint, render_template, redirect, url_for, flash, request,
 from flask_login import login_required, current_user
 from sqlalchemy import func
 
-from app import db
+from app import db, app
 from models import (
     User, InventoryCategory, InventoryItem, Recipe, 
     RecipeItem, WasteLog, Sale, Expense
@@ -389,18 +389,25 @@ def add_sale():
     form = SaleForm()
     
     if form.validate_on_submit():
-        sale = Sale(
-            date=form.date.data,
-            amount=form.amount.data,
-            description=form.description.data,
-            category=form.category.data,
-            created_by=current_user.id
-        )
-        db.session.add(sale)
-        db.session.commit()
-        flash('Sale recorded successfully!', 'success')
+        try:
+            sale = Sale(
+                date=form.date.data,
+                amount=form.amount.data,
+                description=form.description.data,
+                category=form.category.data,
+                created_by=current_user.id
+            )
+            db.session.add(sale)
+            db.session.commit()
+            flash('Venda registrada com sucesso!', 'success')
+            print(f"Venda salva: {sale.amount} - {sale.category} - {sale.date}")
+        except Exception as e:
+            db.session.rollback()
+            print(f"Erro ao salvar venda: {str(e)}")
+            flash('Erro ao registrar venda!', 'danger')
     else:
-        flash('Error recording sale!', 'danger')
+        print(f"Formulário inválido: {form.errors}")
+        flash('Erro ao registrar venda! Verifique os dados.', 'danger')
         
     return redirect(url_for('finances.sales'))
 
@@ -435,18 +442,25 @@ def add_expense():
     form = ExpenseForm()
     
     if form.validate_on_submit():
-        expense = Expense(
-            date=form.date.data,
-            amount=form.amount.data,
-            description=form.description.data,
-            category=form.category.data,
-            created_by=current_user.id
-        )
-        db.session.add(expense)
-        db.session.commit()
-        flash('Expense recorded successfully!', 'success')
+        try:
+            expense = Expense(
+                date=form.date.data,
+                amount=form.amount.data,
+                description=form.description.data,
+                category=form.category.data,
+                created_by=current_user.id
+            )
+            db.session.add(expense)
+            db.session.commit()
+            flash('Despesa registrada com sucesso!', 'success')
+            print(f"Despesa salva: {expense.amount} - {expense.category} - {expense.date}")
+        except Exception as e:
+            db.session.rollback()
+            print(f"Erro ao salvar despesa: {str(e)}")
+            flash('Erro ao registrar despesa!', 'danger')
     else:
-        flash('Error recording expense!', 'danger')
+        print(f"Formulário inválido: {form.errors}")
+        flash('Erro ao registrar despesa! Verifique os dados.', 'danger')
         
     return redirect(url_for('finances.expenses'))
 
