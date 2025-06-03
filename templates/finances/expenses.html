@@ -310,7 +310,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const deleteForm = deleteExpenseModal.querySelector('#deleteExpenseForm');
             
             expenseDetails.textContent = `R$${amount} em ${date}`;
-            deleteForm.action = '{{ url_for("finances.delete_expense", id=0) }}'.replace('0', expenseId);
+            deleteForm.action = `/finances/delete_expense/${expenseId}`;
         });
     }
     

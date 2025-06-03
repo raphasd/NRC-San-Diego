@@ -296,7 +296,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const deleteForm = deleteSaleModal.querySelector('#deleteSaleForm');
             
             saleDetails.textContent = `R$${amount} em ${date}`;
-            deleteForm.action = '{{ url_for("finances.delete_sale", id=0) }}'.replace('0', saleId);
+            deleteForm.action = `/finances/delete_sale/${saleId}`;
         });
     }
     
