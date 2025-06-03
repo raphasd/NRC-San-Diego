@@ -25,120 +25,59 @@
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav me-auto">
+                <!-- Botões de Navegação Principal -->
+                <div class="d-flex align-items-center me-auto">
                     {% if current_user.is_authenticated %}
-                    <!-- Dashboard Principal -->
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}" href="{{ url_for('main.dashboard') }}">
-                            <i class="fas fa-home"></i> <span class="d-none d-md-inline">Início</span>
+                    <div class="btn-group me-2" role="group">
+                        <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-light btn-sm {% if request.endpoint == 'main.dashboard' %}active{% endif %}">
+                            <i class="fas fa-home"></i> Painel
                         </a>
-                    </li>
+                        <a href="{{ url_for('inventory.index') }}" class="btn btn-outline-light btn-sm {% if request.endpoint.startswith('inventory.') %}active{% endif %}">
+                            <i class="fas fa-boxes"></i> Estoque
+                        </a>
+                        <a href="{{ url_for('recipes.index') }}" class="btn btn-outline-light btn-sm {% if request.endpoint.startswith('recipes.') %}active{% endif %}">
+                            <i class="fas fa-utensils"></i> Receitas
+                        </a>
+                    </div>
                     
-                    <!-- Gestão de Estoque -->
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle {% if request.endpoint.startswith('inventory.') %}active{% endif %}" href="#" id="inventoryDropdown" role="button" data-bs-toggle="dropdown">
-                            <i class="fas fa-boxes"></i> <span class="d-none d-md-inline">Estoque</span>
+                    <div class="btn-group me-2" role="group">
+                        <a href="{{ url_for('finances.sales') }}" class="btn btn-outline-success btn-sm {% if request.endpoint == 'finances.sales' %}active{% endif %}">
+                            <i class="fas fa-cash-register"></i> Vendas
                         </a>
-                        <ul class="dropdown-menu" aria-labelledby="inventoryDropdown">
-                            <li><a class="dropdown-item" href="{{ url_for('inventory.index') }}"><i class="fas fa-list"></i> Itens do Estoque</a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('inventory.add_category') }}"><i class="fas fa-plus-circle"></i> Nova Categoria</a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('inventory.add_item') }}"><i class="fas fa-plus"></i> Novo Item</a></li>
-                        </ul>
-                    </li>
+                        <a href="{{ url_for('finances.expenses') }}" class="btn btn-outline-danger btn-sm {% if request.endpoint == 'finances.expenses' %}active{% endif %}">
+                            <i class="fas fa-receipt"></i> Despesas
+                        </a>
+                    </div>
                     
-                    <!-- Receitas -->
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.endpoint.startswith('recipes.') %}active{% endif %}" href="{{ url_for('recipes.index') }}">
-                            <i class="fas fa-utensils"></i> <span class="d-none d-md-inline">Receitas</span>
+                    <div class="btn-group me-2" role="group">
+                        <a href="{{ url_for('waste.index') }}" class="btn btn-outline-warning btn-sm {% if request.endpoint.startswith('waste.') %}active{% endif %}">
+                            <i class="fas fa-trash-alt"></i> Desperdício
                         </a>
-                    </li>
-                    
-                    <!-- Finanças e Fluxo de Caixa -->
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle {% if request.endpoint.startswith('finances.') %}active{% endif %}" href="#" id="financesDropdown" role="button" data-bs-toggle="dropdown">
-                            <i class="fas fa-money-bill-wave"></i> <span class="d-none d-md-inline">Finanças</span>
+                        <a href="{{ url_for('reports.profit_loss') }}" class="btn btn-outline-info btn-sm {% if request.endpoint.startswith('reports.') %}active{% endif %}">
+                            <i class="fas fa-chart-line"></i> Relatórios
                         </a>
-                        <ul class="dropdown-menu" aria-labelledby="financesDropdown">
-                            <li><h6 class="dropdown-header">Fluxo de Caixa</h6></li>
-                            <li><a class="dropdown-item" href="{{ url_for('finances.sales') }}"><i class="fas fa-cash-register"></i> Vendas</a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('finances.expenses') }}"><i class="fas fa-receipt"></i> Despesas</a></li>
-                        </ul>
-                    </li>
-                    
-                    <!-- Controle de Desperdício -->
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.endpoint.startswith('waste.') %}active{% endif %}" href="{{ url_for('waste.index') }}">
-                            <i class="fas fa-trash-alt"></i> <span class="d-none d-md-inline">Desperdício</span>
-                        </a>
-                    </li>
-                    
-                    <!-- Relatórios e Análises -->
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle {% if request.endpoint.startswith('reports.') %}active{% endif %}" href="#" id="reportsDropdown" role="button" data-bs-toggle="dropdown">
-                            <i class="fas fa-chart-line"></i> <span class="d-none d-md-inline">Relatórios</span>
-                        </a>
-                        <ul class="dropdown-menu" aria-labelledby="reportsDropdown">
-                            <li><h6 class="dropdown-header">Análises de Negócio</h6></li>
-                            <li><a class="dropdown-item" href="{{ url_for('reports.inventory') }}"><i class="fas fa-boxes"></i> Relatório de Estoque</a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('reports.sales') }}"><i class="fas fa-chart-bar"></i> Relatório de Vendas</a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('reports.waste') }}"><i class="fas fa-exclamation-triangle"></i> Relatório de Desperdício</a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item" href="{{ url_for('reports.profit_loss') }}"><i class="fas fa-calculator"></i> Lucros & Perdas</a></li>
-                        </ul>
-                    </li>
+                    </div>
                     {% endif %}
-                </ul>
-                <ul class="navbar-nav">
+                </div>
+                
+                <!-- Menu de Usuário Simplificado -->
+                <div class="d-flex align-items-center">
                     {% if current_user.is_authenticated %}
-                    <!-- Ações Rápidas -->
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="quickActionsDropdown" role="button" data-bs-toggle="dropdown" title="Ações Rápidas">
-                            <i class="fas fa-plus-circle"></i> <span class="d-none d-lg-inline">Adicionar</span>
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="quickActionsDropdown">
-                            <li><h6 class="dropdown-header">Ações Rápidas</h6></li>
-                            <li><a class="dropdown-item" href="{{ url_for('finances.sales') }}"><i class="fas fa-cash-register text-success"></i> Nova Venda</a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('finances.expenses') }}"><i class="fas fa-receipt text-danger"></i> Nova Despesa</a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item" href="{{ url_for('inventory.add_item') }}"><i class="fas fa-boxes text-info"></i> Item de Estoque</a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('recipes.add_recipe') }}"><i class="fas fa-utensils text-warning"></i> Nova Receita</a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('waste.add_waste') }}"><i class="fas fa-trash-alt text-secondary"></i> Registrar Desperdício</a></li>
-                        </ul>
-                    </li>
-                    
-                    <!-- Notificações/Alertas -->
-                    <li class="nav-item">
-                        <a class="nav-link position-relative" href="{{ url_for('inventory.index') }}" title="Alertas de Estoque">
-                            <i class="fas fa-bell"></i>
-                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark" style="font-size: 0.6rem;">!</span>
-                        </a>
-                    </li>
-                    
-                    <!-- Menu do Usuário -->
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
-                            <i class="fas fa-user-circle"></i> <span class="d-none d-md-inline">{{ current_user.username }}</span>
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-                            <li><h6 class="dropdown-header">Olá, {{ current_user.username }}!</h6></li>
-                            <li><a class="dropdown-item" href="{{ url_for('main.dashboard') }}"><i class="fas fa-tachometer-alt"></i> Painel Principal</a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}"><i class="fas fa-sign-out-alt"></i> Sair do Sistema</a></li>
-                        </ul>
-                    </li>
+                    <span class="text-light me-3">Olá, {{ current_user.username }}!</span>
+                    <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-light btn-sm">
+                        <i class="fas fa-sign-out-alt"></i> Sair
+                    </a>
                     {% else %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('auth.login') }}">
-                            <i class="fas fa-sign-in-alt"></i> <span class="d-none d-md-inline">Entrar</span>
+                    <div class="btn-group" role="group">
+                        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-sm">
+                            <i class="fas fa-sign-in-alt"></i> Entrar
                         </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('auth.register') }}">
-                            <i class="fas fa-user-plus"></i> <span class="d-none d-md-inline">Cadastrar</span>
+                        <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-sm">
+                            <i class="fas fa-user-plus"></i> Cadastrar
                         </a>
-                    </li>
+                    </div>
                     {% endif %}
-                </ul>
+                </div>
             </div>
         </div>
     </nav>
