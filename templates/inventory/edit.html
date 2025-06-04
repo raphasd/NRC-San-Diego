@@ -69,43 +69,44 @@
                         <div class="col-md-4">
                             {{ form.unit.label(class="form-label") }}
                             {% if form.unit.errors %}
-                                {{ form.unit(class="form-control is-invalid") }}
+                                {{ form.unit(class="form-control is-invalid", id="unit_field") }}
                                 <div class="invalid-feedback">
                                     {% for error in form.unit.errors %}
                                         <span>{{ error }}</span>
                                     {% endfor %}
                                 </div>
                             {% else %}
-                                {{ form.unit(class="form-control") }}
+                                {{ form.unit(class="form-control", id="unit_field") }}
                             {% endif %}
                             <div class="form-text">Unidade de medida (ex: kg, litro, unidade)</div>
                         </div>
                         <div class="col-md-4">
                             {{ form.quantity.label(class="form-label") }}
                             {% if form.quantity.errors %}
-                                {{ form.quantity(class="form-control is-invalid") }}
+                                {{ form.quantity(class="form-control is-invalid", id="quantity_field", type="number", step="0.01") }}
                                 <div class="invalid-feedback">
                                     {% for error in form.quantity.errors %}
                                         <span>{{ error }}</span>
                                     {% endfor %}
                                 </div>
                             {% else %}
-                                {{ form.quantity(class="form-control", type="number", step="0.01") }}
+                                {{ form.quantity(class="form-control", id="quantity_field", type="number", step="0.01") }}
                             {% endif %}
+                            <div class="form-text" id="quantity_help">Insira a quantidade</div>
                         </div>
                         <div class="col-md-4">
                             {{ form.par_level.label(class="form-label") }}
                             {% if form.par_level.errors %}
-                                {{ form.par_level(class="form-control is-invalid") }}
+                                {{ form.par_level(class="form-control is-invalid", id="par_level_field", type="number", step="0.01") }}
                                 <div class="invalid-feedback">
                                     {% for error in form.par_level.errors %}
                                         <span>{{ error }}</span>
                                     {% endfor %}
                                 </div>
                             {% else %}
-                                {{ form.par_level(class="form-control", type="number", step="0.01") }}
+                                {{ form.par_level(class="form-control", id="par_level_field", type="number", step="0.01") }}
                             {% endif %}
-                            <div class="form-text">Nível mínimo de estoque para alerta</div>
+                            <div class="form-text" id="par_level_help">Nível mínimo de estoque para alerta</div>
                         </div>
                     </div>
                     
@@ -299,4 +300,91 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const unitField = document.getElementById('unit_field');
+    const quantityField = document.getElementById('quantity_field');
+    const parLevelField = document.getElementById('par_level_field');
+    const quantityHelp = document.getElementById('quantity_help');
+    const parLevelHelp = document.getElementById('par_level_help');
+    
+    function updateQuantityInput() {
+        const unit = unitField.value.toLowerCase().trim();
+        
+        // Check if unit indicates whole numbers (unidade, un, peca, etc.)
+        const wholeNumberUnits = ['unidade', 'un', 'peça', 'peca', 'unid', 'und'];
+        const isWholeNumber = wholeNumberUnits.includes(unit);
+        
+        if (isWholeNumber) {
+            // Set to whole numbers only
+            quantityField.step = '1';
+            quantityField.min = '0';
+            parLevelField.step = '1';
+            parLevelField.min = '0';
+            
+            quantityHelp.textContent = 'Insira uma quantidade inteira';
+            parLevelHelp.textContent = 'Nível mínimo - quantidade inteira';
+            
+            // Round current values to whole numbers
+            if (quantityField.value && quantityField.value % 1 !== 0) {
+                quantityField.value = Math.round(quantityField.value);
+            }
+            if (parLevelField.value && parLevelField.value % 1 !== 0) {
+                parLevelField.value = Math.round(parLevelField.value);
+            }
+        } else {
+            // Allow decimals (kg, litro, etc.)
+            quantityField.step = '0.01';
+            quantityField.min = '0';
+            parLevelField.step = '0.01';
+            parLevelField.min = '0';
+            
+            if (unit === 'kg') {
+                quantityHelp.textContent = 'Insira o peso em KG (ex: 1.5)';
+            } else if (unit === 'litro' || unit === 'l') {
+                quantityHelp.textContent = 'Insira o volume em litros (ex: 2.5)';
+            } else {
+                quantityHelp.textContent = 'Insira a quantidade (decimais permitidos)';
+            }
+            parLevelHelp.textContent = 'Nível mínimo - decimais permitidos';
+        }
+    }
+    
+    // Update on page load
+    updateQuantityInput();
+    
+    // Update when unit changes
+    unitField.addEventListener('input', updateQuantityInput);
+    unitField.addEventListener('change', updateQuantityInput);
+    
+    // Validate quantity input based on unit
+    quantityField.addEventListener('input', function() {
+        const unit = unitField.value.toLowerCase().trim();
+        const wholeNumberUnits = ['unidade', 'un', 'peça', 'peca', 'unid', 'und'];
+        const isWholeNumber = wholeNumberUnits.includes(unit);
+        
+        if (isWholeNumber && this.value && this.value % 1 !== 0) {
+            this.setCustomValidity('Para esta unidade, apenas números inteiros são permitidos');
+        } else {
+            this.setCustomValidity('');
+        }
+    });
+    
+    // Validate par level input based on unit
+    parLevelField.addEventListener('input', function() {
+        const unit = unitField.value.toLowerCase().trim();
+        const wholeNumberUnits = ['unidade', 'un', 'peça', 'peca', 'unid', 'und'];
+        const isWholeNumber = wholeNumberUnits.includes(unit);
+        
+        if (isWholeNumber && this.value && this.value % 1 !== 0) {
+            this.setCustomValidity('Para esta unidade, apenas números inteiros são permitidos');
+        } else {
+            this.setCustomValidity('');
+        }
+    });
+});
+</script>
 {% endblock %}

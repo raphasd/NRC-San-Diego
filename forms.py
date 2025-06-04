@@ -53,6 +53,24 @@ class InventoryItemForm(FlaskForm):
     def __init__(self, *args, **kwargs):
         super(InventoryItemForm, self).__init__(*args, **kwargs)
         self.category_id.choices = [(c.id, c.name) for c in InventoryCategory.query.order_by('name').all()]
+    
+    def validate_quantity(self, quantity):
+        """Validate quantity based on unit type"""
+        unit = self.unit.data.lower().strip() if self.unit.data else ""
+        whole_number_units = ['unidade', 'un', 'peça', 'peca', 'unid', 'und']
+        
+        if unit in whole_number_units:
+            if quantity.data and quantity.data % 1 != 0:
+                raise ValidationError('Para unidades como "unidade", apenas números inteiros são permitidos.')
+    
+    def validate_par_level(self, par_level):
+        """Validate par level based on unit type"""
+        unit = self.unit.data.lower().strip() if self.unit.data else ""
+        whole_number_units = ['unidade', 'un', 'peça', 'peca', 'unid', 'und']
+        
+        if unit in whole_number_units:
+            if par_level.data and par_level.data % 1 != 0:
+                raise ValidationError('Para unidades como "unidade", apenas números inteiros são permitidos.')
 
 # Recipe Forms
 class RecipeForm(FlaskForm):
