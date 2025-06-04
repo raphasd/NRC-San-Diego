@@ -146,6 +146,20 @@
                     </div>
                     
                     <div class="mb-3">
+                        {{ form.payment_method.label(class="form-label") }}
+                        {% if form.payment_method.errors %}
+                            {{ form.payment_method(class="form-select is-invalid") }}
+                            <div class="invalid-feedback">
+                                {% for error in form.payment_method.errors %}
+                                    <span>{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            {{ form.payment_method(class="form-select") }}
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
                         {{ form.client_id.label(class="form-label") }}
                         {% if form.client_id.errors %}
                             {{ form.client_id(class="form-select is-invalid") }}
@@ -205,6 +219,7 @@
                         <th>Data</th>
                         <th>Valor</th>
                         <th>Categoria</th>
+                        <th>Forma de Pagamento</th>
                         <th>Cliente</th>
                         <th>Descrição</th>
                         <th>Registrado Por</th>
@@ -217,6 +232,7 @@
                         <td>{{ sale.date.strftime('%d/%m/%Y') }}</td>
                         <td>R${{ sale.amount|round(2) }}</td>
                         <td><span class="badge bg-success">{{ sale.category }}</span></td>
+                        <td><span class="badge bg-primary">{{ sale.payment_method or 'Dinheiro' }}</span></td>
                         <td>
                             {% if sale.client %}
                                 <span class="badge bg-info">{{ sale.client.full_name }}</span>

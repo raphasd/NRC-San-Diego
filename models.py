@@ -139,6 +139,7 @@ class Sale(db.Model):
     amount = db.Column(db.Float, nullable=False)
     description = db.Column(db.String(256))
     category = db.Column(db.String(64), nullable=False)  # e.g., Dine-in, Takeout, Delivery
+    payment_method = db.Column(db.String(32), nullable=False, default='Dinheiro')  # Payment method
     client_id = db.Column(db.Integer, db.ForeignKey('clients.id'), nullable=True)  # Optional client
     created_by = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.now)

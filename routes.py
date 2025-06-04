@@ -439,6 +439,7 @@ def add_sale():
                 amount=form.amount.data,
                 description=form.description.data,
                 category=form.category.data,
+                payment_method=form.payment_method.data,
                 client_id=client_id,
                 created_by=current_user.id
             )

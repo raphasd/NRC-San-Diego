@@ -143,6 +143,12 @@ class SaleForm(FlaskForm):
         ('Catering', 'Eventos'),
         ('Other', 'Outros')
     ])
+    payment_method = SelectField('Forma de Pagamento', validators=[DataRequired()], choices=[
+        ('Dinheiro', 'Dinheiro'),
+        ('Cartão de Crédito', 'Cartão de Crédito'),
+        ('Cartão de Débito', 'Cartão de Débito'),
+        ('PIX', 'PIX')
+    ], default='Dinheiro')
     client_id = SelectField('Cliente', coerce=int, validators=[Optional()])
     submit = SubmitField('Registrar Venda')
     
