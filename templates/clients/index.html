@@ -13,8 +13,15 @@
 </div>
 
 <div class="card shadow">
-    <div class="card-header bg-dark text-white">
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
         <h5 class="mb-0"><i class="fas fa-address-book"></i> Lista de Clientes</h5>
+        <div class="d-flex align-items-center">
+            <input type="text" id="clientSearch" class="form-control form-control-sm me-2" 
+                   placeholder="Buscar por nome, telefone ou endereço..." style="width: 280px;">
+            <button type="button" class="btn btn-sm btn-outline-light" onclick="clearSearch()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
     </div>
     <div class="card-body">
         {% if clients %}
@@ -24,6 +31,7 @@
                     <tr>
                         <th>Nome Completo</th>
                         <th>Telefone</th>
+                        <th>Endereço</th>
                         <th>E-mail</th>
                         <th>Data de Nascimento</th>
                         <th>Vendas</th>
@@ -32,11 +40,16 @@
                 </thead>
                 <tbody>
                     {% for client in clients %}
-                    <tr>
+                    <tr class="client-row" data-name="{{ client.full_name.lower() }}" 
+                        data-phone="{{ client.phone }}" data-address="{{ client.address.lower() }}" 
+                        data-email="{{ (client.email or '').lower() }}">
                         <td>
                             <strong>{{ client.full_name }}</strong>
                         </td>
                         <td>{{ client.phone }}</td>
+                        <td>
+                            <small class="text-muted">{{ client.address[:50] }}{% if client.address|length > 50 %}...{% endif %}</small>
+                        </td>
                         <td>{{ client.email or 'Não informado' }}</td>
                         <td>{{ client.birth_date.strftime('%d/%m/%Y') }}</td>
                         <td>
@@ -140,6 +153,121 @@ document.addEventListener('DOMContentLoaded', function() {
             deleteForm.action = '/clients/delete/' + clientId;
         });
     }
+
+    // Client search functionality
+    const clientSearch = document.getElementById('clientSearch');
+    if (clientSearch) {
+        clientSearch.addEventListener('input', function() {
+            filterClients();
+        });
+    }
+
+    function filterClients() {
+        const searchTerm = clientSearch.value.toLowerCase().trim();
+        const clientRows = document.querySelectorAll('.client-row');
+        let visibleCount = 0;
+        
+        clientRows.forEach(row => {
+            const name = row.getAttribute('data-name') || '';
+            const phone = row.getAttribute('data-phone') || '';
+            const address = row.getAttribute('data-address') || '';
+            const email = row.getAttribute('data-email') || '';
+            
+            const isVisible = name.includes(searchTerm) || 
+                            phone.includes(searchTerm) || 
+                            address.includes(searchTerm) || 
+                            email.includes(searchTerm);
+            
+            if (isVisible) {
+                row.style.display = '';
+                visibleCount++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+        
+        // Show/hide no results message
+        updateNoResultsMessage(visibleCount);
+    }
+
+    function updateNoResultsMessage(visibleCount) {
+        let noResultsRow = document.getElementById('noResultsRow');
+        const tbody = document.querySelector('.table tbody');
+        
+        if (visibleCount === 0 && clientSearch.value.trim() !== '') {
+            if (!noResultsRow) {
+                noResultsRow = document.createElement('tr');
+                noResultsRow.id = 'noResultsRow';
+                noResultsRow.innerHTML = `
+                    <td colspan="7" class="text-center text-muted py-4">
+                        <i class="fas fa-search"></i> Nenhum cliente encontrado para "${clientSearch.value.trim()}"
+                    </td>
+                `;
+                tbody.appendChild(noResultsRow);
+            }
+        } else if (noResultsRow) {
+            noResultsRow.remove();
+        }
+    }
 });
+
+function clearSearch() {
+    const clientSearch = document.getElementById('clientSearch');
+    if (clientSearch) {
+        clientSearch.value = '';
+        filterClients();
+        clientSearch.focus();
+    }
+}
+
+function filterClients() {
+    const clientSearch = document.getElementById('clientSearch');
+    const searchTerm = clientSearch.value.toLowerCase().trim();
+    const clientRows = document.querySelectorAll('.client-row');
+    let visibleCount = 0;
+    
+    clientRows.forEach(row => {
+        const name = row.getAttribute('data-name') || '';
+        const phone = row.getAttribute('data-phone') || '';
+        const address = row.getAttribute('data-address') || '';
+        const email = row.getAttribute('data-email') || '';
+        
+        const isVisible = name.includes(searchTerm) || 
+                        phone.includes(searchTerm) || 
+                        address.includes(searchTerm) || 
+                        email.includes(searchTerm);
+        
+        if (isVisible) {
+            row.style.display = '';
+            visibleCount++;
+        } else {
+            row.style.display = 'none';
+        }
+    });
+    
+    // Show/hide no results message
+    updateNoResultsMessage(visibleCount);
+}
+
+function updateNoResultsMessage(visibleCount) {
+    const clientSearch = document.getElementById('clientSearch');
+    let noResultsRow = document.getElementById('noResultsRow');
+    const tbody = document.querySelector('.table tbody');
+    
+    if (visibleCount === 0 && clientSearch.value.trim() !== '') {
+        if (!noResultsRow) {
+            noResultsRow = document.createElement('tr');
+            noResultsRow.id = 'noResultsRow';
+            noResultsRow.innerHTML = `
+                <td colspan="7" class="text-center text-muted py-4">
+                    <i class="fas fa-search"></i> Nenhum cliente encontrado para "${clientSearch.value.trim()}"
+                </td>
+            `;
+            tbody.appendChild(noResultsRow);
+        }
+    } else if (noResultsRow) {
+        noResultsRow.remove();
+    }
+}
 </script>
 {% endblock %}
