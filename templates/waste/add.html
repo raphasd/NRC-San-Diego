@@ -207,29 +207,20 @@ document.addEventListener('DOMContentLoaded', function() {
         // Create a dictionary of item quantities and costs
         const itemDetails = {};
         
-        {% for choice in form.inventory_item_id.choices %}
-        itemDetails[{{ choice[0] }}] = {
-            name: "{{ choice[1].split('(')[0]|trim }}",
-            unit: "{{ choice[1].split('(')[1].split(')')[0] }}",
-            quantity: {{ choice[0]|attr('inventory_item')|attr('quantity') }},
-            cost: {{ choice[0]|attr('inventory_item')|attr('cost_per_unit') }}
-        };
-        {% endfor %}
+        // This will be populated dynamically via AJAX or server-side data
+        // For now, we'll use the select change event to get item details
         
         // Update the display when an item is selected
         inventoryItemSelect.addEventListener('change', function() {
-            const selectedItemId = parseInt(this.value);
+            const selectedText = this.options[this.selectedIndex].text;
             
-            if (selectedItemId && itemDetails[selectedItemId]) {
-                const item = itemDetails[selectedItemId];
-                itemQuantityInfo.textContent = `Disponível: ${item.quantity} ${item.unit}`;
+            if (this.value && selectedText) {
+                // Extract unit from the option text (e.g., "Item Name (kg)")
+                const unitMatch = selectedText.match(/\(([^)]+)\)/);
+                const unit = unitMatch ? unitMatch[1] : '';
+                
+                itemQuantityInfo.textContent = `Selecione a quantidade desperdiçada (${unit})`;
                 itemQuantityInfo.classList.remove('text-danger');
-                
-                // Set the max quantity to the available quantity
-                quantityInput.max = item.quantity;
-                
-                // Update the cost preview
-                updateCostPreview();
                 costPreviewContainer.style.display = 'block';
             } else {
                 itemQuantityInfo.textContent = '';
@@ -239,35 +230,15 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Update the cost preview when quantity changes
         quantityInput.addEventListener('input', function() {
-            updateCostPreview();
+            const quantity = parseFloat(this.value) || 0;
             
-            // Check if quantity is greater than available
-            const selectedItemId = parseInt(inventoryItemSelect.value);
-            if (selectedItemId && itemDetails[selectedItemId]) {
-                const item = itemDetails[selectedItemId];
-                const enteredQuantity = parseFloat(this.value) || 0;
-                
-                if (enteredQuantity > item.quantity) {
-                    itemQuantityInfo.textContent = `Atenção: Quantidade informada excede o estoque disponível (${item.quantity} ${item.unit})`;
-                    itemQuantityInfo.classList.add('text-danger');
-                } else {
-                    itemQuantityInfo.textContent = `Disponível: ${item.quantity} ${item.unit}`;
-                    itemQuantityInfo.classList.remove('text-danger');
-                }
+            if (quantity > 0) {
+                costPreview.textContent = `Quantidade a desperdiçar: ${quantity}`;
+                itemQuantityInfo.textContent = 'Verifique se a quantidade não excede o estoque disponível';
+            } else {
+                costPreview.textContent = 'Digite a quantidade desperdiçada';
             }
         });
-        
-        function updateCostPreview() {
-            const selectedItemId = parseInt(inventoryItemSelect.value);
-            const quantity = parseFloat(quantityInput.value) || 0;
-            
-            if (selectedItemId && itemDetails[selectedItemId]) {
-                const cost = itemDetails[selectedItemId].cost * quantity;
-                costPreview.textContent = `R$${cost.toFixed(2).replace('.', ',')}`;
-            } else {
-                costPreview.textContent = 'R$0,00';
-            }
-        }
         
         // Initial update if there's a default value
         if (inventoryItemSelect.value) {
