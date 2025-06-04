@@ -72,7 +72,7 @@
                 <h3 class="card-text">
                     {% set today_sales = namespace(value=0) %}
                     {% for date, amount in zip(sales_dates, sales_amounts) %}
-                        {% if date == today.strftime('%Y-%m-%d') %}
+                        {% if date == today.strftime('%d/%m/%Y') %}
                             {% set today_sales.value = amount %}
                         {% endif %}
                     {% endfor %}
