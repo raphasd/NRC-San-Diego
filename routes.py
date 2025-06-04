@@ -689,3 +689,89 @@ def profit_loss():
         start_date=start_date,
         end_date=end_date
     )
+
+# Client Management Routes
+@clients_bp.route('/')
+@login_required
+def index():
+    clients = Client.query.order_by(Client.full_name).all()
+    return render_template(
+        'clients/index.html',
+        title='Gerenciar Clientes',
+        clients=clients
+    )
+
+@clients_bp.route('/add', methods=['GET', 'POST'])
+@login_required
+def add_client():
+    form = ClientForm()
+    
+    if form.validate_on_submit():
+        client = Client(
+            full_name=form.full_name.data,
+            birth_date=form.birth_date.data,
+            phone=form.phone.data,
+            address=form.address.data,
+            email=form.email.data,
+            created_by=current_user.id
+        )
+        db.session.add(client)
+        db.session.commit()
+        flash(f'Cliente "{client.full_name}" foi cadastrado com sucesso!', 'success')
+        return redirect(url_for('clients.index'))
+    
+    return render_template(
+        'clients/add.html',
+        title='Adicionar Cliente',
+        form=form
+    )
+
+@clients_bp.route('/edit/<int:id>', methods=['GET', 'POST'])
+@login_required
+def edit_client(id):
+    client = Client.query.get_or_404(id)
+    form = ClientForm()
+    form.client_id = id  # For validation
+    
+    if form.validate_on_submit():
+        client.full_name = form.full_name.data
+        client.birth_date = form.birth_date.data
+        client.phone = form.phone.data
+        client.address = form.address.data
+        client.email = form.email.data
+        db.session.commit()
+        flash(f'Cliente "{client.full_name}" foi atualizado com sucesso!', 'success')
+        return redirect(url_for('clients.index'))
+    
+    elif request.method == 'GET':
+        form.full_name.data = client.full_name
+        form.birth_date.data = client.birth_date
+        form.phone.data = client.phone
+        form.address.data = client.address
+        form.email.data = client.email
+    
+    return render_template(
+        'clients/edit.html',
+        title='Editar Cliente',
+        form=form,
+        client=client
+    )
+
+@clients_bp.route('/delete/<int:id>', methods=['POST'])
+@login_required
+def delete_client(id):
+    client = Client.query.get_or_404(id)
+    
+    try:
+        # Check if client has any sales
+        if client.sales:
+            flash(f'Não é possível excluir o cliente "{client.full_name}" pois ele possui vendas associadas.', 'warning')
+        else:
+            db.session.delete(client)
+            db.session.commit()
+            flash(f'Cliente "{client.full_name}" foi excluído com sucesso!', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Erro ao excluir cliente: {str(e)}', 'danger')
+    
+    return redirect(url_for('clients.index'))

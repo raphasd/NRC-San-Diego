@@ -1,0 +1,145 @@
+{% extends "layout.html" %}
+
+{% block title %}Gerenciar Clientes - Pizzaria{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>
+        <i class="fas fa-users"></i> Gerenciar Clientes
+    </h1>
+    <a href="{{ url_for('clients.add_client') }}" class="btn btn-success">
+        <i class="fas fa-plus"></i> Adicionar Cliente
+    </a>
+</div>
+
+<div class="card shadow">
+    <div class="card-header bg-dark text-white">
+        <h5 class="mb-0"><i class="fas fa-address-book"></i> Lista de Clientes</h5>
+    </div>
+    <div class="card-body">
+        {% if clients %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Nome Completo</th>
+                        <th>Telefone</th>
+                        <th>E-mail</th>
+                        <th>Data de Nascimento</th>
+                        <th>Vendas</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for client in clients %}
+                    <tr>
+                        <td>
+                            <strong>{{ client.full_name }}</strong>
+                        </td>
+                        <td>{{ client.phone }}</td>
+                        <td>{{ client.email or 'Não informado' }}</td>
+                        <td>{{ client.birth_date.strftime('%d/%m/%Y') }}</td>
+                        <td>
+                            <span class="badge bg-info rounded-pill">{{ client.sales|length }} venda(s)</span>
+                        </td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <a href="{{ url_for('clients.edit_client', id=client.id) }}" 
+                                   class="btn btn-sm btn-primary" data-bs-toggle="tooltip" title="Editar Cliente">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <button type="button" class="btn btn-sm btn-danger" 
+                                        data-bs-toggle="modal" data-bs-target="#deleteModal" 
+                                        data-bs-client-id="{{ client.id }}" 
+                                        data-bs-client-name="{{ client.full_name }}"
+                                        data-bs-sales-count="{{ client.sales|length }}"
+                                        title="Excluir Cliente">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> Nenhum cliente cadastrado. Adicione o primeiro cliente para começar.
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">Excluir Cliente</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Tem certeza de que deseja excluir este cliente?</p>
+                <p><strong>Cliente:</strong> <span id="clientName"></span></p>
+                <div id="salesWarning" class="alert alert-warning" style="display: none;">
+                    <i class="fas fa-exclamation-triangle"></i> 
+                    <strong>Atenção:</strong> Este cliente possui <span id="salesCount"></span> venda(s) associada(s). 
+                    Não será possível excluir enquanto existirem vendas vinculadas.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <form id="deleteForm" method="POST" action="" style="display: inline;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    <button type="submit" class="btn btn-danger" id="deleteButton">Excluir Cliente</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize tooltips
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+
+    // Handle delete confirmation modal
+    const deleteModal = document.getElementById('deleteModal');
+    if (deleteModal) {
+        deleteModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            const clientId = button.getAttribute('data-bs-client-id');
+            const clientName = button.getAttribute('data-bs-client-name');
+            const salesCount = parseInt(button.getAttribute('data-bs-sales-count'));
+            
+            const clientNameSpan = deleteModal.querySelector('#clientName');
+            const salesWarning = deleteModal.querySelector('#salesWarning');
+            const salesCountSpan = deleteModal.querySelector('#salesCount');
+            const deleteForm = deleteModal.querySelector('#deleteForm');
+            const deleteButton = deleteModal.querySelector('#deleteButton');
+            
+            clientNameSpan.textContent = clientName;
+            salesCountSpan.textContent = salesCount;
+            
+            if (salesCount > 0) {
+                salesWarning.style.display = 'block';
+                deleteButton.disabled = true;
+                deleteButton.textContent = 'Não é possível excluir';
+            } else {
+                salesWarning.style.display = 'none';
+                deleteButton.disabled = false;
+                deleteButton.textContent = 'Excluir Cliente';
+            }
+            
+            deleteForm.action = '/clients/delete/' + clientId;
+        });
+    }
+});
+</script>
+{% endblock %}

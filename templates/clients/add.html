@@ -1,0 +1,133 @@
+{% extends "layout.html" %}
+
+{% block title %}Adicionar Cliente - Pizzaria{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>
+        <i class="fas fa-user-plus"></i> Adicionar Cliente
+    </h1>
+    <a href="{{ url_for('clients.index') }}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Voltar aos Clientes
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">Dados do Cliente</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('clients.add_client') }}">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form.full_name.label(class="form-label") }}
+                            {% if form.full_name.errors %}
+                                {{ form.full_name(class="form-control is-invalid") }}
+                                <div class="invalid-feedback">
+                                    {% for error in form.full_name.errors %}
+                                        <span>{{ error }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                {{ form.full_name(class="form-control") }}
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.birth_date.label(class="form-label") }}
+                            {% if form.birth_date.errors %}
+                                {{ form.birth_date(class="form-control is-invalid") }}
+                                <div class="invalid-feedback">
+                                    {% for error in form.birth_date.errors %}
+                                        <span>{{ error }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                {{ form.birth_date(class="form-control") }}
+                            {% endif %}
+                            <div class="form-text">Formato: DD/MM/AAAA</div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form.phone.label(class="form-label") }}
+                            {% if form.phone.errors %}
+                                {{ form.phone(class="form-control is-invalid") }}
+                                <div class="invalid-feedback">
+                                    {% for error in form.phone.errors %}
+                                        <span>{{ error }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                {{ form.phone(class="form-control", placeholder="(11) 99999-9999") }}
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.email.label(class="form-label") }}
+                            {% if form.email.errors %}
+                                {{ form.email(class="form-control is-invalid") }}
+                                <div class="invalid-feedback">
+                                    {% for error in form.email.errors %}
+                                        <span>{{ error }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                {{ form.email(class="form-control", placeholder="cliente@email.com") }}
+                            {% endif %}
+                            <div class="form-text">Campo opcional</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.address.label(class="form-label") }}
+                        {% if form.address.errors %}
+                            {{ form.address(class="form-control is-invalid", rows=3) }}
+                            <div class="invalid-feedback">
+                                {% for error in form.address.errors %}
+                                    <span>{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            {{ form.address(class="form-control", rows=3, placeholder="Rua, número, bairro, cidade, CEP") }}
+                        {% endif %}
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('clients.index') }}" class="btn btn-secondary me-md-2">Cancelar</a>
+                        {{ form.submit(class="btn btn-success") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card mb-4 shadow">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> Dicas</h5>
+            </div>
+            <div class="card-body">
+                <h6 class="card-subtitle mb-2 text-muted">Cadastro de Cliente</h6>
+                <ul class="list-group list-group-flush mb-3">
+                    <li class="list-group-item"><strong>Nome Completo:</strong> Use o nome completo do cliente.</li>
+                    <li class="list-group-item"><strong>Telefone:</strong> Inclua DDD para contato direto.</li>
+                    <li class="list-group-item"><strong>Endereço:</strong> Informação completa para entregas.</li>
+                    <li class="list-group-item"><strong>E-mail:</strong> Campo opcional para promoções.</li>
+                </ul>
+                
+                <h6 class="card-subtitle mb-2 text-muted">Benefícios</h6>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item">Histórico de pedidos</li>
+                    <li class="list-group-item">Relatórios de vendas por cliente</li>
+                    <li class="list-group-item">Contato direto para entregas</li>
+                    <li class="list-group-item">Personalização do atendimento</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
