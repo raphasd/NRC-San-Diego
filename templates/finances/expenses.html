@@ -23,10 +23,10 @@
         <div class="row">
             <div class="col-md-3 mb-3 mb-md-0">
                 <div class="card bg-danger text-white h-100">
-                    <div class="card-body text-center d-flex flex-column justify-content-center">
-                        <h2 class="mb-2 fw-bold" style="font-size: 1.8rem; word-break: break-word;">
+                    <div class="card-body text-center d-flex flex-column justify-content-center" style="min-height: 120px;">
+                        <div class="mb-2 fw-bold" style="font-size: 1.5rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2;">
                             R$ {{ "{:,.2f}".format(expenses|sum(attribute='amount', start=0)) }}
-                        </h2>
+                        </div>
                         <h6 class="card-title mb-0">Total de Despesas</h6>
                     </div>
                 </div>
@@ -34,16 +34,16 @@
             
             <div class="col-md-3 mb-3 mb-md-0">
                 <div class="card bg-primary text-white h-100">
-                    <div class="card-body text-center d-flex flex-column justify-content-center">
+                    <div class="card-body text-center d-flex flex-column justify-content-center" style="min-height: 120px;">
                         {% set today_expenses = namespace(value=0) %}
                         {% for expense in expenses %}
                             {% if expense.date == today.date() %}
                                 {% set today_expenses.value = today_expenses.value + expense.amount %}
                             {% endif %}
                         {% endfor %}
-                        <h2 class="mb-2 fw-bold" style="font-size: 1.8rem; word-break: break-word;">
+                        <div class="mb-2 fw-bold" style="font-size: 1.5rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2;">
                             R$ {{ "{:,.2f}".format(today_expenses.value) }}
-                        </h2>
+                        </div>
                         <h6 class="card-title mb-0">Despesas de Hoje</h6>
                     </div>
                 </div>

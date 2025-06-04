@@ -118,3 +118,46 @@
 .loss {
     color: #dc3545;
 }
+
+/* Currency display improvements */
+.currency-display {
+    white-space: nowrap !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.2;
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.currency-card {
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+.currency-badge {
+    white-space: nowrap !important;
+    font-size: 0.9rem;
+    padding: 0.5rem 0.75rem;
+}
+
+.currency-table-cell {
+    white-space: nowrap !important;
+    font-weight: 600;
+}
+
+/* Responsive currency adjustments */
+@media (max-width: 768px) {
+    .currency-display {
+        font-size: 1.2rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .currency-display {
+        font-size: 1rem;
+    }
+}

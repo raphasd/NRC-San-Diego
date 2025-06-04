@@ -23,10 +23,10 @@
         <div class="row">
             <div class="col-md-3 mb-3 mb-md-0">
                 <div class="card bg-success text-white h-100">
-                    <div class="card-body text-center d-flex flex-column justify-content-center">
-                        <h2 class="mb-2 fw-bold" style="font-size: 1.8rem; word-break: break-word;">
+                    <div class="card-body text-center d-flex flex-column justify-content-center" style="min-height: 120px;">
+                        <div class="mb-2 fw-bold" style="font-size: 1.5rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2;">
                             R$ {{ "{:,.2f}".format(sales|sum(attribute='amount', start=0)) }}
-                        </h2>
+                        </div>
                         <h6 class="card-title mb-0">Vendas Totais</h6>
                     </div>
                 </div>
@@ -34,16 +34,16 @@
             
             <div class="col-md-3 mb-3 mb-md-0">
                 <div class="card bg-primary text-white h-100">
-                    <div class="card-body text-center d-flex flex-column justify-content-center">
+                    <div class="card-body text-center d-flex flex-column justify-content-center" style="min-height: 120px;">
                         {% set today_sales = namespace(value=0) %}
                         {% for sale in sales %}
                             {% if sale.date == today.date() %}
                                 {% set today_sales.value = today_sales.value + sale.amount %}
                             {% endif %}
                         {% endfor %}
-                        <h2 class="mb-2 fw-bold" style="font-size: 1.8rem; word-break: break-word;">
+                        <div class="mb-2 fw-bold" style="font-size: 1.5rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2;">
                             R$ {{ "{:,.2f}".format(today_sales.value) }}
-                        </h2>
+                        </div>
                         <h6 class="card-title mb-0">Vendas de Hoje</h6>
                     </div>
                 </div>
@@ -73,7 +73,7 @@
                                                 {% else %}{{ category }}
                                                 {% endif %}
                                             </span>
-                                            <span class="badge bg-success" style="white-space: nowrap;">R$ {{ "{:,.2f}".format(category_total) }}</span>
+                                            <span class="badge bg-success" style="white-space: nowrap; font-size: 0.9rem; padding: 0.5rem 0.75rem;">R$ {{ "{:,.2f}".format(category_total) }}</span>
                                         </div>
                                     </div>
                                 {% endfor %}
