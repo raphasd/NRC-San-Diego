@@ -426,8 +426,24 @@ document.addEventListener('DOMContentLoaded', function() {
         salesRows.forEach(row => {
             const dateCell = row.cells[0].textContent.trim();
             const amountText = row.cells[1].textContent.replace('R$', '').trim();
-            // Handle Brazilian number format: R$ 1.234,56 -> 1234.56
-            const amountCell = amountText.replace(/\./g, '').replace(',', '.');
+            
+            // Handle Brazilian number format properly
+            // For values like "130,00" -> 130.00
+            // For values like "1.234,56" -> 1234.56
+            let cleanAmount = amountText;
+            if (cleanAmount.includes(',')) {
+                // If there's a comma, it's the decimal separator
+                const parts = cleanAmount.split(',');
+                if (parts.length === 2) {
+                    // Remove dots (thousands separator) from the integer part
+                    const integerPart = parts[0].replace(/\./g, '');
+                    cleanAmount = integerPart + '.' + parts[1];
+                }
+            } else {
+                // No comma, just remove dots if they're thousands separators
+                cleanAmount = cleanAmount.replace(/\./g, '');
+            }
+            
             const paymentMethodCell = row.cells[3].querySelector('.badge').textContent.trim();
             
             // Parse date (DD/MM/YYYY format)
@@ -436,7 +452,7 @@ document.addEventListener('DOMContentLoaded', function() {
             
             if (saleDate >= startDate) {
                 const method = paymentMethodCell || 'Dinheiro';
-                const amount = parseFloat(amountCell);
+                const amount = parseFloat(cleanAmount);
                 
                 if (!paymentTotals[method]) {
                     paymentTotals[method] = 0;
