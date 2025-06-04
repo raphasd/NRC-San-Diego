@@ -425,7 +425,9 @@ document.addEventListener('DOMContentLoaded', function() {
         
         salesRows.forEach(row => {
             const dateCell = row.cells[0].textContent.trim();
-            const amountCell = row.cells[1].textContent.replace('R$', '').replace(/\./g, '').replace(',', '.').trim();
+            const amountText = row.cells[1].textContent.replace('R$', '').trim();
+            // Handle Brazilian number format: R$ 1.234,56 -> 1234.56
+            const amountCell = amountText.replace(/\./g, '').replace(',', '.');
             const paymentMethodCell = row.cells[3].querySelector('.badge').textContent.trim();
             
             // Parse date (DD/MM/YYYY format)
