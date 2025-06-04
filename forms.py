@@ -104,6 +104,21 @@ class WasteLogForm(FlaskForm):
         super(WasteLogForm, self).__init__(*args, **kwargs)
         self.inventory_item_id.choices = [(i.id, f"{i.name} ({i.unit})") for i in InventoryItem.query.order_by('name').all()]
 
+# Client Forms
+class ClientForm(FlaskForm):
+    full_name = StringField('Nome Completo', validators=[DataRequired(), Length(max=128)])
+    birth_date = DateField('Data de Nascimento', validators=[DataRequired()])
+    phone = StringField('Telefone', validators=[DataRequired(), Length(max=20)])
+    address = TextAreaField('Endereço', validators=[DataRequired(), Length(max=256)])
+    email = StringField('E-mail', validators=[Optional(), Email(), Length(max=120)])
+    submit = SubmitField('Salvar Cliente')
+    
+    def validate_phone(self, phone):
+        from models import Client
+        client = Client.query.filter_by(phone=phone.data).first()
+        if client and (not hasattr(self, 'client_id') or client.id != getattr(self, 'client_id', None)):
+            raise ValidationError('Este telefone já está cadastrado para outro cliente.')
+
 # Financial Forms
 class SaleForm(FlaskForm):
     date = DateField('Data', validators=[DataRequired()])
@@ -116,7 +131,13 @@ class SaleForm(FlaskForm):
         ('Catering', 'Eventos'),
         ('Other', 'Outros')
     ])
+    client_id = SelectField('Cliente', coerce=int, validators=[Optional()])
     submit = SubmitField('Registrar Venda')
+    
+    def __init__(self, *args, **kwargs):
+        super(SaleForm, self).__init__(*args, **kwargs)
+        from models import Client
+        self.client_id.choices = [(0, 'Sem cliente específico')] + [(c.id, c.full_name) for c in Client.query.order_by('full_name').all()]
 
 class ExpenseForm(FlaskForm):
     date = DateField('Data', validators=[DataRequired()])

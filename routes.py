@@ -6,11 +6,11 @@ from sqlalchemy import func
 from app import db, app
 from models import (
     User, InventoryCategory, InventoryItem, Recipe, 
-    RecipeItem, WasteLog, Sale, Expense
+    RecipeItem, WasteLog, Sale, Expense, Client
 )
 from forms import (
     InventoryCategoryForm, InventoryItemForm, RecipeForm, 
-    RecipeItemForm, WasteLogForm, SaleForm, ExpenseForm, DateRangeForm
+    RecipeItemForm, WasteLogForm, SaleForm, ExpenseForm, DateRangeForm, ClientForm
 )
 from utils import get_low_stock_items, calculate_total_inventory_value, calculate_waste_stats
 
@@ -21,6 +21,7 @@ recipes_bp = Blueprint('recipes', __name__)
 waste_bp = Blueprint('waste', __name__)
 finances_bp = Blueprint('finances', __name__)
 reports_bp = Blueprint('reports', __name__)
+clients_bp = Blueprint('clients', __name__)
 
 # Main routes
 @main_bp.route('/')
