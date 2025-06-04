@@ -44,26 +44,16 @@
                     <div class="card-body">
                         <h5 class="card-title">Motivos Mais Comuns de Desperdício</h5>
                         {% if waste_logs %}
-                            {% set reasons = namespace(dict={}) %}
-                            {% for log in waste_logs %}
-                                {% if log.reason in reasons.dict %}
-                                    {% set reasons.dict = reasons.dict.update({log.reason: reasons.dict[log.reason] + 1}) %}
-                                {% else %}
-                                    {% set reasons.dict = reasons.dict.update({log.reason: 1}) %}
-                                {% endif %}
-                            {% endfor %}
-                            
-                            {% set sorted_reasons = reasons.dict|dictsort(by='value')|reverse %}
-                            
                             <div class="mt-3">
-                                {% for reason, count in sorted_reasons[:3] %}
+                                <p class="mb-3">Total de registros: <strong>{{ waste_logs|length }}</strong></p>
+                                <p class="mb-3">Valor total desperdiçado: <strong>R$ {{ waste_logs|sum(attribute='cost')|round(2) }}</strong></p>
+                                
+                                <h6>Últimos motivos registrados:</h6>
+                                {% for log in waste_logs[:3] %}
                                 <div class="mb-2">
                                     <div class="d-flex justify-content-between">
-                                        <span>{{ reason }}</span>
-                                        <span class="badge bg-danger">{{ count }}</span>
-                                    </div>
-                                    <div class="progress" style="height: 10px;">
-                                        <div class="progress-bar bg-danger" style="width: {{ (count / waste_logs|length) * 100 }}%"></div>
+                                        <span>{{ log.reason }}</span>
+                                        <small class="text-muted">{{ log.created_at.strftime('%d/%m') }}</small>
                                     </div>
                                 </div>
                                 {% endfor %}
