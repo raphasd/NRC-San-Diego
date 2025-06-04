@@ -229,7 +229,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    {% for sale in sales|sort(attribute='date', reverse=true) %}
+                    {% for sale in sales %}
                     <tr class="sale-entry" data-category="{{ sale.category }}" data-description="{{ sale.description or '' }}">
                         <td>{{ sale.date.strftime('%d/%m/%Y') }}</td>
                         <td style="white-space: nowrap;">R$ {{ "{:,.2f}".format(sale.amount) }}</td>
