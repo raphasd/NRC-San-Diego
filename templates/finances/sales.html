@@ -23,10 +23,10 @@
         <div class="row">
             <div class="col-md-3 mb-3 mb-md-0">
                 <div class="card bg-success text-white h-100">
-                    <div class="card-body text-center">
-                        <h1 class="display-5 mb-2">
-                            R${{ sales|sum(attribute='amount', start=0)|round(2) }}
-                        </h1>
+                    <div class="card-body text-center d-flex flex-column justify-content-center">
+                        <h2 class="mb-2 fw-bold" style="font-size: 1.8rem; word-break: break-word;">
+                            R$ {{ "{:,.2f}".format(sales|sum(attribute='amount', start=0)) }}
+                        </h2>
                         <h6 class="card-title mb-0">Vendas Totais</h6>
                     </div>
                 </div>
@@ -34,14 +34,16 @@
             
             <div class="col-md-3 mb-3 mb-md-0">
                 <div class="card bg-primary text-white h-100">
-                    <div class="card-body text-center">
+                    <div class="card-body text-center d-flex flex-column justify-content-center">
                         {% set today_sales = namespace(value=0) %}
                         {% for sale in sales %}
                             {% if sale.date == today.date() %}
                                 {% set today_sales.value = today_sales.value + sale.amount %}
                             {% endif %}
                         {% endfor %}
-                        <h1 class="display-5 mb-2">R${{ today_sales.value|round(2) }}</h1>
+                        <h2 class="mb-2 fw-bold" style="font-size: 1.8rem; word-break: break-word;">
+                            R$ {{ "{:,.2f}".format(today_sales.value) }}
+                        </h2>
                         <h6 class="card-title mb-0">Vendas de Hoje</h6>
                     </div>
                 </div>
@@ -71,7 +73,7 @@
                                                 {% else %}{{ category }}
                                                 {% endif %}
                                             </span>
-                                            <span class="badge bg-success">R$ {{ category_total|round(2) }}</span>
+                                            <span class="badge bg-success" style="white-space: nowrap;">R$ {{ "{:,.2f}".format(category_total) }}</span>
                                         </div>
                                     </div>
                                 {% endfor %}
@@ -230,7 +232,7 @@
                     {% for sale in sales|sort(attribute='date', reverse=true) %}
                     <tr class="sale-entry" data-category="{{ sale.category }}" data-description="{{ sale.description or '' }}">
                         <td>{{ sale.date.strftime('%d/%m/%Y') }}</td>
-                        <td>R${{ sale.amount|round(2) }}</td>
+                        <td style="white-space: nowrap;">R$ {{ "{:,.2f}".format(sale.amount) }}</td>
                         <td><span class="badge bg-success">{{ sale.category }}</span></td>
                         <td><span class="badge bg-primary">{{ sale.payment_method or 'Dinheiro' }}</span></td>
                         <td>
