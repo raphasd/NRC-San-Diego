@@ -709,9 +709,13 @@ def add_client():
     form = ClientForm()
     
     if form.validate_on_submit():
+        from datetime import datetime
+        # Converte a data do formato DD/MM/YYYY para objeto date
+        birth_date_obj = datetime.strptime(form.birth_date.data, '%d/%m/%Y').date()
+        
         client = Client(
             full_name=form.full_name.data,
-            birth_date=form.birth_date.data,
+            birth_date=birth_date_obj,
             phone=form.phone.data,
             address=form.address.data,
             email=form.email.data,
@@ -736,8 +740,12 @@ def edit_client(id):
     form.client_id = id  # For validation
     
     if form.validate_on_submit():
+        from datetime import datetime
+        # Converte a data do formato DD/MM/YYYY para objeto date
+        birth_date_obj = datetime.strptime(form.birth_date.data, '%d/%m/%Y').date()
+        
         client.full_name = form.full_name.data
-        client.birth_date = form.birth_date.data
+        client.birth_date = birth_date_obj
         client.phone = form.phone.data
         client.address = form.address.data
         client.email = form.email.data
@@ -747,7 +755,8 @@ def edit_client(id):
     
     elif request.method == 'GET':
         form.full_name.data = client.full_name
-        form.birth_date.data = client.birth_date
+        # Converte a data para o formato DD/MM/YYYY para exibição
+        form.birth_date.data = client.birth_date.strftime('%d/%m/%Y')
         form.phone.data = client.phone
         form.address.data = client.address
         form.email.data = client.email

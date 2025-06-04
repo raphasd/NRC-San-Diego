@@ -107,11 +107,23 @@ class WasteLogForm(FlaskForm):
 # Client Forms
 class ClientForm(FlaskForm):
     full_name = StringField('Nome Completo', validators=[DataRequired(), Length(max=128)])
-    birth_date = DateField('Data de Nascimento', validators=[DataRequired()])
+    birth_date = StringField('Data de Nascimento', validators=[DataRequired()], render_kw={"placeholder": "DD/MM/AAAA"})
     phone = StringField('Telefone', validators=[DataRequired(), Length(max=20)])
     address = TextAreaField('Endereço', validators=[DataRequired(), Length(max=256)])
     email = StringField('E-mail', validators=[Optional(), Email(), Length(max=120)])
     submit = SubmitField('Salvar Cliente')
+    
+    def validate_birth_date(self, birth_date):
+        from datetime import datetime
+        try:
+            # Tenta converter DD/MM/YYYY para objeto date
+            date_obj = datetime.strptime(birth_date.data, '%d/%m/%Y').date()
+            # Verifica se a data não é futura
+            from datetime import date
+            if date_obj > date.today():
+                raise ValidationError('A data de nascimento não pode ser futura.')
+        except ValueError:
+            raise ValidationError('Formato de data inválido. Use DD/MM/AAAA.')
     
     def validate_phone(self, phone):
         from models import Client
