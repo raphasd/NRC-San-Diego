@@ -50,7 +50,7 @@ def dashboard():
         func.sum(Sale.amount).label('total')
     ).filter(Sale.date >= week_ago).group_by(func.date(Sale.date)).all()
     
-    sales_dates = [str(data.date) for data in sales_data]
+    sales_dates = [data.date.strftime('%d/%m/%Y') for data in sales_data]
     sales_amounts = [float(data.total) for data in sales_data]
     
     # Get expense data for the last 7 days
@@ -59,7 +59,7 @@ def dashboard():
         func.sum(Expense.amount).label('total')
     ).filter(Expense.date >= week_ago).group_by(func.date(Expense.date)).all()
     
-    expense_dates = [str(data.date) for data in expense_data]
+    expense_dates = [data.date.strftime('%d/%m/%Y') for data in expense_data]
     expense_amounts = [float(data.total) for data in expense_data]
     
     # Calculate waste statistics

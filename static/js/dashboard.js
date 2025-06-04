@@ -9,21 +9,28 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Create sales chart
+    // Wait for Chart.js to load
+    if (typeof Chart === 'undefined') {
+        console.warn('Chart.js não está carregado');
+        return;
+    }
+
+    // Create sales chart with embedded data
     const salesChart = document.getElementById('salesChart');
-    if (salesChart && typeof Chart !== 'undefined') {
+    if (salesChart) {
         try {
-            const salesDates = JSON.parse(salesChart.dataset.dates || '[]');
-            const salesAmounts = JSON.parse(salesChart.dataset.amounts || '[]');
+            // Use the data passed from the template
+            const salesData = {{ sales_amounts|safe }};
+            const salesLabels = {{ sales_dates|safe }};
             
-            if (salesDates.length > 0) {
+            if (salesData && salesData.length > 0) {
                 new Chart(salesChart, {
                     type: 'line',
                     data: {
-                        labels: salesDates,
+                        labels: salesLabels,
                         datasets: [{
                             label: 'Vendas Diárias',
-                            data: salesAmounts,
+                            data: salesData,
                             borderColor: 'rgb(40, 167, 69)',
                             backgroundColor: 'rgba(40, 167, 69, 0.1)',
                             tension: 0.1,
@@ -68,21 +75,22 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
     
-    // Create expenses chart
+    // Create expenses chart with embedded data
     const expensesChart = document.getElementById('expensesChart');
-    if (expensesChart && typeof Chart !== 'undefined') {
+    if (expensesChart) {
         try {
-            const expensesDates = JSON.parse(expensesChart.dataset.dates || '[]');
-            const expensesAmounts = JSON.parse(expensesChart.dataset.amounts || '[]');
+            // Use the data passed from the template
+            const expensesData = {{ expense_amounts|safe }};
+            const expensesLabels = {{ expense_dates|safe }};
             
-            if (expensesDates.length > 0) {
+            if (expensesData && expensesData.length > 0) {
                 new Chart(expensesChart, {
                     type: 'line',
                     data: {
-                        labels: expensesDates,
+                        labels: expensesLabels,
                         datasets: [{
                             label: 'Despesas Diárias',
-                            data: expensesAmounts,
+                            data: expensesData,
                             borderColor: 'rgb(220, 53, 69)',
                             backgroundColor: 'rgba(220, 53, 69, 0.1)',
                             tension: 0.1,
@@ -129,7 +137,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Create inventory status chart
     const inventoryChart = document.getElementById('inventoryStatusChart');
-    if (inventoryChart && typeof Chart !== 'undefined') {
+    if (inventoryChart) {
         try {
             const lowStock = parseInt(inventoryChart.dataset.lowStock || '0');
             const normalStock = parseInt(inventoryChart.dataset.normalStock || '0');
@@ -182,7 +190,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Create waste reasons chart
     const wasteChart = document.getElementById('wasteReasonChart');
-    if (wasteChart && typeof Chart !== 'undefined') {
+    if (wasteChart) {
         try {
             const wasteReasons = JSON.parse(wasteChart.dataset.reasons || '[]');
             const wasteAmounts = JSON.parse(wasteChart.dataset.amounts || '[]');
