@@ -341,7 +341,7 @@ def index():
     waste_logs = WasteLog.query.order_by(WasteLog.created_at.desc()).all()
     return render_template(
         'waste/index.html',
-        title='Waste Tracking',
+        title='Controle de Desperdício',
         waste_logs=waste_logs
     )
 
@@ -351,41 +351,62 @@ def add_waste():
     form = WasteLogForm()
     
     if form.validate_on_submit():
-        inventory_item = InventoryItem.query.get(form.inventory_item_id.data)
-        
-        # Check if there's enough inventory to waste
-        if inventory_item.quantity < form.quantity.data:
-            flash(f'Error: Cannot waste more than available inventory. Current quantity: {inventory_item.quantity} {inventory_item.unit}', 'danger')
-            return render_template('waste/add.html', title='Log Waste', form=form)
-        
-        waste_log = WasteLog(
-            inventory_item_id=form.inventory_item_id.data,
-            quantity=form.quantity.data,
-            reason=form.reason.data,
-            created_by=current_user.id
-        )
-        
-        # Reduce inventory quantity
-        inventory_item.quantity -= form.quantity.data
-        
-        db.session.add(waste_log)
-        db.session.commit()
-        flash('Waste logged successfully!', 'success')
-        return redirect(url_for('waste.index'))
+        try:
+            inventory_item = InventoryItem.query.get(form.inventory_item_id.data)
+            
+            if not inventory_item:
+                flash('Item do estoque não encontrado!', 'danger')
+                return render_template('waste/add.html', title='Registrar Desperdício', form=form)
+            
+            # Check if there's enough inventory to waste
+            if inventory_item.quantity < form.quantity.data:
+                flash(f'Erro: Não é possível desperdiçar mais do que o disponível no estoque. Quantidade atual: {inventory_item.quantity} {inventory_item.unit}', 'danger')
+                return render_template('waste/add.html', title='Registrar Desperdício', form=form)
+            
+            waste_log = WasteLog(
+                inventory_item_id=form.inventory_item_id.data,
+                quantity=form.quantity.data,
+                reason=form.reason.data,
+                created_by=current_user.id
+            )
+            
+            # Reduce inventory quantity
+            inventory_item.quantity -= form.quantity.data
+            
+            db.session.add(waste_log)
+            db.session.commit()
+            flash('Desperdício registrado com sucesso!', 'success')
+            return redirect(url_for('waste.index'))
+        except Exception as e:
+            db.session.rollback()
+            print(f"Erro ao registrar desperdício: {str(e)}")
+            flash('Erro ao registrar desperdício!', 'danger')
     
     return render_template(
         'waste/add.html',
-        title='Log Waste',
+        title='Registrar Desperdício',
         form=form
     )
 
 @waste_bp.route('/delete/<int:id>', methods=['POST'])
 @login_required
 def delete_waste(id):
-    waste_log = WasteLog.query.get_or_404(id)
-    db.session.delete(waste_log)
-    db.session.commit()
-    flash('Waste log deleted successfully!', 'success')
+    try:
+        waste_log = WasteLog.query.get_or_404(id)
+        
+        # Restore inventory quantity when deleting waste log
+        inventory_item = waste_log.inventory_item
+        if inventory_item:
+            inventory_item.quantity += waste_log.quantity
+        
+        db.session.delete(waste_log)
+        db.session.commit()
+        flash('Registro de desperdício excluído com sucesso!', 'success')
+    except Exception as e:
+        db.session.rollback()
+        print(f"Erro ao excluir desperdício: {str(e)}")
+        flash('Erro ao excluir registro de desperdício!', 'danger')
+    
     return redirect(url_for('waste.index'))
 
 # Finance routes
