@@ -519,6 +519,16 @@ def delete_expense(id):
     flash('Expense deleted successfully!', 'success')
     return redirect(url_for('finances.expenses'))
 
+@finances_bp.route('/print_receipt/<int:sale_id>')
+@login_required
+def print_receipt(sale_id):
+    sale = Sale.query.get_or_404(sale_id)
+    return render_template(
+        'finances/print_receipt.html',
+        sale=sale,
+        title='Comanda de Venda'
+    )
+
 # Report routes
 @reports_bp.route('/inventory')
 @login_required

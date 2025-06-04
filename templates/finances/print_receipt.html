@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comanda de Venda #{{ sale.id }}</title>
+    <style>
+        /* Print-specific styles for thermal/compact printer */
+        @media print {
+            @page {
+                size: 80mm auto;
+                margin: 0;
+            }
+            
+            body {
+                margin: 0;
+                padding: 5mm;
+                font-family: 'Courier New', monospace;
+                font-size: 12px;
+                line-height: 1.2;
+                color: #000;
+                background: #fff;
+            }
+            
+            .no-print {
+                display: none !important;
+            }
+        }
+        
+        /* Screen styles */
+        body {
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.3;
+            max-width: 300px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+        }
+        
+        .receipt-container {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .header {
+            text-align: center;
+            border-bottom: 1px dashed #000;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .header h1 {
+            font-size: 18px;
+            margin: 0 0 5px 0;
+            font-weight: bold;
+        }
+        
+        .header p {
+            margin: 2px 0;
+            font-size: 12px;
+        }
+        
+        .section {
+            margin-bottom: 15px;
+        }
+        
+        .section-title {
+            font-weight: bold;
+            text-transform: uppercase;
+            border-bottom: 1px solid #000;
+            padding-bottom: 2px;
+            margin-bottom: 8px;
+        }
+        
+        .info-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3px;
+        }
+        
+        .info-line.total {
+            border-top: 1px dashed #000;
+            padding-top: 5px;
+            margin-top: 10px;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .separator {
+            text-align: center;
+            margin: 15px 0;
+            border-top: 1px dashed #000;
+            padding-top: 10px;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 11px;
+            border-top: 1px dashed #000;
+            padding-top: 10px;
+        }
+        
+        .print-btn {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+        
+        .print-btn:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="no-print">
+        <button class="print-btn" onclick="window.print()">
+            <i class="fas fa-print"></i> Imprimir Comanda
+        </button>
+    </div>
+    
+    <div class="receipt-container">
+        <!-- Header -->
+        <div class="header">
+            <h1>PIZZARIA FAMIGLIA</h1>
+            <p>Comanda de Venda</p>
+            <p>================================</p>
+        </div>
+        
+        <!-- Sale Information -->
+        <div class="section">
+            <div class="section-title">INFORMAÇÕES DA VENDA</div>
+            <div class="info-line">
+                <span>Comanda #:</span>
+                <span>{{ sale.id }}</span>
+            </div>
+            <div class="info-line">
+                <span>Data:</span>
+                <span>{{ sale.date.strftime('%d/%m/%Y') }}</span>
+            </div>
+            <div class="info-line">
+                <span>Hora:</span>
+                <span>{{ sale.created_at.strftime('%H:%M:%S') }}</span>
+            </div>
+            <div class="info-line">
+                <span>Atendente:</span>
+                <span>{{ sale.creator.username }}</span>
+            </div>
+        </div>
+        
+        <!-- Client Information -->
+        <div class="section">
+            <div class="section-title">CLIENTE</div>
+            {% if sale.client %}
+            <div class="info-line">
+                <span>Nome:</span>
+                <span>{{ sale.client.full_name }}</span>
+            </div>
+            <div class="info-line">
+                <span>Telefone:</span>
+                <span>{{ sale.client.phone }}</span>
+            </div>
+            {% if sale.client.address %}
+            <div style="margin-top: 5px;">
+                <strong>Endereço:</strong><br>
+                {{ sale.client.address }}
+            </div>
+            {% endif %}
+            {% else %}
+            <div class="info-line">
+                <span>Cliente:</span>
+                <span>BALCÃO</span>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Sale Details -->
+        <div class="section">
+            <div class="section-title">DETALHES DO PEDIDO</div>
+            <div class="info-line">
+                <span>Categoria:</span>
+                <span>
+                    {% if sale.category == 'Dine-in' %}NO LOCAL
+                    {% elif sale.category == 'Takeout' %}PARA VIAGEM
+                    {% elif sale.category == 'Delivery' %}ENTREGA
+                    {% elif sale.category == 'Catering' %}EVENTOS
+                    {% elif sale.category == 'Other' %}OUTROS
+                    {% else %}{{ sale.category.upper() }}
+                    {% endif %}
+                </span>
+            </div>
+            {% if sale.description %}
+            <div style="margin-top: 8px;">
+                <strong>Observações:</strong><br>
+                {{ sale.description }}
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Payment Information -->
+        <div class="section">
+            <div class="section-title">PAGAMENTO</div>
+            <div class="info-line">
+                <span>Forma:</span>
+                <span>{{ sale.payment_method or 'DINHEIRO' }}</span>
+            </div>
+            <div class="info-line total">
+                <span>TOTAL:</span>
+                <span>R$ {{ "{:,.2f}".format(sale.amount) }}</span>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <p>********************************</p>
+            <p>OBRIGADO PELA PREFERÊNCIA!</p>
+            <p>Volte sempre!</p>
+            <p>********************************</p>
+            <p style="margin-top: 10px; font-size: 10px;">
+                Comanda gerada pelo sistema
+            </p>
+        </div>
+    </div>
+    
+    <script>
+        // Auto-open print dialog when page loads
+        window.addEventListener('load', function() {
+            // Small delay to ensure page is fully rendered
+            setTimeout(function() {
+                window.print();
+            }, 500);
+        });
+        
+        // Handle after print events
+        window.addEventListener('afterprint', function() {
+            // Optional: close window after printing
+            // window.close();
+        });
+    </script>
+</body>
+</html>

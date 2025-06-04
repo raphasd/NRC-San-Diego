@@ -245,10 +245,16 @@
                         <td>{{ sale.description or 'N/A' }}</td>
                         <td>{{ sale.creator.username }}</td>
                         <td>
-                            <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteSaleModal" 
-                                    data-bs-sale-id="{{ sale.id }}" data-bs-amount="{{ sale.amount|round(2) }}" data-bs-date="{{ sale.date.strftime('%d/%m/%Y') }}">
-                                <i class="fas fa-trash"></i>
-                            </button>
+                            <div class="btn-group" role="group">
+                                <a href="{{ url_for('finances.print_receipt', sale_id=sale.id) }}" 
+                                   class="btn btn-sm btn-success" target="_blank" title="Imprimir Comanda">
+                                    <i class="fas fa-print"></i>
+                                </a>
+                                <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteSaleModal" 
+                                        data-bs-sale-id="{{ sale.id }}" data-bs-amount="{{ sale.amount|round(2) }}" data-bs-date="{{ sale.date.strftime('%d/%m/%Y') }}">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
                         </td>
                     </tr>
                     {% endfor %}
