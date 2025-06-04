@@ -413,7 +413,7 @@ def delete_waste(id):
 @finances_bp.route('/sales')
 @login_required
 def sales():
-    sales = Sale.query.order_by(Sale.created_at.desc(), Sale.date.desc(), Sale.id.desc()).all()
+    sales = Sale.query.order_by(Sale.date.desc(), Sale.created_at.desc(), Sale.id.desc()).all()
     form = SaleForm()
     today = datetime.now()
     form.date.data = datetime.now().date()
