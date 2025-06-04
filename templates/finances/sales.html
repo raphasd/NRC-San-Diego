@@ -146,6 +146,26 @@
                     </div>
                     
                     <div class="mb-3">
+                        {{ form.client_id.label(class="form-label") }}
+                        {% if form.client_id.errors %}
+                            {{ form.client_id(class="form-select is-invalid") }}
+                            <div class="invalid-feedback">
+                                {% for error in form.client_id.errors %}
+                                    <span>{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            {{ form.client_id(class="form-select") }}
+                        {% endif %}
+                        <div class="form-text">
+                            Selecione um cliente para esta venda (opcional).
+                            <a href="{{ url_for('clients.add_client') }}" target="_blank" class="text-primary">
+                                <i class="fas fa-plus"></i> Adicionar novo cliente
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
                         {{ form.description.label(class="form-label") }}
                         {% if form.description.errors %}
                             {{ form.description(class="form-control is-invalid") }}
@@ -185,6 +205,7 @@
                         <th>Data</th>
                         <th>Valor</th>
                         <th>Categoria</th>
+                        <th>Cliente</th>
                         <th>Descrição</th>
                         <th>Registrado Por</th>
                         <th>Ações</th>
@@ -196,6 +217,13 @@
                         <td>{{ sale.date.strftime('%d/%m/%Y') }}</td>
                         <td>R${{ sale.amount|round(2) }}</td>
                         <td><span class="badge bg-success">{{ sale.category }}</span></td>
+                        <td>
+                            {% if sale.client %}
+                                <span class="badge bg-info">{{ sale.client.full_name }}</span>
+                            {% else %}
+                                <span class="text-muted">Sem cliente</span>
+                            {% endif %}
+                        </td>
                         <td>{{ sale.description or 'N/A' }}</td>
                         <td>{{ sale.creator.username }}</td>
                         <td>

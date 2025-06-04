@@ -412,11 +412,13 @@ def add_sale():
     
     if form.validate_on_submit():
         try:
+            client_id = form.client_id.data if form.client_id.data else None
             sale = Sale(
                 date=form.date.data,
                 amount=form.amount.data,
                 description=form.description.data,
                 category=form.category.data,
+                client_id=client_id,
                 created_by=current_user.id
             )
             db.session.add(sale)
