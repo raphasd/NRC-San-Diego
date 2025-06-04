@@ -70,9 +70,16 @@
                         <td>{{ category.description }}</td>
                         <td>{{ category.inventory_items|length }}</td>
                         <td>
-                            <a href="{{ url_for('inventory.edit_category', id=category.id) }}" class="btn btn-sm btn-primary" data-bs-toggle="tooltip" title="Editar Categoria">
-                                <i class="fas fa-edit"></i>
-                            </a>
+                            <div class="btn-group" role="group">
+                                <a href="{{ url_for('inventory.edit_category', id=category.id) }}" class="btn btn-sm btn-primary" data-bs-toggle="tooltip" title="Editar Categoria">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteCategoryModal" 
+                                        data-bs-category-id="{{ category.id }}" data-bs-category-name="{{ category.name }}" 
+                                        data-bs-items-count="{{ category.inventory_items|length }}" title="Excluir Categoria">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
                         </td>
                     </tr>
                     {% endfor %}
@@ -192,7 +199,7 @@
     </div>
 </div>
 
-<!-- Delete Confirmation Modal -->
+<!-- Delete Item Confirmation Modal -->
 <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -208,6 +215,34 @@
                 <form id="deleteItemForm" method="POST" action="" style="display: inline;">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
                     <button type="submit" class="btn btn-danger">Excluir</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Category Confirmation Modal -->
+<div class="modal fade" id="deleteCategoryModal" tabindex="-1" aria-labelledby="deleteCategoryModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteCategoryModalLabel">Excluir Categoria</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Tem certeza de que deseja excluir esta categoria? Esta ação não pode ser desfeita.</p>
+                <p><strong>Categoria:</strong> <span id="categoryDetails"></span></p>
+                <div id="categoryWarning" class="alert alert-warning" style="display: none;">
+                    <i class="fas fa-exclamation-triangle"></i> 
+                    <strong>Atenção:</strong> Esta categoria contém <span id="itemsCount"></span> item(ns). 
+                    Todos os itens desta categoria também serão excluídos.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <form id="deleteCategoryForm" method="POST" action="" style="display: inline;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    <button type="submit" class="btn btn-danger">Excluir Categoria</button>
                 </form>
             </div>
         </div>

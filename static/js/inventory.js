@@ -32,13 +32,22 @@ document.addEventListener('DOMContentLoaded', function() {
             const button = event.relatedTarget;
             const categoryId = button.getAttribute('data-bs-category-id');
             const categoryName = button.getAttribute('data-bs-category-name');
+            const itemsCount = button.getAttribute('data-bs-items-count');
             
-            const modalTitle = deleteCategoryModal.querySelector('.modal-title');
-            const modalBody = deleteCategoryModal.querySelector('.modal-body p');
+            const categoryDetails = deleteCategoryModal.querySelector('#categoryDetails');
+            const categoryWarning = deleteCategoryModal.querySelector('#categoryWarning');
+            const itemsCountSpan = deleteCategoryModal.querySelector('#itemsCount');
             const deleteForm = deleteCategoryModal.querySelector('#deleteCategoryForm');
             
-            modalTitle.textContent = 'Delete Category: ' + categoryName;
-            modalBody.textContent = 'Are you sure you want to delete the "' + categoryName + '" category? This will NOT delete items in this category but will remove the category association.';
+            categoryDetails.textContent = categoryName;
+            itemsCountSpan.textContent = itemsCount;
+            
+            if (parseInt(itemsCount) > 0) {
+                categoryWarning.style.display = 'block';
+            } else {
+                categoryWarning.style.display = 'none';
+            }
+            
             deleteForm.action = '/inventory/category/delete/' + categoryId;
         });
     }

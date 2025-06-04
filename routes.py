@@ -144,6 +144,27 @@ def edit_category(id):
         category=category
     )
 
+@inventory_bp.route('/category/delete/<int:id>', methods=['POST'])
+@login_required
+def delete_category(id):
+    category = InventoryCategory.query.get_or_404(id)
+    
+    try:
+        # Delete all items in this category first
+        items_in_category = InventoryItem.query.filter_by(category_id=id).all()
+        for item in items_in_category:
+            db.session.delete(item)
+        
+        # Delete the category
+        db.session.delete(category)
+        db.session.commit()
+        flash(f'Categoria "{category.name}" e todos os seus itens foram excluídos com sucesso!', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Erro ao excluir categoria: {str(e)}', 'danger')
+    
+    return redirect(url_for('inventory.index'))
+
 @inventory_bp.route('/add', methods=['GET', 'POST'])
 @login_required
 def add_item():
