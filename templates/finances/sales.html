@@ -444,17 +444,20 @@ document.addEventListener('DOMContentLoaded', function() {
             rows.forEach(row => {
                 const data = {
                     description: (row.getAttribute('data-description') || '').toLowerCase(),
-                    date: row.getAttribute('data-date') || '',
+                    date: row.getAttribute('data-date') || '', // This is in YYYY-MM-DD format
                     paymentMethod: row.getAttribute('data-payment-method') || '',
                     category: row.getAttribute('data-category') || '',
                     client: (row.getAttribute('data-client') || '').toLowerCase(),
                     user: (row.getAttribute('data-user') || '').toLowerCase()
                 };
 
+                // Date comparison using ISO format (YYYY-MM-DD)
+                const dateMatches = (!filters.startDate || data.date >= filters.startDate) &&
+                                  (!filters.endDate || data.date <= filters.endDate);
+
                 const isVisible = 
                     data.description.includes(filters.description) &&
-                    (!filters.startDate || data.date >= filters.startDate) &&
-                    (!filters.endDate || data.date <= filters.endDate) &&
+                    dateMatches &&
                     (!filters.paymentMethod || data.paymentMethod === filters.paymentMethod) &&
                     (!filters.category || data.category === filters.category) &&
                     data.client.includes(filters.client) &&
