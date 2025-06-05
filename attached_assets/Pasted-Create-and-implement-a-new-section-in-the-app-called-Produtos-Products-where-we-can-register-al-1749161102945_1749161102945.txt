@@ -1,0 +1,39 @@
+Create and implement a new section in the app called “Produtos” (Products), where we can register all items sold at the pizzeria such as pizzas, slices, candies, and sodas. These products will be selectable when creating a new sale, and the total price will be calculated based on the selected items.
+
+🛠️ Features to Implement:
+
+1. **Create a New Section: "Produtos"**
+   - Add this to the main navigation.
+   - This page should allow for simple product registration.
+   - For each product, collect the following:
+     - Product Name (Nome do Produto)
+     - Price (Preço) – input in Brazilian Real format (e.g., R$ 9,90)
+   - Display a list of all registered products with the ability to edit or delete them later if needed.
+
+2. **Integrate Products into Sales**
+   - When creating a new sale, add a section to select one or more products from the registered list.
+   - Each time a product is selected, its price should be added to the total sale amount.
+   - Allow multiple selections of the same product (e.g., 2 pizzas and 1 soda).
+   - Show a real-time total based on the selected items.
+
+3. **UI Design Suggestions:**
+   - Keep the UI very simple and intuitive — similar to the existing features.
+   - Use dropdowns, checkboxes, or a searchable select list when choosing products during a sale.
+   - Display selected items and their individual prices with a running total at the bottom of the new sale form.
+
+4. **Data Formatting:**
+   - Make sure all currency values are formatted correctly in BRL (e.g., R$ 19,90).
+   - Use Brazilian Portuguese for all labels and buttons:
+     - “Nome do Produto”
+     - “Preço”
+     - “Adicionar Produto”
+     - “Selecionar Produtos na Venda”
+
+5. **Testing & Validation:**
+   - Test product creation and deletion.
+   - Confirm products correctly display in the sales form.
+   - Make sure the final sale total reflects all selected products.
+   - Validate price input to prevent errors.
+
+📌 Final Goal:
+Make it easy for the business to register the actual products being sold, so they can be reused in sales and automatically generate the correct sale amount without manual entry.

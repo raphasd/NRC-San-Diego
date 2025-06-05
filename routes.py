@@ -6,11 +6,11 @@ from sqlalchemy import func
 from app import db, app
 from models import (
     User, InventoryCategory, InventoryItem, Recipe, 
-    RecipeItem, WasteLog, Sale, Expense, Client
+    RecipeItem, WasteLog, Sale, Expense, Client, Product, SaleItem
 )
 from forms import (
     InventoryCategoryForm, InventoryItemForm, RecipeForm, 
-    RecipeItemForm, WasteLogForm, SaleForm, ExpenseForm, DateRangeForm, ClientForm
+    RecipeItemForm, WasteLogForm, SaleForm, ExpenseForm, DateRangeForm, ClientForm, ProductForm
 )
 from utils import get_low_stock_items, calculate_total_inventory_value, calculate_waste_stats
 
@@ -818,3 +818,73 @@ def delete_client(id):
         flash(f'Erro ao excluir cliente: {str(e)}', 'danger')
     
     return redirect(url_for('clients.index'))
+
+# Products Blueprint
+products_bp = Blueprint('products', __name__, url_prefix='/products')
+
+@products_bp.route('/')
+@login_required
+def index():
+    products = Product.query.filter_by(is_active=True).order_by(Product.name).all()
+    return render_template('products/index.html', products=products)
+
+@products_bp.route('/add', methods=['GET', 'POST'])
+@login_required
+def add_product():
+    form = ProductForm()
+    
+    if form.validate_on_submit():
+        try:
+            product = Product(
+                name=form.name.data,
+                price=form.price.data,
+                created_by=current_user.id
+            )
+            db.session.add(product)
+            db.session.commit()
+            flash(f'Produto "{product.name}" adicionado com sucesso!', 'success')
+            return redirect(url_for('products.index'))
+        except Exception as e:
+            db.session.rollback()
+            flash(f'Erro ao adicionar produto: {str(e)}', 'danger')
+    
+    return render_template('products/add.html', form=form)
+
+@products_bp.route('/edit/<int:id>', methods=['GET', 'POST'])
+@login_required
+def edit_product(id):
+    product = Product.query.get_or_404(id)
+    form = ProductForm(obj=product)
+    form.product_id = product.id
+    
+    if form.validate_on_submit():
+        try:
+            product.name = form.name.data
+            product.price = form.price.data
+            db.session.commit()
+            flash(f'Produto "{product.name}" atualizado com sucesso!', 'success')
+            return redirect(url_for('products.index'))
+        except Exception as e:
+            db.session.rollback()
+            flash(f'Erro ao atualizar produto: {str(e)}', 'danger')
+    
+    return render_template('products/edit.html', form=form, product=product)
+
+@products_bp.route('/delete/<int:id>', methods=['POST'])
+@login_required
+def delete_product(id):
+    product = Product.query.get_or_404(id)
+    
+    try:
+        # Check if product has any sale items
+        if product.sale_items:
+            flash(f'Não é possível excluir o produto "{product.name}" pois ele possui vendas associadas.', 'warning')
+        else:
+            product.is_active = False  # Soft delete
+            db.session.commit()
+            flash(f'Produto "{product.name}" foi removido com sucesso!', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Erro ao remover produto: {str(e)}', 'danger')
+    
+    return redirect(url_for('products.index'))

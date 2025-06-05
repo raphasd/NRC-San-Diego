@@ -172,6 +172,18 @@ class ExpenseForm(FlaskForm):
     ])
     submit = SubmitField('Registrar Despesa')
 
+# Product Forms
+class ProductForm(FlaskForm):
+    name = StringField('Nome do Produto', validators=[DataRequired(), Length(max=128)])
+    price = FloatField('Preço (R$)', validators=[DataRequired(), NumberRange(min=0.01)])
+    submit = SubmitField('Salvar Produto')
+    
+    def validate_name(self, name):
+        from models import Product
+        product = Product.query.filter_by(name=name.data, is_active=True).first()
+        if product and (not hasattr(self, 'product_id') or product.id != getattr(self, 'product_id', None)):
+            raise ValidationError('Já existe um produto com este nome.')
+
 # Report Forms
 class DateRangeForm(FlaskForm):
     start_date = DateField('Data Inicial', validators=[DataRequired()])
