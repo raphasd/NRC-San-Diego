@@ -38,6 +38,9 @@
                 </div>
                 
                 <div class="btn-group me-2 mb-1" role="group">
+                    <a href="{{ url_for('products.index') }}" class="btn {% if request.endpoint.startswith('products.') %}btn-info{% else %}btn-outline-info{% endif %} btn-sm">
+                        <i class="fas fa-shopping-bag"></i> <span class="d-none d-md-inline">Produtos</span>
+                    </a>
                     <a href="{{ url_for('clients.index') }}" class="btn {% if request.endpoint.startswith('clients.') %}btn-primary{% else %}btn-outline-primary{% endif %} btn-sm">
                         <i class="fas fa-users"></i> <span class="d-none d-md-inline">Clientes</span>
                     </a>
