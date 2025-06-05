@@ -200,10 +200,70 @@
 
 <!-- Sales Records Table -->
 <div class="card shadow">
-    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+    <div class="card-header bg-dark text-white">
         <h5 class="mb-0"><i class="fas fa-list"></i> Registros de Vendas</h5>
-        <div>
-            <input type="text" id="salesSearch" class="form-control form-control-sm" placeholder="Pesquisar vendas...">
+    </div>
+    
+    <!-- Advanced Filters -->
+    <div class="card-body bg-light border-bottom">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label for="filterDescription" class="form-label">Descrição:</label>
+                <input type="text" id="filterDescription" class="form-control form-control-sm" placeholder="Buscar por descrição...">
+            </div>
+            <div class="col-md-2">
+                <label for="filterMinAmount" class="form-label">Valor Mín:</label>
+                <input type="number" id="filterMinAmount" class="form-control form-control-sm" placeholder="0.00" step="0.01">
+            </div>
+            <div class="col-md-2">
+                <label for="filterMaxAmount" class="form-label">Valor Máx:</label>
+                <input type="number" id="filterMaxAmount" class="form-control form-control-sm" placeholder="999999.99" step="0.01">
+            </div>
+            <div class="col-md-2">
+                <label for="filterStartDate" class="form-label">Data Inicial:</label>
+                <input type="date" id="filterStartDate" class="form-control form-control-sm">
+            </div>
+            <div class="col-md-2">
+                <label for="filterEndDate" class="form-label">Data Final:</label>
+                <input type="date" id="filterEndDate" class="form-control form-control-sm">
+            </div>
+            <div class="col-md-1">
+                <label class="form-label">&nbsp;</label>
+                <button type="button" class="btn btn-outline-secondary btn-sm w-100" onclick="clearFilters()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+        <div class="row g-3 mt-2">
+            <div class="col-md-3">
+                <label for="filterPaymentMethod" class="form-label">Forma de Pagamento:</label>
+                <select id="filterPaymentMethod" class="form-select form-select-sm">
+                    <option value="">Todas</option>
+                    <option value="Dinheiro">Dinheiro</option>
+                    <option value="Cartão de Crédito">Cartão de Crédito</option>
+                    <option value="Cartão de Débito">Cartão de Débito</option>
+                    <option value="PIX">PIX</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="filterCategory" class="form-label">Categoria:</label>
+                <select id="filterCategory" class="form-select form-select-sm">
+                    <option value="">Todas</option>
+                    <option value="Dine-in">No Local</option>
+                    <option value="Takeout">Para Viagem</option>
+                    <option value="Delivery">Entrega</option>
+                    <option value="Catering">Eventos</option>
+                    <option value="Other">Outros</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="filterClient" class="form-label">Cliente:</label>
+                <input type="text" id="filterClient" class="form-control form-control-sm" placeholder="Nome do cliente...">
+            </div>
+            <div class="col-md-3">
+                <label for="filterUser" class="form-label">Registrado Por:</label>
+                <input type="text" id="filterUser" class="form-control form-control-sm" placeholder="Nome do usuário...">
+            </div>
         </div>
     </div>
     <div class="card-body">
@@ -224,7 +284,14 @@
                 </thead>
                 <tbody>
                     {% for sale in sales %}
-                    <tr class="sale-entry" data-category="{{ sale.category }}" data-description="{{ sale.description or '' }}">
+                    <tr class="sale-entry" 
+                        data-category="{{ sale.category }}" 
+                        data-description="{{ sale.description or '' }}"
+                        data-amount="{{ sale.amount }}"
+                        data-date="{{ sale.date.strftime('%Y-%m-%d') }}"
+                        data-payment-method="{{ sale.payment_method or 'Dinheiro' }}"
+                        data-client="{{ sale.client.full_name if sale.client else '' }}"
+                        data-user="{{ sale.creator.username }}">
                         <td>{{ sale.date.strftime('%d/%m/%Y') }}</td>
                         <td style="white-space: nowrap;">R$ {{ "{:,.2f}".format(sale.amount) }}</td>
                         <td><span class="badge bg-success">{{ sale.category }}</span></td>
@@ -346,25 +413,98 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     
-    // Sales search
-    const salesSearch = document.getElementById('salesSearch');
-    if (salesSearch) {
-        salesSearch.addEventListener('input', function() {
-            const searchTerm = this.value.toLowerCase();
-            const saleEntries = document.querySelectorAll('.sale-entry');
-            
-            saleEntries.forEach(entry => {
-                const category = entry.getAttribute('data-category').toLowerCase();
-                const description = entry.getAttribute('data-description').toLowerCase();
-                const date = entry.cells[0].textContent.toLowerCase();
-                
-                if (category.includes(searchTerm) || description.includes(searchTerm) || date.includes(searchTerm)) {
-                    entry.style.display = '';
+    // Advanced filters functionality
+    initializeAdvancedFilters();
+
+    function initializeAdvancedFilters() {
+        const filterElements = {
+            description: document.getElementById('filterDescription'),
+            minAmount: document.getElementById('filterMinAmount'),
+            maxAmount: document.getElementById('filterMaxAmount'),
+            startDate: document.getElementById('filterStartDate'),
+            endDate: document.getElementById('filterEndDate'),
+            paymentMethod: document.getElementById('filterPaymentMethod'),
+            category: document.getElementById('filterCategory'),
+            client: document.getElementById('filterClient'),
+            user: document.getElementById('filterUser')
+        };
+
+        // Add event listeners to all filter elements
+        Object.values(filterElements).forEach(element => {
+            if (element) {
+                element.addEventListener('input', applyFilters);
+                element.addEventListener('change', applyFilters);
+            }
+        });
+
+        function applyFilters() {
+            const filters = {
+                description: filterElements.description?.value.toLowerCase() || '',
+                minAmount: parseFloat(filterElements.minAmount?.value) || 0,
+                maxAmount: parseFloat(filterElements.maxAmount?.value) || Infinity,
+                startDate: filterElements.startDate?.value || '',
+                endDate: filterElements.endDate?.value || '',
+                paymentMethod: filterElements.paymentMethod?.value || '',
+                category: filterElements.category?.value || '',
+                client: filterElements.client?.value.toLowerCase() || '',
+                user: filterElements.user?.value.toLowerCase() || ''
+            };
+
+            const rows = document.querySelectorAll('#salesTable tbody tr.sale-entry');
+            let visibleCount = 0;
+
+            rows.forEach(row => {
+                const data = {
+                    description: (row.getAttribute('data-description') || '').toLowerCase(),
+                    amount: parseFloat(row.getAttribute('data-amount')) || 0,
+                    date: row.getAttribute('data-date') || '',
+                    paymentMethod: row.getAttribute('data-payment-method') || '',
+                    category: row.getAttribute('data-category') || '',
+                    client: (row.getAttribute('data-client') || '').toLowerCase(),
+                    user: (row.getAttribute('data-user') || '').toLowerCase()
+                };
+
+                const isVisible = 
+                    data.description.includes(filters.description) &&
+                    data.amount >= filters.minAmount &&
+                    data.amount <= filters.maxAmount &&
+                    (!filters.startDate || data.date >= filters.startDate) &&
+                    (!filters.endDate || data.date <= filters.endDate) &&
+                    (!filters.paymentMethod || data.paymentMethod === filters.paymentMethod) &&
+                    (!filters.category || data.category === filters.category) &&
+                    data.client.includes(filters.client) &&
+                    data.user.includes(filters.user);
+
+                if (isVisible) {
+                    row.style.display = '';
+                    visibleCount++;
                 } else {
-                    entry.style.display = 'none';
+                    row.style.display = 'none';
                 }
             });
-        });
+
+            updateFilterResults(visibleCount);
+        }
+
+        function updateFilterResults(visibleCount) {
+            let noResultsRow = document.getElementById('noFilterResults');
+            const tbody = document.querySelector('#salesTable tbody');
+            
+            if (visibleCount === 0) {
+                if (!noResultsRow) {
+                    noResultsRow = document.createElement('tr');
+                    noResultsRow.id = 'noFilterResults';
+                    noResultsRow.innerHTML = `
+                        <td colspan="8" class="text-center text-muted py-4">
+                            <i class="fas fa-search"></i> Nenhuma venda encontrada com os filtros aplicados
+                        </td>
+                    `;
+                    tbody.appendChild(noResultsRow);
+                }
+            } else if (noResultsRow) {
+                noResultsRow.remove();
+            }
+        }
     }
     
     // Create sales trend chart
@@ -430,5 +570,30 @@ document.addEventListener('DOMContentLoaded', function() {
     createSalesChart();
     {% endif %}
 });
+
+function clearFilters() {
+    // Clear all filter inputs
+    document.getElementById('filterDescription').value = '';
+    document.getElementById('filterMinAmount').value = '';
+    document.getElementById('filterMaxAmount').value = '';
+    document.getElementById('filterStartDate').value = '';
+    document.getElementById('filterEndDate').value = '';
+    document.getElementById('filterPaymentMethod').value = '';
+    document.getElementById('filterCategory').value = '';
+    document.getElementById('filterClient').value = '';
+    document.getElementById('filterUser').value = '';
+    
+    // Show all rows
+    const rows = document.querySelectorAll('#salesTable tbody tr.sale-entry');
+    rows.forEach(row => {
+        row.style.display = '';
+    });
+    
+    // Remove no results message if present
+    const noResultsRow = document.getElementById('noFilterResults');
+    if (noResultsRow) {
+        noResultsRow.remove();
+    }
+}
 </script>
 {% endblock %}
