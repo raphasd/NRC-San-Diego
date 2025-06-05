@@ -52,26 +52,13 @@
             <div class="col-md-6">
                 <div class="card h-100">
                     <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h5 class="card-title mb-0">Vendas por Forma de Pagamento</h5>
-                            <div class="btn-group btn-group-sm" role="group" id="paymentPeriodFilter">
-                                <input type="radio" class="btn-check" name="paymentPeriod" id="daily" value="daily" checked>
-                                <label class="btn btn-outline-primary" for="daily">Diário</label>
-                                
-                                <input type="radio" class="btn-check" name="paymentPeriod" id="weekly" value="weekly">
-                                <label class="btn btn-outline-primary" for="weekly">Semanal</label>
-                                
-                                <input type="radio" class="btn-check" name="paymentPeriod" id="monthly" value="monthly">
-                                <label class="btn btn-outline-primary" for="monthly">Mensal</label>
-                            </div>
-                        </div>
+                        <h5 class="card-title">Vendas por Forma de Pagamento</h5>
                         {% if sales %}
                             <div class="mt-3">
-                                <div id="paymentSummary">
-                                    <!-- Content will be populated by JavaScript -->
-                                </div>
+                                <p class="mb-3">Total de vendas hoje: <strong>R$ {{ sales|selectattr('date', 'equalto', today.date())|sum(attribute='amount')|round(2) }}</strong></p>
+                                <p class="mb-3">Total geral: <strong>R$ {{ sales|sum(attribute='amount')|round(2) }}</strong></p>
                                 
-                                <h6 class="mt-4">Métodos de pagamento mais utilizados:</h6>
+                                <h6>Métodos de pagamento mais utilizados:</h6>
                                 {% set payment_methods = sales|map(attribute='payment_method')|unique|list %}
                                 {% for method in payment_methods %}
                                     {% set method_total = sales|selectattr('payment_method', 'equalto', method)|sum(attribute='amount') %}
@@ -378,115 +365,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             });
         });
-    }
-    
-    // Payment method period filter
-    const paymentPeriodFilter = document.getElementById('paymentPeriodFilter');
-    if (paymentPeriodFilter) {
-        const radioButtons = paymentPeriodFilter.querySelectorAll('input[name="paymentPeriod"]');
-        radioButtons.forEach(radio => {
-            radio.addEventListener('change', function() {
-                updatePaymentSummary(this.value);
-            });
-        });
-        
-        // Initialize with daily view
-        updatePaymentSummary('daily');
-    }
-    
-    function updatePaymentSummary(period) {
-        const today = new Date();
-        const summaryDiv = document.getElementById('paymentSummary');
-        let periodLabel = '';
-        let startDate = new Date();
-        
-        switch(period) {
-            case 'daily':
-                periodLabel = 'Hoje';
-                startDate.setHours(0, 0, 0, 0);
-                break;
-            case 'weekly':
-                periodLabel = 'Esta Semana';
-                const dayOfWeek = today.getDay();
-                const daysToSubtract = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
-                startDate.setDate(today.getDate() - daysToSubtract);
-                startDate.setHours(0, 0, 0, 0);
-                break;
-            case 'monthly':
-                periodLabel = 'Este Mês';
-                startDate = new Date(today.getFullYear(), today.getMonth(), 1);
-                break;
-        }
-        
-        // Get sales data from the page
-        const salesRows = document.querySelectorAll('.sale-entry');
-        const paymentTotals = {};
-        let totalAmount = 0;
-        
-        salesRows.forEach(row => {
-            const dateCell = row.cells[0].textContent.trim();
-            const amountText = row.cells[1].textContent.replace('R$', '').trim();
-            
-            // Parse Brazilian currency format: R$ 130,00 or R$ 1.234,56
-            // Remove any whitespace and handle the comma as decimal separator
-            let cleanAmount = amountText.replace(/\s/g, '');
-            
-            // If there's a comma, it's the decimal separator in Brazilian format
-            if (cleanAmount.includes(',')) {
-                // Split by comma to get integer and decimal parts
-                const parts = cleanAmount.split(',');
-                if (parts.length === 2 && parts[1].length <= 2) {
-                    // Remove any dots from the integer part (thousands separator)
-                    const integerPart = parts[0].replace(/\./g, '');
-                    // Reconstruct as US format for parseFloat
-                    cleanAmount = integerPart + '.' + parts[1];
-                }
-            } else {
-                // No comma means it's a whole number, remove dots
-                cleanAmount = cleanAmount.replace(/\./g, '');
-            }
-            
-            const paymentMethodCell = row.cells[3].querySelector('.badge').textContent.trim();
-            
-            // Parse date (DD/MM/YYYY format)
-            const dateParts = dateCell.split('/');
-            const saleDate = new Date(dateParts[2], dateParts[1] - 1, dateParts[0]);
-            
-            if (saleDate >= startDate) {
-                const method = paymentMethodCell || 'Dinheiro';
-                const amount = parseFloat(cleanAmount);
-                
-                if (!paymentTotals[method]) {
-                    paymentTotals[method] = 0;
-                }
-                paymentTotals[method] += amount;
-                totalAmount += amount;
-            }
-        });
-        
-        // Update summary display
-        let summaryHTML = `<p class="mb-3"><strong>Total ${periodLabel.toLowerCase()}:</strong> <span style="white-space: nowrap;">R$ ${totalAmount.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span></p>`;
-        
-        if (Object.keys(paymentTotals).length > 0) {
-            summaryHTML += `<div class="row">`;
-            Object.entries(paymentTotals).forEach(([method, total]) => {
-                const percentage = totalAmount > 0 ? ((total / totalAmount) * 100).toFixed(1) : 0;
-                summaryHTML += `
-                    <div class="col-6 mb-2">
-                        <div class="text-center p-2 border rounded">
-                            <div class="fw-bold">${method}</div>
-                            <div class="text-success" style="white-space: nowrap;">R$ ${total.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
-                            <div class="text-muted small">${percentage}%</div>
-                        </div>
-                    </div>
-                `;
-            });
-            summaryHTML += `</div>`;
-        } else {
-            summaryHTML += `<div class="alert alert-info">Nenhuma venda registrada para ${periodLabel.toLowerCase()}.</div>`;
-        }
-        
-        summaryDiv.innerHTML = summaryHTML;
     }
     
     // Create sales trend chart
