@@ -414,6 +414,7 @@ def delete_waste(id):
 @login_required
 def sales():
     sales = Sale.query.order_by(Sale.date.desc(), Sale.created_at.desc(), Sale.id.desc()).all()
+    products = Product.query.filter_by(is_active=True).order_by(Product.name).all()
     form = SaleForm()
     today = datetime.now()
     form.date.data = datetime.now().date()
@@ -422,6 +423,7 @@ def sales():
         'finances/sales.html',
         title='Gerenciamento de Vendas',
         sales=sales,
+        products=products,
         form=form,
         today=today
     )

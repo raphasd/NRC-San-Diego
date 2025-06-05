@@ -86,7 +86,7 @@
 
 <!-- Add Sale Modal -->
 <div class="modal fade" id="addSaleModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Registrar Nova Venda</h5>
@@ -110,10 +110,54 @@
                         {% endif %}
                     </div>
                     
+                    <!-- Product Selection Section -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold">Selecionar Produtos</h6>
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="row mb-3">
+                                    <div class="col-md-8">
+                                        <select id="productSelect" class="form-select">
+                                            <option value="">Selecione um produto...</option>
+                                            {% for product in products %}
+                                            <option value="{{ product.id }}" data-price="{{ product.price }}" data-name="{{ product.name }}">
+                                                {{ product.name }} - R$ {{ "{:,.2f}".format(product.price) }}
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <input type="number" id="productQuantity" class="form-control" placeholder="Qtd" min="1" value="1">
+                                    </div>
+                                    <div class="col-md-2">
+                                        <button type="button" id="addProductBtn" class="btn btn-primary btn-sm w-100">
+                                            <i class="fas fa-plus"></i> Adicionar
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <!-- Selected Products List -->
+                                <div id="selectedProducts">
+                                    <div class="text-muted text-center py-3" id="noProductsMessage">
+                                        <i class="fas fa-shopping-cart"></i> Nenhum produto selecionado
+                                    </div>
+                                </div>
+                                
+                                <!-- Total Display -->
+                                <div class="border-top pt-3 mt-3">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <strong>Total da Venda:</strong>
+                                        <span class="h5 text-success mb-0" id="saleTotal">R$ 0,00</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="mb-3">
                         {{ form.amount.label(class="form-label") }}
                         {% if form.amount.errors %}
-                            {{ form.amount(class="form-control is-invalid", type="number", step="0.01") }}
+                            {{ form.amount(class="form-control is-invalid", type="number", step="0.01", readonly=True) }}
                             <div class="invalid-feedback">
                                 {% for error in form.amount.errors %}
                                     <span>{{ error }}</span>
@@ -122,9 +166,12 @@
                         {% else %}
                             <div class="input-group">
                                 <span class="input-group-text">R$</span>
-                                {{ form.amount(class="form-control", type="number", step="0.01", min="0.01") }}
+                                {{ form.amount(class="form-control", type="number", step="0.01", min="0.01", readonly=True) }}
                             </div>
                         {% endif %}
+                        <div class="form-text">
+                            <i class="fas fa-info-circle"></i> O valor é calculado automaticamente com base nos produtos selecionados.
+                        </div>
                     </div>
                     
                     <div class="mb-3">
@@ -557,7 +604,114 @@ document.addEventListener('DOMContentLoaded', function() {
     // Initialize chart after DOM is loaded
     createSalesChart();
     {% endif %}
+    
+    // Product selection functionality
+    initializeProductSelection();
 });
+
+// Product selection functionality
+function initializeProductSelection() {
+    let selectedProducts = [];
+    
+    const productSelect = document.getElementById('productSelect');
+    const quantityInput = document.getElementById('productQuantity');
+    const addBtn = document.getElementById('addProductBtn');
+    const selectedProductsDiv = document.getElementById('selectedProducts');
+    const noProductsMessage = document.getElementById('noProductsMessage');
+    const totalDisplay = document.getElementById('saleTotal');
+    const amountInput = document.querySelector('input[name="amount"]');
+    
+    if (!productSelect || !addBtn) return;
+    
+    addBtn.addEventListener('click', function() {
+        const selectedOption = productSelect.options[productSelect.selectedIndex];
+        if (!selectedOption.value) {
+            alert('Selecione um produto primeiro.');
+            return;
+        }
+        
+        const quantity = parseInt(quantityInput.value) || 1;
+        const productId = selectedOption.value;
+        const productName = selectedOption.dataset.name;
+        const unitPrice = parseFloat(selectedOption.dataset.price);
+        const totalPrice = unitPrice * quantity;
+        
+        // Check if product already exists in selection
+        const existingIndex = selectedProducts.findIndex(p => p.id === productId);
+        if (existingIndex !== -1) {
+            selectedProducts[existingIndex].quantity += quantity;
+            selectedProducts[existingIndex].totalPrice = selectedProducts[existingIndex].quantity * unitPrice;
+        } else {
+            selectedProducts.push({
+                id: productId,
+                name: productName,
+                unitPrice: unitPrice,
+                quantity: quantity,
+                totalPrice: totalPrice
+            });
+        }
+        
+        updateSelectedProductsDisplay();
+        updateTotal();
+        
+        // Reset form
+        productSelect.value = '';
+        quantityInput.value = '1';
+    });
+    
+    function updateSelectedProductsDisplay() {
+        if (selectedProducts.length === 0) {
+            noProductsMessage.style.display = 'block';
+            return;
+        }
+        
+        noProductsMessage.style.display = 'none';
+        
+        const html = selectedProducts.map((product, index) => `
+            <div class="d-flex justify-content-between align-items-center mb-2 p-2 bg-light rounded">
+                <div>
+                    <strong>${product.name}</strong><br>
+                    <small class="text-muted">R$ ${product.unitPrice.toFixed(2)} x ${product.quantity}</small>
+                </div>
+                <div class="d-flex align-items-center">
+                    <span class="me-3 fw-bold">R$ ${product.totalPrice.toFixed(2)}</span>
+                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeProduct(${index})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+        `).join('');
+        
+        selectedProductsDiv.innerHTML = html;
+    }
+    
+    function updateTotal() {
+        const total = selectedProducts.reduce((sum, product) => sum + product.totalPrice, 0);
+        totalDisplay.textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
+        if (amountInput) {
+            amountInput.value = total.toFixed(2);
+        }
+    }
+    
+    // Make removeProduct global
+    window.removeProduct = function(index) {
+        selectedProducts.splice(index, 1);
+        updateSelectedProductsDisplay();
+        updateTotal();
+    };
+    
+    // Reset on modal close
+    const modal = document.getElementById('addSaleModal');
+    if (modal) {
+        modal.addEventListener('hidden.bs.modal', function() {
+            selectedProducts = [];
+            updateSelectedProductsDisplay();
+            updateTotal();
+            productSelect.value = '';
+            quantityInput.value = '1';
+        });
+    }
+}
 
 function clearFilters() {
     // Clear all filter inputs

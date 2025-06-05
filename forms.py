@@ -134,7 +134,7 @@ class ClientForm(FlaskForm):
 # Financial Forms
 class SaleForm(FlaskForm):
     date = DateField('Data', validators=[DataRequired()])
-    amount = FloatField('Valor', validators=[DataRequired(), NumberRange(min=0.01)])
+    amount = FloatField('Valor Total', validators=[DataRequired(), NumberRange(min=0.01)])
     description = TextAreaField('Descrição', validators=[Optional(), Length(max=256)])
     category = SelectField('Categoria', validators=[DataRequired()], choices=[
         ('Dine-in', 'No Local'),
