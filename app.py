@@ -48,7 +48,7 @@ with app.app_context():
     from auth import auth_bp
     from routes import (
         main_bp, inventory_bp, recipes_bp,
-        waste_bp, finances_bp, reports_bp, clients_bp
+        waste_bp, finances_bp, reports_bp, clients_bp, products_bp
     )
     
     app.register_blueprint(auth_bp)
@@ -59,6 +59,7 @@ with app.app_context():
     app.register_blueprint(finances_bp, url_prefix='/finances')
     app.register_blueprint(reports_bp, url_prefix='/reports')
     app.register_blueprint(clients_bp, url_prefix='/clients')
+    app.register_blueprint(products_bp, url_prefix='/products')
     
     # Import models and create tables
     import models
