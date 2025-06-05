@@ -427,20 +427,22 @@ document.addEventListener('DOMContentLoaded', function() {
             const dateCell = row.cells[0].textContent.trim();
             const amountText = row.cells[1].textContent.replace('R$', '').trim();
             
-            // Handle Brazilian number format properly
-            // For values like "130,00" -> 130.00
-            // For values like "1.234,56" -> 1234.56
-            let cleanAmount = amountText;
+            // Parse Brazilian currency format: R$ 130,00 or R$ 1.234,56
+            // Remove any whitespace and handle the comma as decimal separator
+            let cleanAmount = amountText.replace(/\s/g, '');
+            
+            // If there's a comma, it's the decimal separator in Brazilian format
             if (cleanAmount.includes(',')) {
-                // If there's a comma, it's the decimal separator
+                // Split by comma to get integer and decimal parts
                 const parts = cleanAmount.split(',');
-                if (parts.length === 2) {
-                    // Remove dots (thousands separator) from the integer part
+                if (parts.length === 2 && parts[1].length <= 2) {
+                    // Remove any dots from the integer part (thousands separator)
                     const integerPart = parts[0].replace(/\./g, '');
+                    // Reconstruct as US format for parseFloat
                     cleanAmount = integerPart + '.' + parts[1];
                 }
             } else {
-                // No comma, just remove dots if they're thousands separators
+                // No comma means it's a whole number, remove dots
                 cleanAmount = cleanAmount.replace(/\./g, '');
             }
             
