@@ -93,8 +93,9 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <form method="POST" action="{{ url_for('finances.add_sale') }}">
+                <form method="POST" action="{{ url_for('finances.add_sale') }}" id="saleForm">
                     {{ form.hidden_tag() }}
+                    <input type="hidden" id="selectedProductsData" name="selected_products" value="">
                     
                     <div class="mb-3">
                         {{ form.date.label(class="form-label") }}
@@ -316,7 +317,7 @@
                         <th>Categoria</th>
                         <th>Forma de Pagamento</th>
                         <th>Cliente</th>
-                        <th>Descrição</th>
+                        <th>Produtos</th>
                         <th>Registrado Por</th>
                         <th>Ações</th>
                     </tr>
@@ -342,7 +343,17 @@
                                 <span class="text-muted">Sem cliente</span>
                             {% endif %}
                         </td>
-                        <td>{{ sale.description or 'N/A' }}</td>
+                        <td>
+                            {% if sale.sale_items %}
+                                {% for item in sale.sale_items %}
+                                    <span class="badge bg-secondary me-1 mb-1">
+                                        {{ item.product.name }} ({{ item.quantity }}x)
+                                    </span>
+                                {% endfor %}
+                            {% else %}
+                                <span class="text-muted">Nenhum produto</span>
+                            {% endif %}
+                        </td>
                         <td>{{ sale.creator.username }}</td>
                         <td>
                             <div class="btn-group" role="group">
@@ -668,14 +679,14 @@ function initializeProductSelection() {
         noProductsMessage.style.display = 'none';
         
         const html = selectedProducts.map((product, index) => `
-            <div class="d-flex justify-content-between align-items-center mb-2 p-2 bg-light rounded">
+            <div class="d-flex justify-content-between align-items-center mb-2 p-2 bg-dark text-white rounded">
                 <div>
                     <strong>${product.name}</strong><br>
-                    <small class="text-muted">R$ ${product.unitPrice.toFixed(2)} x ${product.quantity}</small>
+                    <small class="text-light">R$ ${product.unitPrice.toFixed(2)} x ${product.quantity}</small>
                 </div>
                 <div class="d-flex align-items-center">
-                    <span class="me-3 fw-bold">R$ ${product.totalPrice.toFixed(2)}</span>
-                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeProduct(${index})">
+                    <span class="me-3 fw-bold text-success">R$ ${product.totalPrice.toFixed(2)}</span>
+                    <button type="button" class="btn btn-outline-light btn-sm" onclick="removeProduct(${index})">
                         <i class="fas fa-trash"></i>
                     </button>
                 </div>
@@ -690,6 +701,12 @@ function initializeProductSelection() {
         totalDisplay.textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
         if (amountInput) {
             amountInput.value = total.toFixed(2);
+        }
+        
+        // Update hidden field with selected products data
+        const hiddenField = document.getElementById('selectedProductsData');
+        if (hiddenField) {
+            hiddenField.value = JSON.stringify(selectedProducts);
         }
     }
     

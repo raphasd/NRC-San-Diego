@@ -446,6 +446,32 @@ def add_sale():
                 created_by=current_user.id
             )
             db.session.add(sale)
+            db.session.flush()  # Get the sale ID
+            
+            # Process selected products
+            selected_products_json = request.form.get('selected_products', '[]')
+            try:
+                import json
+                selected_products = json.loads(selected_products_json)
+                
+                for product_data in selected_products:
+                    product_id = int(product_data['id'])
+                    quantity = int(product_data['quantity'])
+                    unit_price = float(product_data['unitPrice'])
+                    total_price = float(product_data['totalPrice'])
+                    
+                    sale_item = SaleItem(
+                        sale_id=sale.id,
+                        product_id=product_id,
+                        quantity=quantity,
+                        unit_price=unit_price,
+                        total_price=total_price
+                    )
+                    db.session.add(sale_item)
+                    
+            except (json.JSONDecodeError, KeyError, ValueError) as e:
+                print(f"Erro ao processar produtos: {e}")
+            
             db.session.commit()
             flash('Venda registrada com sucesso!', 'success')
             print(f"Venda salva: {sale.amount} - {sale.category} - {sale.date}")

@@ -185,6 +185,23 @@
             {% endif %}
         </div>
         
+        <!-- Products -->
+        {% if sale.sale_items %}
+        <div class="section">
+            <div class="section-title">PRODUTOS</div>
+            {% for item in sale.sale_items %}
+            <div class="info-line">
+                <span>{{ item.product.name }}</span>
+                <span>{{ item.quantity }}x</span>
+            </div>
+            <div class="info-line" style="margin-left: 10px; font-size: 11px;">
+                <span>R$ {{ "{:,.2f}".format(item.unit_price) }} cada</span>
+                <span>R$ {{ "{:,.2f}".format(item.total_price) }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
         <!-- Sale Details -->
         <div class="section">
             <div class="section-title">DETALHES DO PEDIDO</div>
