@@ -1007,19 +1007,24 @@ function initializeClientModal() {
         
         const formData = new FormData(addClientForm);
         
+        // Add CSRF token from the main form to the FormData
+        const csrfToken = document.querySelector('#saleModal input[name="csrf_token"]');
+        if (csrfToken) {
+            formData.append('csrf_token', csrfToken.value);
+        }
+        
         fetch('/clients/add_client_ajax', {
             method: 'POST',
-            body: formData,
-            headers: {
-                'X-CSRFToken': document.querySelector('input[name="csrf_token"]').value
-            }
+            body: formData
         })
         .then(response => response.json())
         .then(data => {
             if (data.success) {
                 // Close modal
                 const modal = bootstrap.Modal.getInstance(addClientModal);
-                modal.hide();
+                if (modal) {
+                    modal.hide();
+                }
                 
                 // Clear form
                 addClientForm.reset();
@@ -1037,10 +1042,31 @@ function initializeClientModal() {
                 fetch('/api/clients')
                     .then(response => response.json())
                     .then(clientData => {
-                        clients = clientData;
-                    });
+                        if (window.clients) {
+                            window.clients = clientData;
+                        }
+                    })
+                    .catch(error => console.error('Erro ao recarregar clientes:', error));
                 
-                alert('Cliente cadastrado com sucesso!');
+                // Show success message using Bootstrap toast or simple alert
+                const alertDiv = document.createElement('div');
+                alertDiv.className = 'alert alert-success alert-dismissible fade show position-fixed';
+                alertDiv.style.top = '20px';
+                alertDiv.style.right = '20px';
+                alertDiv.style.zIndex = '9999';
+                alertDiv.innerHTML = `
+                    <i class="fas fa-check-circle"></i> Cliente "${data.client.full_name}" cadastrado com sucesso!
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+                document.body.appendChild(alertDiv);
+                
+                // Auto-remove alert after 3 seconds
+                setTimeout(() => {
+                    if (alertDiv && alertDiv.parentNode) {
+                        alertDiv.remove();
+                    }
+                }, 3000);
+                
             } else {
                 alert('Erro ao cadastrar cliente: ' + (data.message || 'Erro desconhecido'));
             }
