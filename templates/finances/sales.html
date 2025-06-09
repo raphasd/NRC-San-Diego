@@ -915,12 +915,17 @@ function initializeProductSelection() {
         }
     }
     
-    // Make removeProduct global
+    // Make functions globally accessible
     window.removeProduct = function(index) {
-        selectedProducts.splice(index, 1);
-        updateSelectedProductsDisplay();
-        updateTotal();
+        if (selectedProducts && selectedProducts.length > index && index >= 0) {
+            selectedProducts.splice(index, 1);
+            updateSelectedProductsDisplay();
+            updateTotal();
+        }
     };
+    
+    window.updateSelectedProductsDisplay = updateSelectedProductsDisplay;
+    window.updateTotal = updateTotal;
     
     // Reset on modal close
     const modal = document.getElementById('addSaleModal');
