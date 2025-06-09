@@ -203,23 +203,43 @@
                         {% endif %}
                     </div>
                     
+                    <!-- Client Search with Autocomplete -->
                     <div class="mb-3">
-                        {{ form.client_id.label(class="form-label") }}
-                        {% if form.client_id.errors %}
-                            {{ form.client_id(class="form-select is-invalid") }}
+                        {{ form.client_search.label(class="form-label") }}
+                        <div class="position-relative">
+                            {{ form.client_search(class="form-control", id="clientSearch", autocomplete="off") }}
+                            {{ form.client_id() }}
+                            <div id="clientSuggestions" class="position-absolute w-100 bg-dark border rounded mt-1" style="z-index: 1050; max-height: 200px; overflow-y: auto; display: none;">
+                            </div>
+                        </div>
+                        <div class="form-text">
+                            Digite o nome do cliente para buscar (opcional).
+                            <a href="{{ url_for('clients.add_client') }}" target="_blank" class="text-primary">
+                                <i class="fas fa-plus"></i> Adicionar novo cliente
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Delivery Region (shown only for Delivery category) -->
+                    <div class="mb-3" id="deliveryRegionField" style="display: none;">
+                        {{ form.delivery_region_id.label(class="form-label") }}
+                        {% if form.delivery_region_id.errors %}
+                            {{ form.delivery_region_id(class="form-select is-invalid", id="deliveryRegionSelect") }}
                             <div class="invalid-feedback">
-                                {% for error in form.client_id.errors %}
+                                {% for error in form.delivery_region_id.errors %}
                                     <span>{{ error }}</span>
                                 {% endfor %}
                             </div>
                         {% else %}
-                            {{ form.client_id(class="form-select") }}
+                            {{ form.delivery_region_id(class="form-select", id="deliveryRegionSelect") }}
                         {% endif %}
                         <div class="form-text">
-                            Selecione um cliente para esta venda (opcional).
-                            <a href="{{ url_for('clients.add_client') }}" target="_blank" class="text-primary">
-                                <i class="fas fa-plus"></i> Adicionar novo cliente
-                            </a>
+                            <i class="fas fa-truck"></i> Taxa de entrega será adicionada automaticamente ao total da venda.
+                        </div>
+                        <div class="mt-2">
+                            <span class="badge bg-info" id="deliveryFeeDisplay" style="display: none;">
+                                Taxa de entrega: R$ <span id="deliveryFeeAmount">0,00</span>
+                            </span>
                         </div>
                     </div>
                     
@@ -618,7 +638,182 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Product selection functionality
     initializeProductSelection();
+    
+    // Initialize delivery region and client search functionality
+    initializeDeliveryLogic();
+    initializeClientSearch();
 });
+
+// Delivery region logic
+function initializeDeliveryLogic() {
+    const categorySelect = document.querySelector('select[name="category"]');
+    const deliveryRegionField = document.getElementById('deliveryRegionField');
+    const deliveryRegionSelect = document.getElementById('deliveryRegionSelect');
+    const deliveryFeeDisplay = document.getElementById('deliveryFeeDisplay');
+    const deliveryFeeAmount = document.getElementById('deliveryFeeAmount');
+    
+    if (!categorySelect || !deliveryRegionField) return;
+    
+    let currentDeliveryFee = 0;
+    
+    // Show/hide delivery region field based on category
+    function toggleDeliveryRegion() {
+        const isDelivery = categorySelect.value === 'Delivery';
+        deliveryRegionField.style.display = isDelivery ? 'block' : 'none';
+        
+        if (!isDelivery) {
+            deliveryRegionSelect.value = '0';
+            currentDeliveryFee = 0;
+            deliveryFeeDisplay.style.display = 'none';
+            updateTotalWithDeliveryFee();
+        }
+    }
+    
+    // Update delivery fee when region is selected
+    function updateDeliveryFee() {
+        const selectedOption = deliveryRegionSelect.options[deliveryRegionSelect.selectedIndex];
+        if (selectedOption && selectedOption.value !== '0') {
+            const feeText = selectedOption.text.match(/R\$ ([\d.,]+)/);
+            if (feeText) {
+                currentDeliveryFee = parseFloat(feeText[1].replace(',', '.'));
+                deliveryFeeAmount.textContent = currentDeliveryFee.toFixed(2).replace('.', ',');
+                deliveryFeeDisplay.style.display = 'inline-block';
+            }
+        } else {
+            currentDeliveryFee = 0;
+            deliveryFeeDisplay.style.display = 'none';
+        }
+        updateTotalWithDeliveryFee();
+    }
+    
+    // Update total including delivery fee
+    function updateTotalWithDeliveryFee() {
+        const amountInput = document.querySelector('input[name="amount"]');
+        const totalDisplay = document.getElementById('saleTotal');
+        
+        if (amountInput && totalDisplay) {
+            const baseAmount = parseFloat(amountInput.value) || 0;
+            const totalWithFee = baseAmount + currentDeliveryFee;
+            totalDisplay.textContent = `R$ ${totalWithFee.toFixed(2).replace('.', ',')}`;
+        }
+    }
+    
+    // Event listeners
+    categorySelect.addEventListener('change', toggleDeliveryRegion);
+    deliveryRegionSelect.addEventListener('change', updateDeliveryFee);
+    
+    // Initialize
+    toggleDeliveryRegion();
+    
+    // Override the original updateTotal function to include delivery fee
+    const originalUpdateTotal = window.updateTotal;
+    if (originalUpdateTotal) {
+        window.updateTotal = function() {
+            originalUpdateTotal();
+            updateTotalWithDeliveryFee();
+        };
+    }
+}
+
+// Client search with autocomplete
+function initializeClientSearch() {
+    const clientSearchInput = document.getElementById('clientSearch');
+    const clientIdInput = document.querySelector('input[name="client_id"]');
+    const suggestionsDiv = document.getElementById('clientSuggestions');
+    
+    if (!clientSearchInput || !suggestionsDiv) return;
+    
+    let searchTimeout;
+    let clients = [];
+    
+    // Load all clients
+    fetch('/api/clients')
+        .then(response => response.json())
+        .then(data => {
+            clients = data;
+        })
+        .catch(error => {
+            console.error('Error loading clients:', error);
+        });
+    
+    function filterClients(query) {
+        if (!query.trim()) return [];
+        
+        return clients.filter(client => 
+            client.full_name.toLowerCase().includes(query.toLowerCase()) ||
+            client.phone.includes(query)
+        );
+    }
+    
+    function showSuggestions(filteredClients) {
+        if (filteredClients.length === 0) {
+            suggestionsDiv.innerHTML = '<div class="p-2 text-muted">Nenhum cliente encontrado</div>';
+            suggestionsDiv.style.display = 'block';
+            return;
+        }
+        
+        const html = filteredClients.map(client => `
+            <div class="suggestion-item p-2 border-bottom text-white" data-client-id="${client.id}" data-client-name="${client.full_name}" style="cursor: pointer;">
+                <strong>${client.full_name}</strong><br>
+                <small class="text-light">${client.phone}</small>
+            </div>
+        `).join('');
+        
+        suggestionsDiv.innerHTML = html;
+        suggestionsDiv.style.display = 'block';
+        
+        // Add click handlers
+        suggestionsDiv.querySelectorAll('.suggestion-item').forEach(item => {
+            item.addEventListener('click', function() {
+                selectClient(this.dataset.clientId, this.dataset.clientName);
+            });
+        });
+    }
+    
+    function selectClient(clientId, clientName) {
+        clientSearchInput.value = clientName;
+        clientIdInput.value = clientId;
+        suggestionsDiv.style.display = 'none';
+    }
+    
+    function hideSuggestions() {
+        setTimeout(() => {
+            suggestionsDiv.style.display = 'none';
+        }, 200);
+    }
+    
+    // Event listeners
+    clientSearchInput.addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        const query = this.value;
+        
+        if (query.length < 2) {
+            suggestionsDiv.style.display = 'none';
+            clientIdInput.value = '';
+            return;
+        }
+        
+        searchTimeout = setTimeout(() => {
+            const filtered = filterClients(query);
+            showSuggestions(filtered);
+        }, 300);
+    });
+    
+    clientSearchInput.addEventListener('blur', hideSuggestions);
+    clientSearchInput.addEventListener('focus', function() {
+        if (this.value.length >= 2) {
+            const filtered = filterClients(this.value);
+            showSuggestions(filtered);
+        }
+    });
+    
+    // Clear client when input is manually cleared
+    clientSearchInput.addEventListener('keyup', function() {
+        if (!this.value.trim()) {
+            clientIdInput.value = '';
+        }
+    });
+}
 
 // Product selection functionality
 function initializeProductSelection() {

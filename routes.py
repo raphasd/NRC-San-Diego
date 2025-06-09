@@ -428,6 +428,17 @@ def sales():
         today=today
     )
 
+@app.route('/api/clients')
+@login_required
+def api_clients():
+    clients = Client.query.order_by('full_name').all()
+    return jsonify([{
+        'id': client.id,
+        'full_name': client.full_name,
+        'phone': client.phone,
+        'email': client.email or ''
+    } for client in clients])
+
 @finances_bp.route('/add_sale', methods=['POST'])
 @login_required
 def add_sale():
@@ -435,14 +446,32 @@ def add_sale():
     
     if form.validate_on_submit():
         try:
-            client_id = form.client_id.data if form.client_id.data else None
+            # Process client selection
+            client_id = form.client_id.data if form.client_id.data and form.client_id.data > 0 else None
+            
+            # Process delivery region and fee
+            delivery_region_id = None
+            delivery_fee = 0.0
+            
+            if form.category.data == 'Delivery' and form.delivery_region_id.data and form.delivery_region_id.data > 0:
+                delivery_region = DeliveryRegion.query.get(form.delivery_region_id.data)
+                if delivery_region:
+                    delivery_region_id = delivery_region.id
+                    delivery_fee = delivery_region.fee
+            
+            # Calculate total amount including delivery fee
+            base_amount = form.amount.data
+            total_amount = base_amount + delivery_fee
+            
             sale = Sale(
                 date=form.date.data,
-                amount=form.amount.data,
+                amount=total_amount,
                 description=form.description.data,
                 category=form.category.data,
                 payment_method=form.payment_method.data,
                 client_id=client_id,
+                delivery_region_id=delivery_region_id,
+                delivery_fee=delivery_fee,
                 created_by=current_user.id
             )
             db.session.add(sale)
@@ -473,8 +502,17 @@ def add_sale():
                 print(f"Erro ao processar produtos: {e}")
             
             db.session.commit()
-            flash('Venda registrada com sucesso!', 'success')
+            
+            # Display success message with delivery fee info
+            success_msg = 'Venda registrada com sucesso!'
+            if delivery_fee > 0:
+                success_msg += f' Taxa de entrega: R$ {delivery_fee:.2f}'
+            flash(success_msg, 'success')
+            
             print(f"Venda salva: {sale.amount} - {sale.category} - {sale.date}")
+            if delivery_fee > 0:
+                print(f"Taxa de entrega: R$ {delivery_fee:.2f}")
+                
         except Exception as e:
             db.session.rollback()
             print(f"Erro ao salvar venda: {str(e)}")
