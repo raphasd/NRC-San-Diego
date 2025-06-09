@@ -36,19 +36,20 @@
 
 <!-- Key Metrics -->
 <div class="row mb-4">
-    <!-- Inventory Value -->
+    {% if is_admin %}
+    <!-- Inventory Value - Admin Only -->
     <div class="col-md-3">
         <div class="card h-100 border-primary dashboard-widget">
             <div class="card-body text-center">
                 <h1 class="display-5 mb-3"><i class="fas fa-boxes text-primary"></i></h1>
                 <h5 class="card-title">Valor do Estoque</h5>
-                <h3 class="card-text" id="totalInventoryValue">R${{ total_value|round(2) }}</h3>
-                <p class="card-text text-muted">{{ total_items }} Itens no Total</p>
+                <h3 class="card-text" id="totalInventoryValue">R${{ total_value|round(2) if total_value else 0 }}</h3>
+                <p class="card-text text-muted">{{ total_items or 0 }} Itens no Total</p>
             </div>
         </div>
     </div>
     
-    <!-- Low Stock -->
+    <!-- Low Stock - Admin Only -->
     <div class="col-md-3">
         <div class="card h-100 border-danger dashboard-widget">
             <div class="card-body text-center">
@@ -62,6 +63,7 @@
             </div>
         </div>
     </div>
+    {% endif %}
     
     <!-- Sales Today -->
     <div class="col-md-3">
@@ -83,13 +85,14 @@
         </div>
     </div>
     
-    <!-- Recent Waste -->
+    {% if is_admin %}
+    <!-- Recent Waste - Admin Only -->
     <div class="col-md-3">
         <div class="card h-100 border-warning dashboard-widget">
             <div class="card-body text-center">
                 <h1 class="display-5 mb-3"><i class="fas fa-trash-alt text-warning"></i></h1>
                 <h5 class="card-title">Desperdício Total (30d)</h5>
-                <h3 class="card-text">R${{ waste_stats.total_waste_cost|round(2) }}</h3>
+                <h3 class="card-text">R${{ waste_stats.total_waste_cost|round(2) if waste_stats.total_waste_cost else 0 }}</h3>
                 <p class="card-text text-muted">{{ recent_waste|length }} Registros Recentes</p>
             </div>
             <div class="card-footer">
@@ -97,6 +100,7 @@
             </div>
         </div>
     </div>
+    {% endif %}
 </div>
 
 <!-- Charts & Data -->
@@ -115,7 +119,8 @@
         </div>
     </div>
     
-    <!-- Expenses Chart -->
+    {% if is_admin %}
+    <!-- Expenses Chart - Admin Only -->
     <div class="col-lg-6">
         <div class="card mb-4 shadow">
             <div class="card-header bg-dark text-white">
@@ -128,10 +133,12 @@
             </div>
         </div>
     </div>
+    {% endif %}
 </div>
 
 <div class="row mb-4">
-    <!-- Low Stock Items -->
+    {% if is_admin %}
+    <!-- Low Stock Items - Admin Only -->
     <div class="col-lg-6">
         <div class="card mb-4 shadow">
             <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
@@ -177,7 +184,7 @@
         </div>
     </div>
     
-    <!-- Recent Waste -->
+    <!-- Recent Waste - Admin Only -->
     <div class="col-lg-6">
         <div class="card mb-4 shadow">
             <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
@@ -207,9 +214,11 @@
             </div>
         </div>
     </div>
+    {% endif %}
 </div>
 
-<!-- Inventory Status and Waste Reasons -->
+{% if is_admin %}
+<!-- Inventory Status and Waste Reasons - Admin Only -->
 <div class="row mb-4">
     <!-- Inventory Status -->
     <div class="col-lg-6">
@@ -243,6 +252,7 @@
         </div>
     </div>
 </div>
+{% endif %}
 
 <!-- Restaurant Images Carousel -->
 <div class="card mb-4 shadow">
