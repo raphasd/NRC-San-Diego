@@ -51,7 +51,7 @@
                             <small class="text-muted">{{ client.address[:50] }}{% if client.address|length > 50 %}...{% endif %}</small>
                         </td>
                         <td>{{ client.email or 'Não informado' }}</td>
-                        <td>{{ client.birth_date.strftime('%d/%m/%Y') }}</td>
+                        <td>{{ client.birth_date.strftime('%d/%m/%Y') if client.birth_date else 'Não informado' }}</td>
                         <td>
                             <span class="badge bg-info rounded-pill">{{ client.sales|length }} venda(s)</span>
                         </td>
