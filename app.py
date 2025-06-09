@@ -53,6 +53,7 @@ with app.app_context():
         main_bp, inventory_bp, recipes_bp,
         waste_bp, finances_bp, reports_bp, clients_bp, products_bp
     )
+    from admin_routes import admin_bp
     
     app.register_blueprint(auth_bp)
     app.register_blueprint(main_bp)
@@ -63,6 +64,7 @@ with app.app_context():
     app.register_blueprint(reports_bp, url_prefix='/reports')
     app.register_blueprint(clients_bp, url_prefix='/clients')
     app.register_blueprint(products_bp, url_prefix='/products')
+    app.register_blueprint(admin_bp)
     
     # Import models and create tables
     import models

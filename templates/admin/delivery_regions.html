@@ -1,0 +1,194 @@
+{% extends "layout.html" %}
+
+{% block title %}Gerenciar Regiões de Entrega - Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>
+        <i class="fas fa-map-marker-alt"></i> Gerenciar Regiões de Entrega
+    </h1>
+    <div>
+        <a href="{{ url_for('admin.panel') }}" class="btn btn-secondary me-2">
+            <i class="fas fa-arrow-left"></i> Voltar ao Admin
+        </a>
+        <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addRegionModal">
+            <i class="fas fa-plus"></i> Nova Região
+        </button>
+    </div>
+</div>
+
+<!-- Regions Table -->
+<div class="card shadow">
+    <div class="card-header bg-dark text-white">
+        <h5 class="mb-0"><i class="fas fa-list"></i> Regiões de Entrega Cadastradas</h5>
+    </div>
+    <div class="card-body">
+        {% if regions %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nome da Região</th>
+                        <th>Taxa de Entrega</th>
+                        <th>Status</th>
+                        <th>Criado em</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for region in regions %}
+                    <tr>
+                        <td>{{ region.id }}</td>
+                        <td>
+                            <strong>{{ region.name }}</strong>
+                        </td>
+                        <td>
+                            <span class="badge bg-primary">R$ {{ "%.2f"|format(region.fee) }}</span>
+                        </td>
+                        <td>
+                            {% if region.is_active %}
+                            <span class="badge bg-success">Ativo</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Inativo</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ region.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-primary btn-sm" onclick="editRegion({{ region.id }}, '{{ region.name }}', {{ region.fee }}, {{ region.is_active|lower }})">
+                                    <i class="fas fa-edit"></i> Editar
+                                </button>
+                                <button class="btn btn-outline-danger btn-sm" onclick="deleteRegion({{ region.id }}, '{{ region.name }}')">
+                                    <i class="fas fa-trash"></i> Excluir
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> Nenhuma região de entrega cadastrada.
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Add Region Modal -->
+<div class="modal fade" id="addRegionModal" tabindex="-1" aria-labelledby="addRegionModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addRegionModalLabel">
+                    <i class="fas fa-plus"></i> Adicionar Nova Região
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('admin.add_delivery_region') }}">
+                {{ csrf_token() }}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Nome da Região</label>
+                        <input type="text" class="form-control" id="name" name="name" required placeholder="Ex: Centro da Cidade">
+                    </div>
+                    <div class="mb-3">
+                        <label for="fee" class="form-label">Taxa de Entrega (R$)</label>
+                        <input type="number" class="form-control" id="fee" name="fee" step="0.01" min="0" required placeholder="Ex: 5.00">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save"></i> Adicionar Região
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Region Modal -->
+<div class="modal fade" id="editRegionModal" tabindex="-1" aria-labelledby="editRegionModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editRegionModalLabel">
+                    <i class="fas fa-edit"></i> Editar Região
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('admin.edit_delivery_region') }}">
+                {{ csrf_token() }}
+                <input type="hidden" id="edit_region_id" name="region_id">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="edit_name" class="form-label">Nome da Região</label>
+                        <input type="text" class="form-control" id="edit_name" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit_fee" class="form-label">Taxa de Entrega (R$)</label>
+                        <input type="number" class="form-control" id="edit_fee" name="fee" step="0.01" min="0" required>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="edit_is_active" name="is_active" checked>
+                            <label class="form-check-label" for="edit_is_active">
+                                <strong>Região Ativa</strong>
+                                <small class="text-muted d-block">Desmarque para desativar a região</small>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Salvar Alterações
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function editRegion(id, name, fee, isActive) {
+    document.getElementById('edit_region_id').value = id;
+    document.getElementById('edit_name').value = name;
+    document.getElementById('edit_fee').value = fee;
+    document.getElementById('edit_is_active').checked = isActive;
+    
+    const editModal = new bootstrap.Modal(document.getElementById('editRegionModal'));
+    editModal.show();
+}
+
+function deleteRegion(id, name) {
+    if (confirm(`Tem certeza que deseja excluir a região "${name}"? Esta ação não pode ser desfeita.`)) {
+        // Create a form to submit the delete request
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '{{ url_for("admin.delete_delivery_region") }}';
+        
+        const csrfToken = document.createElement('input');
+        csrfToken.type = 'hidden';
+        csrfToken.name = 'csrf_token';
+        csrfToken.value = '{{ csrf_token() }}';
+        
+        const regionIdInput = document.createElement('input');
+        regionIdInput.type = 'hidden';
+        regionIdInput.name = 'region_id';
+        regionIdInput.value = id;
+        
+        form.appendChild(csrfToken);
+        form.appendChild(regionIdInput);
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+</script>
+{% endblock %}

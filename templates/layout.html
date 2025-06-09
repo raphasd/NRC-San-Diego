@@ -59,6 +59,11 @@
                     <a href="{{ url_for('reports.profit_loss') }}" class="btn {% if request.endpoint.startswith('reports.') %}btn-light{% else %}btn-outline-light{% endif %} btn-sm">
                         <i class="fas fa-chart-line"></i> <span class="d-none d-md-inline">Relatórios</span>
                     </a>
+                    {% if current_user.is_admin %}
+                    <a href="{{ url_for('admin.panel') }}" class="btn {% if request.endpoint.startswith('admin.') %}btn-danger{% else %}btn-outline-danger{% endif %} btn-sm">
+                        <i class="fas fa-shield-alt"></i> <span class="d-none d-md-inline">Admin</span>
+                    </a>
+                    {% endif %}
                 </div>
             </div>
             {% endif %}
