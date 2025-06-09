@@ -13,6 +13,7 @@ from forms import (
     RecipeItemForm, WasteLogForm, SaleForm, ExpenseForm, DateRangeForm, ClientForm, ProductForm
 )
 from utils import get_low_stock_items, calculate_total_inventory_value, calculate_waste_stats
+from decorators import admin_required
 
 # Create blueprints
 main_bp = Blueprint('main', __name__)
@@ -88,6 +89,7 @@ def dashboard():
 # Inventory routes
 @inventory_bp.route('/')
 @login_required
+@admin_required
 def index():
     categories = InventoryCategory.query.all()
     items = InventoryItem.query.order_by(InventoryItem.name).all()
@@ -102,6 +104,7 @@ def index():
 
 @inventory_bp.route('/category/add', methods=['GET', 'POST'])
 @login_required
+@admin_required
 def add_category():
     form = InventoryCategoryForm()
     
@@ -123,6 +126,7 @@ def add_category():
 
 @inventory_bp.route('/category/edit/<int:id>', methods=['GET', 'POST'])
 @login_required
+@admin_required
 def edit_category(id):
     category = InventoryCategory.query.get_or_404(id)
     form = InventoryCategoryForm()
@@ -147,6 +151,7 @@ def edit_category(id):
 
 @inventory_bp.route('/category/delete/<int:id>', methods=['POST'])
 @login_required
+@admin_required
 def delete_category(id):
     category = InventoryCategory.query.get_or_404(id)
     
@@ -168,6 +173,7 @@ def delete_category(id):
 
 @inventory_bp.route('/add', methods=['GET', 'POST'])
 @login_required
+@admin_required
 def add_item():
     form = InventoryItemForm()
     
