@@ -362,6 +362,7 @@ def index():
 
 @waste_bp.route('/add_waste', methods=['GET', 'POST'])
 @login_required
+@admin_required
 def add_waste():
     form = WasteLogForm()
     
@@ -405,6 +406,7 @@ def add_waste():
 
 @waste_bp.route('/delete/<int:id>', methods=['POST'])
 @login_required
+@admin_required
 def delete_waste(id):
     try:
         waste_log = WasteLog.query.get_or_404(id)
@@ -573,6 +575,7 @@ def delete_sale(id):
 
 @finances_bp.route('/expenses')
 @login_required
+@admin_required
 def expenses():
     expenses = Expense.query.order_by(Expense.date.desc()).all()
     form = ExpenseForm()
@@ -589,6 +592,7 @@ def expenses():
 
 @finances_bp.route('/add_expense', methods=['POST'])
 @login_required
+@admin_required
 def add_expense():
     form = ExpenseForm()
     
@@ -617,6 +621,7 @@ def add_expense():
 
 @finances_bp.route('/delete_expense/<int:id>', methods=['POST'])
 @login_required
+@admin_required
 def delete_expense(id):
     expense = Expense.query.get_or_404(id)
     db.session.delete(expense)
@@ -637,6 +642,7 @@ def print_receipt(sale_id):
 # Report routes
 @reports_bp.route('/inventory')
 @login_required
+@admin_required
 def inventory():
     categories = InventoryCategory.query.all()
     items = InventoryItem.query.all()
@@ -661,6 +667,7 @@ def inventory():
 
 @reports_bp.route('/sales', methods=['GET', 'POST'])
 @login_required
+@admin_required
 def sales():
     form = DateRangeForm()
     
@@ -710,6 +717,7 @@ def sales():
 
 @reports_bp.route('/waste', methods=['GET', 'POST'])
 @login_required
+@admin_required
 def waste():
     form = DateRangeForm()
     
