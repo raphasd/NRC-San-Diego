@@ -424,40 +424,42 @@ document.addEventListener('DOMContentLoaded', function() {
     // Revenue vs Expense Chart
     const revenueExpenseChart = document.getElementById('revenueExpenseChart');
     if (revenueExpenseChart) {
-        // Gather sales data by date
+        // Prepare sales data
         const salesByDate = {};
         {% for sale in sales %}
-        const saleDate = '{{ sale.date.strftime("%Y-%m-%d") }}';
-        const saleDisplayDate = '{{ sale.date.strftime("%d/%m/%Y") }}';
-        if (saleDate in salesByDate) {
-            salesByDate[saleDate] = {
-                amount: salesByDate[saleDate].amount + {{ sale.amount }},
-                displayDate: saleDisplayDate
-            };
-        } else {
-            salesByDate[saleDate] = {
-                amount: {{ sale.amount }},
-                displayDate: saleDisplayDate
-            };
-        }
+        (function() {
+            const dateKey = '{{ sale.date.strftime("%Y-%m-%d") }}';
+            const displayDate = '{{ sale.date.strftime("%d/%m/%Y") }}';
+            const amount = {{ sale.amount }};
+            
+            if (dateKey in salesByDate) {
+                salesByDate[dateKey].amount += amount;
+            } else {
+                salesByDate[dateKey] = {
+                    amount: amount,
+                    displayDate: displayDate
+                };
+            }
+        })();
         {% endfor %}
         
-        // Gather expense data by date
+        // Prepare expense data
         const expensesByDate = {};
         {% for expense in expenses %}
-        const expenseDate = '{{ expense.date.strftime("%Y-%m-%d") }}';
-        const expenseDisplayDate = '{{ expense.date.strftime("%d/%m/%Y") }}';
-        if (expenseDate in expensesByDate) {
-            expensesByDate[expenseDate] = {
-                amount: expensesByDate[expenseDate].amount + {{ expense.amount }},
-                displayDate: expenseDisplayDate
-            };
-        } else {
-            expensesByDate[expenseDate] = {
-                amount: {{ expense.amount }},
-                displayDate: expenseDisplayDate
-            };
-        }
+        (function() {
+            const dateKey = '{{ expense.date.strftime("%Y-%m-%d") }}';
+            const displayDate = '{{ expense.date.strftime("%d/%m/%Y") }}';
+            const amount = {{ expense.amount }};
+            
+            if (dateKey in expensesByDate) {
+                expensesByDate[dateKey].amount += amount;
+            } else {
+                expensesByDate[dateKey] = {
+                    amount: amount,
+                    displayDate: displayDate
+                };
+            }
+        })();
         {% endfor %}
         
         // Get all unique dates
