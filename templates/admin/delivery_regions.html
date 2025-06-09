@@ -121,7 +121,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <form method="POST" action="{{ url_for('admin.edit_delivery_region') }}">
-                {{ csrf_token() }}
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
                 <input type="hidden" id="edit_region_id" name="region_id">
                 <div class="modal-body">
                     <div class="mb-3">
@@ -177,7 +177,7 @@ function deleteRegion(id, name) {
         const csrfToken = document.createElement('input');
         csrfToken.type = 'hidden';
         csrfToken.name = 'csrf_token';
-        csrfToken.value = '{{ csrf_token() }}';
+        csrfToken.value = document.querySelector('input[name="csrf_token"]').value;
         
         const regionIdInput = document.createElement('input');
         regionIdInput.type = 'hidden';
