@@ -901,7 +901,7 @@ def add_client_ajax():
         email = request.form.get('email', '').strip()
         
         # Validate required fields
-        if not full_name or not birth_date_str or not phone or not address:
+        if not full_name or not phone or not address:
             return jsonify({
                 'success': False,
                 'message': 'Todos os campos obrigatórios devem ser preenchidos.'
@@ -935,31 +935,33 @@ def add_client_ajax():
                 'message': 'E-mail muito longo (máximo 120 caracteres).'
             })
         
-        # Parse and validate birth date
-        try:
-            from datetime import datetime
-            birth_date = datetime.strptime(birth_date_str, '%d/%m/%Y').date()
-        except ValueError:
-            return jsonify({
-                'success': False,
-                'message': 'Data de nascimento inválida. Use o formato DD/MM/AAAA.'
-            })
-        
-        # Validate birth date range
-        today = datetime.now().date()
-        min_date = datetime(1900, 1, 1).date()
-        
-        if birth_date > today:
-            return jsonify({
-                'success': False,
-                'message': 'Data de nascimento não pode ser no futuro.'
-            })
-        
-        if birth_date < min_date:
-            return jsonify({
-                'success': False,
-                'message': 'Data de nascimento muito antiga.'
-            })
+        # Parse and validate birth date if provided
+        birth_date = None
+        if birth_date_str and birth_date_str.strip():
+            try:
+                from datetime import datetime
+                birth_date = datetime.strptime(birth_date_str, '%d/%m/%Y').date()
+                
+                # Validate birth date range
+                today = datetime.now().date()
+                min_date = datetime(1900, 1, 1).date()
+                
+                if birth_date > today:
+                    return jsonify({
+                        'success': False,
+                        'message': 'Data de nascimento não pode ser no futuro.'
+                    })
+                
+                if birth_date < min_date:
+                    return jsonify({
+                        'success': False,
+                        'message': 'Data de nascimento muito antiga.'
+                    })
+            except ValueError:
+                return jsonify({
+                    'success': False,
+                    'message': 'Data de nascimento inválida. Use o formato DD/MM/AAAA.'
+                })
         
         # Check if client already exists (by phone)
         existing_client = Client.query.filter_by(phone=phone).first()
