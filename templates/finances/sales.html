@@ -798,9 +798,13 @@ function initializeClientSearch() {
         clearTimeout(searchTimeout);
         const query = this.value;
         
+        // Clear client ID if input is being modified
+        if (clientIdInput.value) {
+            clientIdInput.value = '';
+        }
+        
         if (query.length < 2) {
             suggestionsDiv.style.display = 'none';
-            clientIdInput.value = '';
             return;
         }
         
@@ -812,16 +816,21 @@ function initializeClientSearch() {
     
     clientSearchInput.addEventListener('blur', hideSuggestions);
     clientSearchInput.addEventListener('focus', function() {
+        // Always show suggestions when focusing, even if client was previously selected
         if (this.value.length >= 2) {
             const filtered = filterClients(this.value);
             showSuggestions(filtered);
         }
     });
     
-    // Clear client when input is manually cleared
-    clientSearchInput.addEventListener('keyup', function() {
-        if (!this.value.trim()) {
-            clientIdInput.value = '';
+    // Additional event listeners for better UX
+    clientSearchInput.addEventListener('keydown', function(e) {
+        // Allow user to clear and retype
+        if (e.key === 'Backspace' || e.key === 'Delete') {
+            // Clear client ID when user starts editing
+            if (clientIdInput.value) {
+                clientIdInput.value = '';
+            }
         }
     });
 }
