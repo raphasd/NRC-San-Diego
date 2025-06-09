@@ -865,8 +865,10 @@ def add_client():
     
     if form.validate_on_submit():
         from datetime import datetime
-        # Converte a data do formato DD/MM/YYYY para objeto date
-        birth_date_obj = datetime.strptime(form.birth_date.data, '%d/%m/%Y').date()
+        # Converte a data do formato DD/MM/YYYY para objeto date se fornecida
+        birth_date_obj = None
+        if form.birth_date.data and form.birth_date.data.strip():
+            birth_date_obj = datetime.strptime(form.birth_date.data, '%d/%m/%Y').date()
         
         client = Client(
             full_name=form.full_name.data,
@@ -1008,8 +1010,10 @@ def edit_client(id):
     
     if form.validate_on_submit():
         from datetime import datetime
-        # Converte a data do formato DD/MM/YYYY para objeto date
-        birth_date_obj = datetime.strptime(form.birth_date.data, '%d/%m/%Y').date()
+        # Converte a data do formato DD/MM/YYYY para objeto date se fornecida
+        birth_date_obj = None
+        if form.birth_date.data and form.birth_date.data.strip():
+            birth_date_obj = datetime.strptime(form.birth_date.data, '%d/%m/%Y').date()
         
         client.full_name = form.full_name.data
         client.birth_date = birth_date_obj
@@ -1022,8 +1026,8 @@ def edit_client(id):
     
     elif request.method == 'GET':
         form.full_name.data = client.full_name
-        # Converte a data para o formato DD/MM/YYYY para exibição
-        form.birth_date.data = client.birth_date.strftime('%d/%m/%Y')
+        # Converte a data para o formato DD/MM/YYYY para exibição se existir
+        form.birth_date.data = client.birth_date.strftime('%d/%m/%Y') if client.birth_date else ''
         form.phone.data = client.phone
         form.address.data = client.address
         form.email.data = client.email
