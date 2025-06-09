@@ -6,7 +6,7 @@ from sqlalchemy import func
 from app import db, app
 from models import (
     User, InventoryCategory, InventoryItem, Recipe, 
-    RecipeItem, WasteLog, Sale, Expense, Client, Product, SaleItem
+    RecipeItem, WasteLog, Sale, Expense, Client, Product, SaleItem, DeliveryRegion
 )
 from forms import (
     InventoryCategoryForm, InventoryItemForm, RecipeForm, 
