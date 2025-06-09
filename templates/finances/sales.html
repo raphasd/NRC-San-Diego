@@ -928,16 +928,47 @@ function initializeProductSelection() {
     window.updateSelectedProductsDisplay = updateSelectedProductsDisplay;
     window.updateTotal = updateTotal;
     
-    // Reset on modal close
+    // Handle modal state properly to preserve data
     const modal = document.getElementById('addSaleModal');
-    if (modal) {
-        modal.addEventListener('hidden.bs.modal', function() {
-            selectedProducts = [];
+    const saleForm = document.getElementById('saleForm');
+    
+    if (modal && saleForm) {
+        // Only clear data when form is successfully submitted
+        saleForm.addEventListener('submit', function(e) {
+            // Form will submit, clear data after successful submission
+            setTimeout(function() {
+                selectedProducts = [];
+                updateSelectedProductsDisplay();
+                updateTotal();
+                productSelect.value = '';
+                quantityInput.value = '1';
+            }, 100);
+        });
+        
+        // Restore display when modal is shown
+        modal.addEventListener('show.bs.modal', function() {
             updateSelectedProductsDisplay();
             updateTotal();
-            productSelect.value = '';
-            quantityInput.value = '1';
         });
+        
+        // Add a manual clear button for user convenience
+        const clearButton = document.createElement('button');
+        clearButton.type = 'button';
+        clearButton.className = 'btn btn-outline-secondary btn-sm me-2';
+        clearButton.innerHTML = '<i class="fas fa-trash"></i> Limpar Produtos';
+        clearButton.onclick = function() {
+            if (confirm('Tem certeza que deseja limpar todos os produtos selecionados?')) {
+                selectedProducts = [];
+                updateSelectedProductsDisplay();
+                updateTotal();
+            }
+        };
+        
+        // Add clear button to modal footer
+        const modalFooter = modal.querySelector('.modal-footer');
+        if (modalFooter && !modalFooter.querySelector('.btn-outline-secondary')) {
+            modalFooter.insertBefore(clearButton, modalFooter.firstChild);
+        }
     }
 }
 
