@@ -189,6 +189,29 @@
                         {% endif %}
                     </div>
                     
+                    <!-- Delivery Region (shown only for Delivery category) -->
+                    <div class="mb-3" id="deliveryRegionField" style="display: none;">
+                        {{ form.delivery_region_id.label(class="form-label") }}
+                        {% if form.delivery_region_id.errors %}
+                            {{ form.delivery_region_id(class="form-select is-invalid", id="deliveryRegionSelect") }}
+                            <div class="invalid-feedback">
+                                {% for error in form.delivery_region_id.errors %}
+                                    <span>{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            {{ form.delivery_region_id(class="form-select", id="deliveryRegionSelect") }}
+                        {% endif %}
+                        <div class="form-text">
+                            <i class="fas fa-truck"></i> Taxa de entrega será adicionada automaticamente ao total da venda.
+                        </div>
+                        <div class="mt-2">
+                            <span class="badge bg-info" id="deliveryFeeDisplay" style="display: none;">
+                                Taxa de entrega: R$ <span id="deliveryFeeAmount">0,00</span>
+                            </span>
+                        </div>
+                    </div>
+                    
                     <div class="mb-3">
                         {{ form.payment_method.label(class="form-label") }}
                         {% if form.payment_method.errors %}
@@ -217,29 +240,6 @@
                             <a href="{{ url_for('clients.add_client') }}" target="_blank" class="text-primary">
                                 <i class="fas fa-plus"></i> Adicionar novo cliente
                             </a>
-                        </div>
-                    </div>
-                    
-                    <!-- Delivery Region (shown only for Delivery category) -->
-                    <div class="mb-3" id="deliveryRegionField" style="display: none;">
-                        {{ form.delivery_region_id.label(class="form-label") }}
-                        {% if form.delivery_region_id.errors %}
-                            {{ form.delivery_region_id(class="form-select is-invalid", id="deliveryRegionSelect") }}
-                            <div class="invalid-feedback">
-                                {% for error in form.delivery_region_id.errors %}
-                                    <span>{{ error }}</span>
-                                {% endfor %}
-                            </div>
-                        {% else %}
-                            {{ form.delivery_region_id(class="form-select", id="deliveryRegionSelect") }}
-                        {% endif %}
-                        <div class="form-text">
-                            <i class="fas fa-truck"></i> Taxa de entrega será adicionada automaticamente ao total da venda.
-                        </div>
-                        <div class="mt-2">
-                            <span class="badge bg-info" id="deliveryFeeDisplay" style="display: none;">
-                                Taxa de entrega: R$ <span id="deliveryFeeAmount">0,00</span>
-                            </span>
                         </div>
                     </div>
                     

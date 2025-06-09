@@ -223,6 +223,13 @@
                 {{ sale.description }}
             </div>
             {% endif %}
+            
+            {% if sale.category == 'Delivery' and sale.delivery_region %}
+            <div class="info-line" style="margin-top: 8px;">
+                <span>Região:</span>
+                <span>{{ sale.delivery_region.name }}</span>
+            </div>
+            {% endif %}
         </div>
         
         <!-- Payment Information -->
@@ -232,6 +239,18 @@
                 <span>Forma:</span>
                 <span>{{ sale.payment_method or 'DINHEIRO' }}</span>
             </div>
+            
+            {% if sale.category == 'Delivery' and sale.delivery_fee and sale.delivery_fee > 0 %}
+            <div class="info-line">
+                <span>Subtotal:</span>
+                <span>R$ {{ "{:,.2f}".format(sale.amount - sale.delivery_fee) }}</span>
+            </div>
+            <div class="info-line">
+                <span>Taxa de Entrega:</span>
+                <span>R$ {{ "{:,.2f}".format(sale.delivery_fee) }}</span>
+            </div>
+            {% endif %}
+            
             <div class="info-line total">
                 <span>TOTAL:</span>
                 <span>R$ {{ "{:,.2f}".format(sale.amount) }}</span>
