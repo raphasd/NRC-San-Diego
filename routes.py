@@ -446,36 +446,60 @@ def add_sale():
     
     if form.validate_on_submit():
         try:
+            print(f"Processing sale form data: {form.data}")
+            
             # Process client selection
-            client_id = form.client_id.data if form.client_id.data and form.client_id.data > 0 else None
+            client_id = None
+            if form.client_id.data and isinstance(form.client_id.data, int) and form.client_id.data > 0:
+                client_id = form.client_id.data
+            print(f"Client ID: {client_id}")
             
             # Process delivery region and fee
             delivery_region_id = None
             delivery_fee = 0.0
             
             if form.category.data == 'Delivery' and form.delivery_region_id.data and form.delivery_region_id.data > 0:
-                delivery_region = DeliveryRegion.query.get(form.delivery_region_id.data)
-                if delivery_region:
-                    delivery_region_id = delivery_region.id
-                    delivery_fee = delivery_region.fee
+                try:
+                    delivery_region = DeliveryRegion.query.get(form.delivery_region_id.data)
+                    if delivery_region:
+                        delivery_region_id = delivery_region.id
+                        delivery_fee = float(delivery_region.fee)
+                        print(f"Delivery region: {delivery_region.name}, fee: {delivery_fee}")
+                except Exception as e:
+                    print(f"Error getting delivery region: {e}")
             
             # Calculate total amount including delivery fee
-            base_amount = form.amount.data
-            total_amount = base_amount + delivery_fee
+            try:
+                base_amount = float(form.amount.data) if form.amount.data else 0.0
+                total_amount = base_amount + delivery_fee
+                print(f"Base amount: {base_amount}, delivery fee: {delivery_fee}, total: {total_amount}")
+            except (TypeError, ValueError) as e:
+                print(f"Error calculating amounts: {e}")
+                flash('Erro nos valores monetários!', 'danger')
+                return redirect(url_for('finances.sales'))
             
-            sale = Sale(
-                date=form.date.data,
-                amount=total_amount,
-                description=form.description.data,
-                category=form.category.data,
-                payment_method=form.payment_method.data,
-                client_id=client_id,
-                delivery_region_id=delivery_region_id,
-                delivery_fee=delivery_fee,
-                created_by=current_user.id
-            )
-            db.session.add(sale)
-            db.session.flush()  # Get the sale ID
+            # Create sale object
+            try:
+                sale = Sale(
+                    date=form.date.data,
+                    amount=total_amount,
+                    description=form.description.data or '',
+                    category=form.category.data,
+                    payment_method=form.payment_method.data,
+                    client_id=client_id,
+                    delivery_region_id=delivery_region_id,
+                    delivery_fee=delivery_fee,
+                    created_by=current_user.id
+                )
+                print(f"Created sale object: {sale}")
+                db.session.add(sale)
+                db.session.flush()  # Get the sale ID
+                print(f"Sale added to session with ID: {sale.id}")
+            except Exception as e:
+                print(f"Error creating sale object: {e}")
+                db.session.rollback()
+                flash('Erro ao criar venda!', 'danger')
+                return redirect(url_for('finances.sales'))
             
             # Process selected products
             selected_products_json = request.form.get('selected_products', '[]')
