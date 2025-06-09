@@ -201,6 +201,7 @@ def add_item():
 
 @inventory_bp.route('/edit/<int:id>', methods=['GET', 'POST'])
 @login_required
+@admin_required
 def edit_item(id):
     item = InventoryItem.query.get_or_404(id)
     form = InventoryItemForm()
@@ -235,6 +236,7 @@ def edit_item(id):
 
 @inventory_bp.route('/delete/<int:id>', methods=['POST'])
 @login_required
+@admin_required
 def delete_item(id):
     item = InventoryItem.query.get_or_404(id)
     db.session.delete(item)
@@ -245,6 +247,7 @@ def delete_item(id):
 # Recipe routes
 @recipes_bp.route('/')
 @login_required
+@admin_required
 def index():
     recipes = Recipe.query.order_by(Recipe.name).all()
     return render_template(
@@ -255,6 +258,7 @@ def index():
 
 @recipes_bp.route('/add', methods=['GET', 'POST'])
 @login_required
+@admin_required
 def add_recipe():
     form = RecipeForm()
     
@@ -277,6 +281,7 @@ def add_recipe():
 
 @recipes_bp.route('/edit/<int:id>', methods=['GET', 'POST'])
 @login_required
+@admin_required
 def edit_recipe(id):
     recipe = Recipe.query.get_or_404(id)
     recipe_form = RecipeForm()
@@ -304,6 +309,7 @@ def edit_recipe(id):
 
 @recipes_bp.route('/add_item', methods=['POST'])
 @login_required
+@admin_required
 def add_recipe_item():
     form = RecipeItemForm()
     
@@ -323,6 +329,7 @@ def add_recipe_item():
 
 @recipes_bp.route('/delete_item/<int:id>', methods=['POST'])
 @login_required
+@admin_required
 def delete_recipe_item(id):
     recipe_item = RecipeItem.query.get_or_404(id)
     recipe_id = recipe_item.recipe_id
@@ -333,6 +340,7 @@ def delete_recipe_item(id):
 
 @recipes_bp.route('/delete/<int:id>', methods=['POST'])
 @login_required
+@admin_required
 def delete_recipe(id):
     recipe = Recipe.query.get_or_404(id)
     db.session.delete(recipe)
@@ -343,6 +351,7 @@ def delete_recipe(id):
 # Waste routes
 @waste_bp.route('/')
 @login_required
+@admin_required
 def index():
     waste_logs = WasteLog.query.order_by(WasteLog.created_at.desc()).all()
     return render_template(
