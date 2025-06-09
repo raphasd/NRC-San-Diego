@@ -854,6 +854,118 @@ def add_client():
         form=form
     )
 
+@clients_bp.route('/add_client_ajax', methods=['POST'])
+@login_required
+def add_client_ajax():
+    try:
+        # Get form data
+        full_name = request.form.get('full_name', '').strip()
+        birth_date_str = request.form.get('birth_date', '').strip()
+        phone = request.form.get('phone', '').strip()
+        address = request.form.get('address', '').strip()
+        email = request.form.get('email', '').strip()
+        
+        # Validate required fields
+        if not full_name or not birth_date_str or not phone or not address:
+            return jsonify({
+                'success': False,
+                'message': 'Todos os campos obrigatórios devem ser preenchidos.'
+            })
+        
+        # Validate name length
+        if len(full_name) > 128:
+            return jsonify({
+                'success': False,
+                'message': 'Nome muito longo (máximo 128 caracteres).'
+            })
+        
+        # Validate phone length
+        if len(phone) > 20:
+            return jsonify({
+                'success': False,
+                'message': 'Telefone muito longo (máximo 20 caracteres).'
+            })
+        
+        # Validate address length
+        if len(address) > 256:
+            return jsonify({
+                'success': False,
+                'message': 'Endereço muito longo (máximo 256 caracteres).'
+            })
+        
+        # Validate email if provided
+        if email and len(email) > 120:
+            return jsonify({
+                'success': False,
+                'message': 'E-mail muito longo (máximo 120 caracteres).'
+            })
+        
+        # Parse and validate birth date
+        try:
+            from datetime import datetime
+            birth_date = datetime.strptime(birth_date_str, '%d/%m/%Y').date()
+        except ValueError:
+            return jsonify({
+                'success': False,
+                'message': 'Data de nascimento inválida. Use o formato DD/MM/AAAA.'
+            })
+        
+        # Validate birth date range
+        today = datetime.now().date()
+        min_date = datetime(1900, 1, 1).date()
+        
+        if birth_date > today:
+            return jsonify({
+                'success': False,
+                'message': 'Data de nascimento não pode ser no futuro.'
+            })
+        
+        if birth_date < min_date:
+            return jsonify({
+                'success': False,
+                'message': 'Data de nascimento muito antiga.'
+            })
+        
+        # Check if client already exists (by phone)
+        existing_client = Client.query.filter_by(phone=phone).first()
+        if existing_client:
+            return jsonify({
+                'success': False,
+                'message': 'Já existe um cliente cadastrado com este telefone.'
+            })
+        
+        # Create new client
+        client = Client(
+            full_name=full_name,
+            birth_date=birth_date,
+            phone=phone,
+            address=address,
+            email=email if email else None,
+            created_by=current_user.id
+        )
+        
+        db.session.add(client)
+        db.session.commit()
+        
+        return jsonify({
+            'success': True,
+            'message': 'Cliente cadastrado com sucesso!',
+            'client': {
+                'id': client.id,
+                'full_name': client.full_name,
+                'phone': client.phone,
+                'email': client.email or ''
+            }
+        })
+        
+    except Exception as e:
+        db.session.rollback()
+        print(f"Error in add_client_ajax: {e}")
+        return jsonify({
+            'success': False,
+            'message': 'Erro interno do servidor. Tente novamente.'
+        })
+
 @clients_bp.route('/edit/<int:id>', methods=['GET', 'POST'])
 @login_required
 def edit_client(id):
