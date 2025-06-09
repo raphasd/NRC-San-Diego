@@ -354,7 +354,15 @@
                         data-user="{{ sale.creator.username }}">
                         <td>{{ sale.date.strftime('%d/%m/%Y') }}</td>
                         <td style="white-space: nowrap;">R$ {{ "{:,.2f}".format(sale.amount) }}</td>
-                        <td><span class="badge bg-success">{{ sale.category }}</span></td>
+                        <td><span class="badge bg-success">
+                            {% if sale.category == 'Dine-in' %}No Local
+                            {% elif sale.category == 'Takeout' %}Para Viagem
+                            {% elif sale.category == 'Delivery' %}Entrega
+                            {% elif sale.category == 'Catering' %}Eventos
+                            {% elif sale.category == 'Other' %}Outros
+                            {% else %}{{ sale.category }}
+                            {% endif %}
+                        </span></td>
                         <td><span class="badge bg-primary">{{ sale.payment_method or 'Dinheiro' }}</span></td>
                         <td>
                             {% if sale.client %}
@@ -743,7 +751,7 @@ function initializeClientSearch() {
             clients = data;
         })
         .catch(error => {
-            console.error('Error loading clients:', error);
+            console.error('Erro ao carregar clientes:', error);
         });
     
     function filterClients(query) {
