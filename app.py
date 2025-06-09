@@ -25,6 +25,9 @@ app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
 # Initialize CSRF protection
 csrf = CSRFProtect(app)
 
+# Configure CSRF exemptions
+app.config['WTF_CSRF_CHECK_DEFAULT'] = False
+
 # Database configuration
 app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL", "sqlite:///restaurant.db")
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
