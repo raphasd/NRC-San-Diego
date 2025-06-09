@@ -455,12 +455,13 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
     
+    {% if is_admin %}
     // Create inventory status chart
     const inventoryChart = document.getElementById('inventoryStatusChart');
     if (inventoryChart) {
         try {
             const lowStock = {{ low_stock_items|length }};
-            const normalStock = {{ total_items - low_stock_items|length }};
+            const normalStock = {{ (total_items or 0) - low_stock_items|length }};
             
             if (lowStock > 0 || normalStock > 0) {
                 new Chart(inventoryChart, {
@@ -512,8 +513,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const wasteChart = document.getElementById('wasteReasonChart');
     if (wasteChart) {
         try {
-            const wasteReasons = {{ waste_stats.waste_by_reason.keys()|list|tojson }};
-            const wasteAmounts = {{ waste_stats.waste_by_reason.values()|list|tojson }};
+            const wasteReasons = {{ waste_stats.waste_by_reason.keys()|list|tojson if waste_stats else [] }};
+            const wasteAmounts = {{ waste_stats.waste_by_reason.values()|list|tojson if waste_stats else [] }};
             
             if (wasteReasons.length > 0 && wasteAmounts.length > 0) {
                 new Chart(wasteChart, {
@@ -566,6 +567,7 @@ document.addEventListener('DOMContentLoaded', function() {
             wasteChart.parentElement.innerHTML = '<div class="alert alert-warning text-center">Erro ao carregar gráfico de desperdício</div>';
         }
     }
+    {% endif %}
 });
 </script>
 {% endblock %}
