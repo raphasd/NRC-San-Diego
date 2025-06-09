@@ -1098,91 +1098,105 @@ function initializeCancelSale() {
     if (!cancelBtn || !modal) return;
     
     cancelBtn.addEventListener('click', function() {
-        // Confirm cancellation
-        if (confirm('Tem certeza que deseja cancelar esta venda? Todos os dados serão perdidos.')) {
-            // Clear all form fields
-            const form = document.getElementById('saleForm');
-            if (form) {
-                form.reset();
-                
-                // Set today's date
-                const dateInput = form.querySelector('input[type="date"]');
-                if (dateInput) {
-                    const today = new Date();
-                    const todayString = today.toISOString().split('T')[0];
-                    dateInput.value = todayString;
-                }
-                
-                // Clear client selection
-                const clientSearchInput = form.querySelector('input[name="client_search"]');
-                const clientIdInput = form.querySelector('input[name="client_id"]');
-                if (clientSearchInput) clientSearchInput.value = '';
-                if (clientIdInput) clientIdInput.value = '';
-                
-                // Clear selected products
-                if (window.selectedProducts) {
-                    window.selectedProducts = [];
-                }
-                
-                // Clear products display
-                const selectedProductsDiv = document.getElementById('selectedProducts');
-                const noProductsMessage = document.getElementById('noProductsMessage');
-                const selectedProductsData = document.getElementById('selectedProductsData');
-                
-                if (selectedProductsDiv) {
-                    selectedProductsDiv.innerHTML = '';
-                }
-                if (noProductsMessage) {
-                    noProductsMessage.style.display = 'block';
-                }
-                if (selectedProductsData) {
-                    selectedProductsData.value = '';
-                }
-                
-                // Reset total amount
-                const amountInput = form.querySelector('input[name="amount"]');
-                const totalDisplay = document.getElementById('saleTotal');
-                if (amountInput) amountInput.value = '';
-                if (totalDisplay) totalDisplay.textContent = 'R$ 0,00';
-                
-                // Reset delivery region
-                const deliveryRegionSelect = form.querySelector('select[name="delivery_region_id"]');
-                if (deliveryRegionSelect) {
-                    deliveryRegionSelect.value = '';
-                }
-                
-                // Hide delivery fee display
-                const deliveryFeeDisplay = document.getElementById('deliveryFeeDisplay');
-                if (deliveryFeeDisplay) {
-                    deliveryFeeDisplay.style.display = 'none';
-                }
-                
-                // Reset category to default
-                const categorySelect = form.querySelector('select[name="category"]');
-                if (categorySelect) {
-                    categorySelect.value = categorySelect.options[0].value;
-                }
-                
-                // Hide delivery region section
-                const deliverySection = document.getElementById('deliverySection');
-                if (deliverySection) {
-                    deliverySection.style.display = 'none';
-                }
-                
-                // Clear product selection
-                const productSelect = document.getElementById('productSelect');
-                const quantityInput = document.getElementById('productQuantity');
-                if (productSelect) productSelect.value = '';
-                if (quantityInput) quantityInput.value = '1';
-                
-                // Hide suggestions
-                const suggestionsDiv = document.getElementById('clientSuggestions');
-                if (suggestionsDiv) {
-                    suggestionsDiv.style.display = 'none';
-                }
-                
-                console.log('Venda cancelada - todos os campos foram limpos');
+        // Clear all form fields
+        const form = document.getElementById('saleForm');
+        if (form) {
+            form.reset();
+            
+            // Set today's date
+            const dateInput = form.querySelector('input[type="date"]');
+            if (dateInput) {
+                const today = new Date();
+                const todayString = today.toISOString().split('T')[0];
+                dateInput.value = todayString;
             }
+            
+            // Clear client selection
+            const clientSearchInput = form.querySelector('input[name="client_search"]');
+            const clientIdInput = form.querySelector('input[name="client_id"]');
+            if (clientSearchInput) clientSearchInput.value = '';
+            if (clientIdInput) clientIdInput.value = '';
+            
+            // Clear selected products
+            if (window.selectedProducts) {
+                window.selectedProducts = [];
+            }
+            
+            // Clear products display
+            const selectedProductsDiv = document.getElementById('selectedProducts');
+            const noProductsMessage = document.getElementById('noProductsMessage');
+            const selectedProductsData = document.getElementById('selectedProductsData');
+            
+            if (selectedProductsDiv) {
+                selectedProductsDiv.innerHTML = '';
+            }
+            if (noProductsMessage) {
+                noProductsMessage.style.display = 'block';
+            }
+            if (selectedProductsData) {
+                selectedProductsData.value = '';
+            }
+            
+            // Reset total amount
+            const amountInput = form.querySelector('input[name="amount"]');
+            const totalDisplay = document.getElementById('saleTotal');
+            if (amountInput) amountInput.value = '';
+            if (totalDisplay) totalDisplay.textContent = 'R$ 0,00';
+            
+            // Reset delivery region
+            const deliveryRegionSelect = form.querySelector('select[name="delivery_region_id"]');
+            if (deliveryRegionSelect) {
+                deliveryRegionSelect.value = '';
+            }
+            
+            // Hide delivery fee display
+            const deliveryFeeDisplay = document.getElementById('deliveryFeeDisplay');
+            if (deliveryFeeDisplay) {
+                deliveryFeeDisplay.style.display = 'none';
+            }
+            
+            // Reset category to default
+            const categorySelect = form.querySelector('select[name="category"]');
+            if (categorySelect) {
+                categorySelect.value = categorySelect.options[0].value;
+            }
+            
+            // Hide delivery region section
+            const deliverySection = document.getElementById('deliverySection');
+            if (deliverySection) {
+                deliverySection.style.display = 'none';
+            }
+            
+            // Clear product selection
+            const productSelect = document.getElementById('productSelect');
+            const quantityInput = document.getElementById('productQuantity');
+            if (productSelect) productSelect.value = '';
+            if (quantityInput) quantityInput.value = '1';
+            
+            // Hide suggestions
+            const suggestionsDiv = document.getElementById('clientSuggestions');
+            if (suggestionsDiv) {
+                suggestionsDiv.style.display = 'none';
+            }
+            
+            // Show success message
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'alert alert-info alert-dismissible fade show position-fixed';
+            alertDiv.style.top = '20px';
+            alertDiv.style.right = '20px';
+            alertDiv.style.zIndex = '9999';
+            alertDiv.innerHTML = `
+                <i class="fas fa-info-circle"></i> Venda cancelada! Todos os campos foram limpos.
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.body.appendChild(alertDiv);
+            
+            // Auto-remove alert after 3 seconds
+            setTimeout(() => {
+                if (alertDiv && alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }, 3000);
         }
     });
 }
