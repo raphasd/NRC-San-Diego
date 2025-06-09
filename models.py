@@ -141,6 +141,8 @@ class Sale(db.Model):
     category = db.Column(db.String(64), nullable=False)  # e.g., Dine-in, Takeout, Delivery
     payment_method = db.Column(db.String(32), nullable=False, default='Dinheiro')  # Payment method
     client_id = db.Column(db.Integer, db.ForeignKey('clients.id'), nullable=True)  # Optional client
+    delivery_region_id = db.Column(db.Integer, db.ForeignKey('delivery_regions.id'), nullable=True)  # Delivery region for delivery orders
+    delivery_fee = db.Column(db.Float, default=0.0)  # Cached delivery fee amount
     created_by = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.now)
     updated_at = db.Column(db.DateTime, default=datetime.now, onupdate=datetime.now)
@@ -201,6 +203,22 @@ class Product(db.Model):
     
     def __repr__(self):
         return f'<Product {self.name}>'
+
+
+class DeliveryRegion(db.Model):
+    __tablename__ = 'delivery_regions'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(128), nullable=False, unique=True)
+    fee = db.Column(db.Float, nullable=False)
+    is_active = db.Column(db.Boolean, default=True)
+    created_at = db.Column(db.DateTime, default=datetime.now)
+    updated_at = db.Column(db.DateTime, default=datetime.now, onupdate=datetime.now)
+    
+    # Relationships will be defined in Sale model
+    
+    def __repr__(self):
+        return f'<DeliveryRegion {self.name}: R$ {self.fee}>'
 
 
 class SaleItem(db.Model):

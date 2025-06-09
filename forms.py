@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, PasswordField, SubmitField, BooleanField, TextAreaField, SelectField, FloatField, DateField, IntegerField
+from wtforms import StringField, PasswordField, SubmitField, BooleanField, TextAreaField, SelectField, FloatField, DateField, IntegerField, HiddenField
 from wtforms.validators import DataRequired, Length, Email, EqualTo, ValidationError, Optional, NumberRange
 from wtforms.widgets import HiddenInput
 
@@ -149,13 +149,15 @@ class SaleForm(FlaskForm):
         ('Cartão de Débito', 'Cartão de Débito'),
         ('PIX', 'PIX')
     ], default='Dinheiro')
-    client_id = SelectField('Cliente', coerce=int, validators=[Optional()])
+    client_search = StringField('Cliente', validators=[Optional()], render_kw={"placeholder": "Digite o nome do cliente..."})
+    client_id = IntegerField(widget=HiddenInput())
+    delivery_region_id = SelectField('Região de Entrega', coerce=int, validators=[Optional()])
     submit = SubmitField('Registrar Venda')
     
     def __init__(self, *args, **kwargs):
         super(SaleForm, self).__init__(*args, **kwargs)
-        from models import Client
-        self.client_id.choices = [(0, 'Sem cliente específico')] + [(c.id, c.full_name) for c in Client.query.order_by('full_name').all()]
+        from models import DeliveryRegion
+        self.delivery_region_id.choices = [(0, 'Selecione uma região...')] + [(r.id, f"{r.name} - R$ {r.fee:.2f}") for r in DeliveryRegion.query.filter_by(is_active=True).order_by('name').all()]
 
 class ExpenseForm(FlaskForm):
     date = DateField('Data', validators=[DataRequired()])
