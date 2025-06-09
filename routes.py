@@ -35,18 +35,39 @@ def index():
 @main_bp.route('/dashboard')
 @login_required
 def dashboard():
-    # Get inventory statistics
-    total_items = InventoryItem.query.count()
-    total_value = calculate_total_inventory_value()
-    low_stock_items = get_low_stock_items()
+    # Role-based dashboard content
+    if current_user.is_admin:
+        # Admin users see full dashboard with all statistics
+        total_items = InventoryItem.query.count()
+        total_value = calculate_total_inventory_value()
+        low_stock_items = get_low_stock_items()
+        recent_waste = WasteLog.query.order_by(WasteLog.created_at.desc()).limit(5).all()
+        waste_stats = calculate_waste_stats()
+        
+        # Get expense data for the last 7 days
+        today = datetime.now().date()
+        week_ago = today - timedelta(days=7)
+        
+        expense_data = db.session.query(
+            func.date(Expense.date).label('date'),
+            func.sum(Expense.amount).label('total')
+        ).filter(Expense.date >= week_ago).group_by(func.date(Expense.date)).all()
+        
+        expense_dates = [data.date.strftime('%d/%m/%Y') for data in expense_data]
+        expense_amounts = [float(data.total) for data in expense_data]
+    else:
+        # Non-admin users see limited dashboard with only basic info
+        total_items = None
+        total_value = None
+        low_stock_items = []
+        recent_waste = []
+        waste_stats = {}
+        expense_dates = []
+        expense_amounts = []
+        today = datetime.now().date()
+        week_ago = today - timedelta(days=7)
     
-    # Get recent waste logs
-    recent_waste = WasteLog.query.order_by(WasteLog.created_at.desc()).limit(5).all()
-    
-    # Get sales data for the last 7 days
-    today = datetime.now().date()
-    week_ago = today - timedelta(days=7)
-    
+    # Sales data visible to all users
     sales_data = db.session.query(
         func.date(Sale.date).label('date'),
         func.sum(Sale.amount).label('total')
@@ -55,19 +76,6 @@ def dashboard():
     sales_dates = [data.date.strftime('%d/%m/%Y') for data in sales_data]
     sales_amounts = [float(data.total) for data in sales_data]
     
-    # Get expense data for the last 7 days
-    expense_data = db.session.query(
-        func.date(Expense.date).label('date'),
-        func.sum(Expense.amount).label('total')
-    ).filter(Expense.date >= week_ago).group_by(func.date(Expense.date)).all()
-    
-    expense_dates = [data.date.strftime('%d/%m/%Y') for data in expense_data]
-    expense_amounts = [float(data.total) for data in expense_data]
-    
-    # Calculate waste statistics
-    waste_stats = calculate_waste_stats()
-    
-    # Add today and timedelta to template context
     return render_template(
         'dashboard.html',
         title='Dashboard',
@@ -83,7 +91,8 @@ def dashboard():
         today=today,
         timedelta=timedelta,
         start_date=week_ago,
-        end_date=today
+        end_date=today,
+        is_admin=current_user.is_admin
     )
 
 # Inventory routes
@@ -782,6 +791,7 @@ def waste():
 
 @reports_bp.route('/profit_loss', methods=['GET', 'POST'])
 @login_required
+@admin_required
 def profit_loss():
     form = DateRangeForm()
     
