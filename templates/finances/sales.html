@@ -695,6 +695,16 @@ function initializeDeliveryLogic() {
             const baseAmount = parseFloat(amountInput.value) || 0;
             const totalWithFee = baseAmount + currentDeliveryFee;
             totalDisplay.textContent = `R$ ${totalWithFee.toFixed(2).replace('.', ',')}`;
+            
+            // Update the amount field to include delivery fee for submission
+            if (currentDeliveryFee > 0 && categorySelect.value === 'Delivery') {
+                amountInput.setAttribute('data-original-amount', baseAmount);
+                amountInput.value = totalWithFee.toFixed(2);
+            } else if (amountInput.hasAttribute('data-original-amount')) {
+                const originalAmount = parseFloat(amountInput.getAttribute('data-original-amount'));
+                amountInput.value = originalAmount.toFixed(2);
+                amountInput.removeAttribute('data-original-amount');
+            }
         }
     }
     
