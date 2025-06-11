@@ -319,7 +319,10 @@
 <!-- Hidden sales data for timezone calculations -->
 <div id="salesData" style="display: none;">
     {% for date, amount in zip(sales_dates, sales_amounts) %}
-    <div data-sale-date="{{ date }}" data-sale-amount="{{ amount }}"></div>
+    {% set parsed_date = date.split('/') %}
+    {% if parsed_date|length == 3 %}
+    <div data-sale-date="{{ parsed_date[2] }}-{{ parsed_date[1].zfill(2) }}-{{ parsed_date[0].zfill(2) }}" data-sale-amount="{{ amount }}"></div>
+    {% endif %}
     {% endfor %}
 </div>
 

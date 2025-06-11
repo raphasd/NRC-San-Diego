@@ -98,13 +98,15 @@ class TimezoneHandler {
      * Recalculate today's sales using local timezone
      */
     recalculateTodaySales() {
-        const salesRows = document.querySelectorAll('[data-sale-date]');
+        // Look for sales in both dashboard and sales page formats
+        const salesRows = document.querySelectorAll('[data-sale-date], .sale-entry[data-date]');
         const todayLocal = this.getTodayLocal();
         let todayTotal = 0;
 
         salesRows.forEach(row => {
-            const saleDate = row.getAttribute('data-sale-date');
-            const saleAmount = parseFloat(row.getAttribute('data-sale-amount') || 0);
+            // Handle both data-sale-date and data-date attributes
+            const saleDate = row.getAttribute('data-sale-date') || row.getAttribute('data-date');
+            const saleAmount = parseFloat(row.getAttribute('data-sale-amount') || row.getAttribute('data-amount') || 0);
             
             if (saleDate === todayLocal) {
                 todayTotal += saleAmount;
