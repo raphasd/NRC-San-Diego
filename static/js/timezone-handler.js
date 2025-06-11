@@ -144,32 +144,61 @@ class TimezoneHandler {
      * Filter sales table by local date
      */
     filterSalesByDate(filterType = 'today') {
-        const salesRows = document.querySelectorAll('[data-sale-date]');
+        const salesRows = document.querySelectorAll('.sale-entry[data-date], [data-sale-date]');
         const today = new Date();
+        const todayString = this.getTodayLocal();
         
         salesRows.forEach(row => {
-            const saleDate = new Date(row.getAttribute('data-sale-date'));
+            const saleDateStr = row.getAttribute('data-date') || row.getAttribute('data-sale-date');
             let shouldShow = true;
             
-            switch (filterType) {
-                case 'today':
-                    shouldShow = this.isToday(saleDate);
-                    break;
-                case 'yesterday':
-                    const yesterday = new Date(today);
-                    yesterday.setDate(yesterday.getDate() - 1);
-                    shouldShow = saleDate.toDateString() === yesterday.toDateString();
-                    break;
-                case 'this_week':
-                    const startOfWeek = new Date(today);
-                    startOfWeek.setDate(today.getDate() - today.getDay());
-                    shouldShow = saleDate >= startOfWeek;
-                    break;
-                default:
-                    shouldShow = true;
+            if (saleDateStr) {
+                const saleDate = new Date(saleDateStr + 'T00:00:00');
+                
+                switch (filterType) {
+                    case 'today':
+                        shouldShow = saleDateStr === todayString;
+                        break;
+                    case 'yesterday':
+                        const yesterday = new Date(today);
+                        yesterday.setDate(yesterday.getDate() - 1);
+                        const yesterdayString = yesterday.getFullYear() + '-' + 
+                                             String(yesterday.getMonth() + 1).padStart(2, '0') + '-' + 
+                                             String(yesterday.getDate()).padStart(2, '0');
+                        shouldShow = saleDateStr === yesterdayString;
+                        break;
+                    case 'this_week':
+                        const startOfWeek = new Date(today);
+                        startOfWeek.setDate(today.getDate() - today.getDay());
+                        const startOfWeekString = startOfWeek.getFullYear() + '-' + 
+                                                String(startOfWeek.getMonth() + 1).padStart(2, '0') + '-' + 
+                                                String(startOfWeek.getDate()).padStart(2, '0');
+                        shouldShow = saleDateStr >= startOfWeekString;
+                        break;
+                    case 'all':
+                        shouldShow = true;
+                        break;
+                    default:
+                        shouldShow = true;
+                }
             }
             
             row.style.display = shouldShow ? '' : 'none';
+        });
+        
+        // Update count of visible sales
+        this.updateVisibleSalesCount();
+    }
+
+    /**
+     * Update count of visible sales
+     */
+    updateVisibleSalesCount() {
+        const visibleSales = document.querySelectorAll('.sale-entry[data-date]:not([style*="display: none"]), [data-sale-date]:not([style*="display: none"])');
+        const countElements = document.querySelectorAll('[data-sales-count]');
+        
+        countElements.forEach(element => {
+            element.textContent = visibleSales.length;
         });
     }
 }

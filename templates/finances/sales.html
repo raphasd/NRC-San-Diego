@@ -91,7 +91,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <form method="POST" action="{{ url_for('finances.add_sale') }}" id="saleForm">
+                <form method="POST" action="{{ url_for('finances.add_sale') }}" id="saleForm" data-sale-form="true">
                     {{ form.hidden_tag() }}
                     <input type="hidden" id="selectedProductsData" name="selected_products" value="">
                     

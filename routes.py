@@ -67,7 +67,10 @@ def dashboard():
         today = datetime.now().date()
         week_ago = today - timedelta(days=7)
     
-    # Sales data visible to all users
+    # Sales data visible to all users - get individual sales for proper timezone handling
+    recent_sales = Sale.query.filter(Sale.date >= week_ago).order_by(Sale.date.desc()).all()
+    
+    # Aggregate sales by date for charts
     sales_data = db.session.query(
         func.date(Sale.date).label('date'),
         func.sum(Sale.amount).label('total')
@@ -83,6 +86,7 @@ def dashboard():
         total_value=total_value,
         low_stock_items=low_stock_items,
         recent_waste=recent_waste,
+        recent_sales=recent_sales,
         sales_dates=sales_dates,
         sales_amounts=sales_amounts,
         expense_dates=expense_dates,
