@@ -98,37 +98,59 @@ class TimezoneHandler {
      * Recalculate today's sales using local timezone
      */
     recalculateTodaySales() {
-        // Look for sales in both dashboard and sales page formats
-        const salesRows = document.querySelectorAll('[data-sale-date], .sale-entry[data-date]');
         const todayLocal = this.getTodayLocal();
         let todayTotal = 0;
 
-        console.log('Today local date:', todayLocal);
-        console.log('Found sales rows:', salesRows.length);
-
-        salesRows.forEach(row => {
-            // Handle both data-sale-date and data-date attributes
-            const saleDate = row.getAttribute('data-sale-date') || row.getAttribute('data-date');
-            const saleAmount = parseFloat(row.getAttribute('data-sale-amount') || row.getAttribute('data-amount') || 0);
-            
-            console.log('Sale date:', saleDate, 'Amount:', saleAmount, 'Matches today:', saleDate === todayLocal);
+        // Look for sales data in dashboard format
+        const dashboardSales = document.querySelectorAll('#salesData [data-sale-date]');
+        console.log('Dashboard sales found:', dashboardSales.length);
+        console.log('Today local:', todayLocal);
+        
+        dashboardSales.forEach(row => {
+            const saleDate = row.getAttribute('data-sale-date');
+            const saleAmount = parseFloat(row.getAttribute('data-sale-amount') || 0);
+            console.log('Checking sale:', saleDate, 'amount:', saleAmount, 'matches:', saleDate === todayLocal);
             
             if (saleDate === todayLocal) {
                 todayTotal += saleAmount;
             }
         });
 
-        console.log('Total for today:', todayTotal);
+        // Look for sales data in sales page format
+        const salesPageRows = document.querySelectorAll('.sale-entry[data-date]');
+        console.log('Sales page rows found:', salesPageRows.length);
+        
+        salesPageRows.forEach(row => {
+            const saleDate = row.getAttribute('data-date');
+            const saleAmount = parseFloat(row.getAttribute('data-amount') || 0);
+            console.log('Checking sale page row:', saleDate, 'amount:', saleAmount, 'matches:', saleDate === todayLocal);
+            
+            if (saleDate === todayLocal) {
+                todayTotal += saleAmount;
+            }
+        });
+
+        console.log('Final today total:', todayTotal);
 
         // Update today's sales display
         const todaySalesElements = document.querySelectorAll('[data-today-sales]');
-        console.log('Found today sales elements:', todaySalesElements.length);
+        console.log('Today sales elements found:', todaySalesElements.length);
         
         todaySalesElements.forEach(element => {
-            element.textContent = `R$ ${todayTotal.toLocaleString('pt-BR', {
+            const formattedAmount = `R$ ${todayTotal.toLocaleString('pt-BR', {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2
             })}`;
+            console.log('Setting element text to:', formattedAmount);
+            element.textContent = formattedAmount;
+        });
+
+        // Also update the display that shows today's date
+        const todayDisplayElements = document.querySelectorAll('[data-today-display]');
+        const todayBR = this.getTodayBR();
+        
+        todayDisplayElements.forEach(element => {
+            element.textContent = todayBR;
         });
     }
 
