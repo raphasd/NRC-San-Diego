@@ -70,6 +70,9 @@ def dashboard():
     # Sales data visible to all users - get individual sales for proper timezone handling
     recent_sales = Sale.query.filter(Sale.date >= week_ago).order_by(Sale.date.desc()).all()
     
+    # Calculate today's sales total
+    today_sales_total = Sale.query.filter(Sale.date == today).with_entities(func.sum(Sale.amount)).scalar() or 0
+    
     # Aggregate sales by date for charts
     sales_data = db.session.query(
         func.date(Sale.date).label('date'),
@@ -87,6 +90,7 @@ def dashboard():
         low_stock_items=low_stock_items,
         recent_waste=recent_waste,
         recent_sales=recent_sales,
+        today_sales_total=today_sales_total,
         sales_dates=sales_dates,
         sales_amounts=sales_amounts,
         expense_dates=expense_dates,
@@ -449,11 +453,15 @@ def sales():
     today = datetime.now()
     form.date.data = datetime.now().date()
     
+    # Calculate today's sales total
+    today_sales_total = Sale.query.filter(Sale.date == today.date()).with_entities(func.sum(Sale.amount)).scalar() or 0
+    
     return render_template(
         'finances/sales.html',
         title='Gerenciamento de Vendas',
         sales=sales,
         products=products,
+        today_sales_total=today_sales_total,
         form=form,
         today=today
     )

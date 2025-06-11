@@ -39,8 +39,8 @@
             <div class="col-md-3 mb-3 mb-md-0">
                 <div class="card bg-primary text-white h-100">
                     <div class="card-body text-center d-flex flex-column justify-content-center" style="min-height: 120px;">
-                        <div class="mb-2 fw-bold" style="font-size: 1.5rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2;" data-today-sales>
-                            R$ 0,00
+                        <div class="mb-2 fw-bold" style="font-size: 1.5rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2;">
+                            R$ {{ "{:,.2f}".format(today_sales_total) }}
                         </div>
                         <h6 class="card-title mb-0">Vendas de Hoje</h6>
                     </div>

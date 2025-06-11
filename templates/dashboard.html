@@ -75,10 +75,10 @@
             <div class="card-body text-center">
                 <h1 class="display-5 mb-3"><i class="fas fa-cash-register text-success"></i></h1>
                 <h5 class="card-title">Vendas Hoje</h5>
-                <h3 class="card-text" data-today-sales>
-                    R$ 0,00
+                <h3 class="card-text">
+                    R$ {{ "{:,.2f}".format(today_sales_total) }}
                 </h3>
-                <p class="card-text text-muted" data-today-display></p>
+                <p class="card-text text-muted">{{ today.strftime('%d/%m/%Y') }}</p>
             </div>
         </div>
     </div>
