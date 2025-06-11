@@ -103,18 +103,27 @@ class TimezoneHandler {
         const todayLocal = this.getTodayLocal();
         let todayTotal = 0;
 
+        console.log('Today local date:', todayLocal);
+        console.log('Found sales rows:', salesRows.length);
+
         salesRows.forEach(row => {
             // Handle both data-sale-date and data-date attributes
             const saleDate = row.getAttribute('data-sale-date') || row.getAttribute('data-date');
             const saleAmount = parseFloat(row.getAttribute('data-sale-amount') || row.getAttribute('data-amount') || 0);
+            
+            console.log('Sale date:', saleDate, 'Amount:', saleAmount, 'Matches today:', saleDate === todayLocal);
             
             if (saleDate === todayLocal) {
                 todayTotal += saleAmount;
             }
         });
 
+        console.log('Total for today:', todayTotal);
+
         // Update today's sales display
         const todaySalesElements = document.querySelectorAll('[data-today-sales]');
+        console.log('Found today sales elements:', todaySalesElements.length);
+        
         todaySalesElements.forEach(element => {
             element.textContent = `R$ ${todayTotal.toLocaleString('pt-BR', {
                 minimumFractionDigits: 2,
