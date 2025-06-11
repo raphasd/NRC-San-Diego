@@ -192,7 +192,7 @@
             {% for item in sale.sale_items %}
             <div class="info-line">
                 <span style="font-weight: bold; text-transform: uppercase;">{{ item.product.name }}</span>
-                <span>{{ item.quantity }}x</span>
+                <span style="font-weight: bold; text-transform: uppercase;">{{ item.quantity }}X</span>
             </div>
             <div class="info-line" style="margin-left: 10px; font-size: 11px;">
                 <span>R$ {{ "{:,.2f}".format(item.unit_price) }} cada</span>
