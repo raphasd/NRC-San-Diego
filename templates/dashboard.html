@@ -2,6 +2,10 @@
 
 {% block title %}Painel - Gestão de Pizzaria{% endblock %}
 
+{% block extra_head %}
+<script src="{{ url_for('static', filename='js/timezone-handler.js') }}"></script>
+{% endblock %}
+
 {% block content %}
 <h1 class="mb-4">
     <i class="fas fa-tachometer-alt"></i> Painel
@@ -71,16 +75,10 @@
             <div class="card-body text-center">
                 <h1 class="display-5 mb-3"><i class="fas fa-cash-register text-success"></i></h1>
                 <h5 class="card-title">Vendas Hoje</h5>
-                <h3 class="card-text">
-                    {% set today_sales = namespace(value=0) %}
-                    {% for date, amount in zip(sales_dates, sales_amounts) %}
-                        {% if date == today.strftime('%d/%m/%Y') %}
-                            {% set today_sales.value = amount %}
-                        {% endif %}
-                    {% endfor %}
-                    R${{ today_sales.value|round(2) }}
+                <h3 class="card-text" data-today-sales>
+                    R$ 0,00
                 </h3>
-                <p class="card-text text-muted">{{ today.strftime('%A, %d %b') }}</p>
+                <p class="card-text text-muted" data-today-display></p>
             </div>
         </div>
     </div>
@@ -317,6 +315,13 @@
     </div>
 </div>
 {% endblock %}
+
+<!-- Hidden sales data for timezone calculations -->
+<div id="salesData" style="display: none;">
+    {% for date, amount in zip(sales_dates, sales_amounts) %}
+    <div data-sale-date="{{ date }}" data-sale-amount="{{ amount }}"></div>
+    {% endfor %}
+</div>
 
 {% block scripts %}
 <script>

@@ -2,6 +2,10 @@
 
 {% block title %}Gerenciamento de Vendas - Pizzaria{% endblock %}
 
+{% block extra_head %}
+<script src="{{ url_for('static', filename='js/timezone-handler.js') }}"></script>
+{% endblock %}
+
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h1>

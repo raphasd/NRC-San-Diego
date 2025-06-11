@@ -1,0 +1,213 @@
+/**
+ * Timezone Handler for Restaurant Management System
+ * Handles local date/time operations to fix timezone issues
+ */
+
+class TimezoneHandler {
+    constructor() {
+        this.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        this.init();
+    }
+
+    init() {
+        // Set default date inputs to today's local date
+        this.setTodayAsDefault();
+        
+        // Update any "today" displays with correct local date
+        this.updateTodayDisplays();
+        
+        // Set up date form handlers
+        this.setupDateFormHandlers();
+    }
+
+    /**
+     * Get today's date in YYYY-MM-DD format (local timezone)
+     */
+    getTodayLocal() {
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, '0');
+        const day = String(today.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
+    /**
+     * Get current date in DD/MM/YYYY format (Brazilian style)
+     */
+    getTodayBR() {
+        const today = new Date();
+        const day = String(today.getDate()).padStart(2, '0');
+        const month = String(today.getMonth() + 1).padStart(2, '0');
+        const year = today.getFullYear();
+        return `${day}/${month}/${year}`;
+    }
+
+    /**
+     * Convert date to local timezone for comparison
+     */
+    dateToLocal(dateString) {
+        if (!dateString) return null;
+        const date = new Date(dateString);
+        return new Date(date.getTime() + date.getTimezoneOffset() * 60000);
+    }
+
+    /**
+     * Check if a date is today (local timezone)
+     */
+    isToday(dateString) {
+        if (!dateString) return false;
+        const date = new Date(dateString);
+        const today = new Date();
+        
+        return date.getDate() === today.getDate() &&
+               date.getMonth() === today.getMonth() &&
+               date.getFullYear() === today.getFullYear();
+    }
+
+    /**
+     * Set default values for date inputs to today's local date
+     */
+    setTodayAsDefault() {
+        const dateInputs = document.querySelectorAll('input[type="date"]');
+        const todayLocal = this.getTodayLocal();
+        
+        dateInputs.forEach(input => {
+            if (!input.value && input.name === 'date') {
+                input.value = todayLocal;
+            }
+        });
+    }
+
+    /**
+     * Update displays that show "today" information
+     */
+    updateTodayDisplays() {
+        // Update any elements that show today's date
+        const todayElements = document.querySelectorAll('[data-today-display]');
+        const todayBR = this.getTodayBR();
+        
+        todayElements.forEach(element => {
+            element.textContent = todayBR;
+        });
+
+        // Update sales calculations for today
+        this.recalculateTodaySales();
+    }
+
+    /**
+     * Recalculate today's sales using local timezone
+     */
+    recalculateTodaySales() {
+        const salesRows = document.querySelectorAll('[data-sale-date]');
+        const todayLocal = this.getTodayLocal();
+        let todayTotal = 0;
+
+        salesRows.forEach(row => {
+            const saleDate = row.getAttribute('data-sale-date');
+            const saleAmount = parseFloat(row.getAttribute('data-sale-amount') || 0);
+            
+            if (saleDate === todayLocal) {
+                todayTotal += saleAmount;
+            }
+        });
+
+        // Update today's sales display
+        const todaySalesElements = document.querySelectorAll('[data-today-sales]');
+        todaySalesElements.forEach(element => {
+            element.textContent = `R$ ${todayTotal.toLocaleString('pt-BR', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            })}`;
+        });
+    }
+
+    /**
+     * Setup form handlers to ensure proper date handling
+     */
+    setupDateFormHandlers() {
+        // Intercept sale form submissions to validate dates
+        const saleForms = document.querySelectorAll('form[data-sale-form]');
+        
+        saleForms.forEach(form => {
+            form.addEventListener('submit', (e) => {
+                const dateInput = form.querySelector('input[name="date"]');
+                if (dateInput && !dateInput.value) {
+                    dateInput.value = this.getTodayLocal();
+                }
+            });
+        });
+    }
+
+    /**
+     * Filter sales table by local date
+     */
+    filterSalesByDate(filterType = 'today') {
+        const salesRows = document.querySelectorAll('[data-sale-date]');
+        const today = new Date();
+        
+        salesRows.forEach(row => {
+            const saleDate = new Date(row.getAttribute('data-sale-date'));
+            let shouldShow = true;
+            
+            switch (filterType) {
+                case 'today':
+                    shouldShow = this.isToday(saleDate);
+                    break;
+                case 'yesterday':
+                    const yesterday = new Date(today);
+                    yesterday.setDate(yesterday.getDate() - 1);
+                    shouldShow = saleDate.toDateString() === yesterday.toDateString();
+                    break;
+                case 'this_week':
+                    const startOfWeek = new Date(today);
+                    startOfWeek.setDate(today.getDate() - today.getDay());
+                    shouldShow = saleDate >= startOfWeek;
+                    break;
+                default:
+                    shouldShow = true;
+            }
+            
+            row.style.display = shouldShow ? '' : 'none';
+        });
+    }
+}
+
+// Initialize timezone handler when DOM is loaded
+document.addEventListener('DOMContentLoaded', function() {
+    window.timezoneHandler = new TimezoneHandler();
+    
+    // Add quick filter buttons for sales
+    const filterContainer = document.getElementById('salesQuickFilters');
+    if (filterContainer) {
+        const filters = [
+            { key: 'today', label: 'Hoje' },
+            { key: 'yesterday', label: 'Ontem' },
+            { key: 'this_week', label: 'Esta Semana' },
+            { key: 'all', label: 'Todas' }
+        ];
+        
+        filters.forEach(filter => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'btn btn-outline-primary btn-sm me-2';
+            button.textContent = filter.label;
+            button.addEventListener('click', () => {
+                // Remove active class from all buttons
+                filterContainer.querySelectorAll('button').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                // Add active class to clicked button
+                button.classList.add('active');
+                // Filter sales
+                window.timezoneHandler.filterSalesByDate(filter.key);
+            });
+            
+            // Set 'Hoje' as default active
+            if (filter.key === 'today') {
+                button.classList.add('active');
+            }
+            
+            filterContainer.appendChild(button);
+        });
+    }
+});
