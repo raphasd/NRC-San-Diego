@@ -173,8 +173,8 @@
             </div>
             {% if sale.client.address %}
             <div style="margin-top: 5px;">
-                <strong>Endereço:</strong><br>
-                {{ sale.client.address }}
+                <strong style="text-transform: uppercase;">ENDEREÇO:</strong><br>
+                <span style="font-weight: bold; text-transform: uppercase;">{{ sale.client.address }}</span>
             </div>
             {% endif %}
             {% else %}
@@ -191,7 +191,7 @@
             <div class="section-title">PRODUTOS</div>
             {% for item in sale.sale_items %}
             <div class="info-line">
-                <span>{{ item.product.name }}</span>
+                <span style="font-weight: bold; text-transform: uppercase;">{{ item.product.name }}</span>
                 <span>{{ item.quantity }}x</span>
             </div>
             <div class="info-line" style="margin-left: 10px; font-size: 11px;">
