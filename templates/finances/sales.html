@@ -53,7 +53,7 @@
                         <h5 class="card-title">Vendas por Forma de Pagamento</h5>
                         {% if sales %}
                             <div class="mt-3">
-                                <p class="mb-3">Total de vendas hoje: <strong>R$ {{ sales|selectattr('date', 'equalto', today.date())|sum(attribute='amount')|round(2) }}</strong></p>
+                                <p class="mb-3">Total de vendas hoje: <strong>R$ {{ today_sales_total|round(2) }}</strong></p>
                                 <p class="mb-3">Total geral: <strong>R$ {{ sales|sum(attribute='amount')|round(2) }}</strong></p>
                                 
                                 <h6>Métodos de pagamento mais utilizados:</h6>
