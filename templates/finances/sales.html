@@ -367,7 +367,7 @@
                         data-user="{{ sale.creator.username }}">
                         <td>{{ sale.date.strftime('%d/%m/%Y') }}</td>
                         <td style="white-space: nowrap;">R$ {{ "{:,.2f}".format(sale.amount) }}</td>
-                        <td><span class="badge bg-success">
+                        <td><span class="badge" style="background-color: #e9ecef; color: #000; border: 1px solid #dee2e6;">
                             {% if sale.category == 'Dine-in' %}No Local
                             {% elif sale.category == 'Takeout' %}Para Viagem
                             {% elif sale.category == 'Delivery' %}Entrega
@@ -376,10 +376,10 @@
                             {% else %}{{ sale.category }}
                             {% endif %}
                         </span></td>
-                        <td><span class="badge bg-primary">{{ sale.payment_method or 'Dinheiro' }}</span></td>
+                        <td><span class="badge" style="background-color: #e9ecef; color: #000; border: 1px solid #dee2e6;">{{ sale.payment_method or 'Dinheiro' }}</span></td>
                         <td>
                             {% if sale.client %}
-                                <span class="badge bg-info">{{ sale.client.full_name }}</span>
+                                <span class="badge" style="background-color: #e9ecef; color: #000; border: 1px solid #dee2e6;">{{ sale.client.full_name }}</span>
                             {% else %}
                                 <span class="text-muted">Sem cliente</span>
                             {% endif %}
