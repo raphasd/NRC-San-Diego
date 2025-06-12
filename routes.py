@@ -65,7 +65,7 @@ def dashboard():
         waste_stats = {}
         expense_dates = []
         expense_amounts = []
-        today = datetime.now().date()
+        today = get_sao_paulo_time().date()
         week_ago = today - timedelta(days=7)
     
     # Sales data visible to all users - get individual sales for proper timezone handling
@@ -451,8 +451,8 @@ def sales():
     sales = Sale.query.order_by(Sale.date.desc(), Sale.created_at.desc(), Sale.id.desc()).all()
     products = Product.query.filter_by(is_active=True).order_by(Product.name).all()
     form = SaleForm()
-    today = datetime.now()
-    form.date.data = datetime.now().date()
+    today = get_sao_paulo_time()
+    form.date.data = today.date()
     
     # Calculate today's sales total
     today_sales_total = Sale.query.filter(Sale.date == today.date()).with_entities(func.sum(Sale.amount)).scalar() or 0

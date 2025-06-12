@@ -237,7 +237,7 @@ class SaleItem(db.Model):
     quantity = db.Column(db.Integer, nullable=False, default=1)
     unit_price = db.Column(db.Float, nullable=False)
     total_price = db.Column(db.Float, nullable=False)
-    created_at = db.Column(db.DateTime, default=datetime.now)
+    created_at = db.Column(db.DateTime, default=get_sao_paulo_time)
     
     # Relationships
     product = db.relationship('Product', backref='sale_items', lazy=True)

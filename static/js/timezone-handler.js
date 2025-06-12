@@ -4,13 +4,16 @@
  */
 
 function initTimezoneHandler() {
-    // Get today's date in local timezone
+    // Get today's date in São Paulo timezone
     function getTodayLocal() {
-        const today = new Date();
-        const year = today.getFullYear();
-        const month = String(today.getMonth() + 1).padStart(2, '0');
-        const day = String(today.getDate()).padStart(2, '0');
-        return `${year}-${month}-${day}`;
+        // Get current time in São Paulo timezone
+        const saoPauloTime = new Date().toLocaleString("en-CA", {
+            timeZone: "America/Sao_Paulo",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+        });
+        return saoPauloTime;
     }
 
     // Calculate today's sales
@@ -70,6 +73,10 @@ function initTimezoneHandler() {
             }
         });
     }
+    
+    // Add console logging for debugging
+    console.log('São Paulo timezone handler initialized');
+    console.log('Current São Paulo date:', getTodayLocal());
 
     // Initialize everything
     setTodayAsDefault();
