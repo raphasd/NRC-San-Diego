@@ -34,6 +34,9 @@ app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
     'pool_pre_ping': True,
     "pool_recycle": 300,
+    'pool_size': 5,
+    'max_overflow': 0,
+    'pool_timeout': 30
 }
 
 # Initialize SQLAlchemy with app
@@ -65,11 +68,6 @@ with app.app_context():
     app.register_blueprint(clients_bp, url_prefix='/clients')
     app.register_blueprint(products_bp, url_prefix='/products')
     app.register_blueprint(admin_bp)
-    
-    # Import models and create tables
-    import models
-    db.create_all()
-    logging.info("Database tables created")
 
 # Setup user loader for Flask-Login
 @login_manager.user_loader

@@ -450,7 +450,7 @@ def sales():
     sales = Sale.query.order_by(Sale.date.desc(), Sale.created_at.desc(), Sale.id.desc()).all()
     products = Product.query.filter_by(is_active=True).order_by(Product.name).all()
     form = SaleForm()
-    today = get_sao_paulo_date()
+    today = datetime.now().date()
     form.date.data = today
     
     # Calculate today's sales total
