@@ -1,19 +1,7 @@
 from datetime import datetime
-import pytz
 from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
 from app import db
-
-# São Paulo timezone utility - optimized for performance
-_sao_paulo_tz = pytz.timezone('America/Sao_Paulo')
-
-def get_sao_paulo_time():
-    """Get current time in São Paulo timezone"""
-    return datetime.now(_sao_paulo_tz).replace(tzinfo=None)
-
-def get_sao_paulo_date():
-    """Get current date in São Paulo timezone"""
-    return datetime.now(_sao_paulo_tz).date()
 
 # User model for authentication
 class User(UserMixin, db.Model):
@@ -147,7 +135,7 @@ class Sale(db.Model):
     __tablename__ = 'sales'
     
     id = db.Column(db.Integer, primary_key=True)
-    date = db.Column(db.Date, nullable=False, default=get_sao_paulo_date)
+    date = db.Column(db.Date, nullable=False, default=datetime.now().date)
     amount = db.Column(db.Float, nullable=False)
     description = db.Column(db.String(256))
     category = db.Column(db.String(64), nullable=False)  # e.g., Dine-in, Takeout, Delivery
@@ -156,8 +144,8 @@ class Sale(db.Model):
     delivery_region_id = db.Column(db.Integer, db.ForeignKey('delivery_regions.id'), nullable=True)  # Delivery region for delivery orders
     delivery_fee = db.Column(db.Float, default=0.0)  # Cached delivery fee amount
     created_by = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
-    created_at = db.Column(db.DateTime, default=get_sao_paulo_time)
-    updated_at = db.Column(db.DateTime, default=get_sao_paulo_time, onupdate=get_sao_paulo_time)
+    created_at = db.Column(db.DateTime, default=datetime.now)
+    updated_at = db.Column(db.DateTime, default=datetime.now, onupdate=datetime.now)
     
     # Relationships
     sale_items = db.relationship('SaleItem', backref='sale', lazy=True, cascade='all, delete-orphan')
@@ -242,7 +230,7 @@ class SaleItem(db.Model):
     quantity = db.Column(db.Integer, nullable=False, default=1)
     unit_price = db.Column(db.Float, nullable=False)
     total_price = db.Column(db.Float, nullable=False)
-    created_at = db.Column(db.DateTime, default=get_sao_paulo_time)
+    created_at = db.Column(db.DateTime, default=datetime.now)
     
     # Relationships
     product = db.relationship('Product', backref='sale_items', lazy=True)

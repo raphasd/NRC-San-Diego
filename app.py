@@ -46,7 +46,7 @@ login_manager.init_app(app)
 login_manager.login_view = 'auth.login'
 login_manager.login_message_category = 'info'
 
-# Import and register blueprints
+# Import and register blueprints after app context is ready
 with app.app_context():
     from auth import auth_bp
     from routes import (

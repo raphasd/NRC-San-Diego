@@ -6,7 +6,7 @@ from sqlalchemy import func
 from app import db, app
 from models import (
     User, InventoryCategory, InventoryItem, Recipe, 
-    RecipeItem, WasteLog, Sale, Expense, Client, Product, SaleItem, DeliveryRegion, get_sao_paulo_time, get_sao_paulo_date
+    RecipeItem, WasteLog, Sale, Expense, Client, Product, SaleItem, DeliveryRegion
 )
 from forms import (
     InventoryCategoryForm, InventoryItemForm, RecipeForm, 
@@ -64,7 +64,7 @@ def dashboard():
         waste_stats = {}
         expense_dates = []
         expense_amounts = []
-        today = get_sao_paulo_date()
+        today = datetime.now().date()
         week_ago = today - timedelta(days=7)
     
     # Sales data visible to all users - get individual sales for proper timezone handling
