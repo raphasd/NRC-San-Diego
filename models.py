@@ -4,11 +4,16 @@ from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
 from app import db
 
-# São Paulo timezone utility
+# São Paulo timezone utility - optimized for performance
+_sao_paulo_tz = pytz.timezone('America/Sao_Paulo')
+
 def get_sao_paulo_time():
     """Get current time in São Paulo timezone"""
-    sao_paulo_tz = pytz.timezone('America/Sao_Paulo')
-    return datetime.now(sao_paulo_tz).replace(tzinfo=None)
+    return datetime.now(_sao_paulo_tz).replace(tzinfo=None)
+
+def get_sao_paulo_date():
+    """Get current date in São Paulo timezone"""
+    return datetime.now(_sao_paulo_tz).date()
 
 # User model for authentication
 class User(UserMixin, db.Model):
@@ -142,7 +147,7 @@ class Sale(db.Model):
     __tablename__ = 'sales'
     
     id = db.Column(db.Integer, primary_key=True)
-    date = db.Column(db.Date, nullable=False, default=lambda: get_sao_paulo_time().date())
+    date = db.Column(db.Date, nullable=False, default=get_sao_paulo_date)
     amount = db.Column(db.Float, nullable=False)
     description = db.Column(db.String(256))
     category = db.Column(db.String(64), nullable=False)  # e.g., Dine-in, Takeout, Delivery

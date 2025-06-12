@@ -1,5 +1,4 @@
 from datetime import datetime, timedelta
-import pytz
 from flask import Blueprint, render_template, redirect, url_for, flash, request, jsonify
 from flask_login import login_required, current_user
 from sqlalchemy import func
@@ -7,7 +6,7 @@ from sqlalchemy import func
 from app import db, app
 from models import (
     User, InventoryCategory, InventoryItem, Recipe, 
-    RecipeItem, WasteLog, Sale, Expense, Client, Product, SaleItem, DeliveryRegion, get_sao_paulo_time
+    RecipeItem, WasteLog, Sale, Expense, Client, Product, SaleItem, DeliveryRegion, get_sao_paulo_time, get_sao_paulo_date
 )
 from forms import (
     InventoryCategoryForm, InventoryItemForm, RecipeForm, 
@@ -65,7 +64,7 @@ def dashboard():
         waste_stats = {}
         expense_dates = []
         expense_amounts = []
-        today = get_sao_paulo_time().date()
+        today = get_sao_paulo_date()
         week_ago = today - timedelta(days=7)
     
     # Sales data visible to all users - get individual sales for proper timezone handling
@@ -451,11 +450,11 @@ def sales():
     sales = Sale.query.order_by(Sale.date.desc(), Sale.created_at.desc(), Sale.id.desc()).all()
     products = Product.query.filter_by(is_active=True).order_by(Product.name).all()
     form = SaleForm()
-    today = get_sao_paulo_time()
-    form.date.data = today.date()
+    today = get_sao_paulo_date()
+    form.date.data = today
     
     # Calculate today's sales total
-    today_sales_total = Sale.query.filter(Sale.date == today.date()).with_entities(func.sum(Sale.amount)).scalar() or 0
+    today_sales_total = Sale.query.filter(Sale.date == today).with_entities(func.sum(Sale.amount)).scalar() or 0
     
     return render_template(
         'finances/sales.html',
