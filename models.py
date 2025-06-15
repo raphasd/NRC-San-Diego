@@ -143,6 +143,7 @@ class Sale(db.Model):
     client_id = db.Column(db.Integer, db.ForeignKey('clients.id'), nullable=True)  # Optional client
     delivery_region_id = db.Column(db.Integer, db.ForeignKey('delivery_regions.id'), nullable=True)  # Delivery region for delivery orders
     delivery_fee = db.Column(db.Float, default=0.0)  # Cached delivery fee amount
+    discount = db.Column(db.Float, default=0.0)  # Discount amount in R$
     created_by = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.now)
     updated_at = db.Column(db.DateTime, default=datetime.now, onupdate=datetime.now)

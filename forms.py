@@ -153,6 +153,7 @@ class SaleForm(FlaskForm):
     client_search = StringField('Cliente', validators=[Optional()], render_kw={"placeholder": "Digite o nome do cliente..."})
     client_id = IntegerField(widget=HiddenInput())
     delivery_region_id = SelectField('Região de Entrega', coerce=int, validators=[Optional()])
+    discount = FloatField('Desconto (R$)', validators=[Optional(), NumberRange(min=0)], default=0.0)
     submit = SubmitField('Registrar Venda')
     
     def __init__(self, *args, **kwargs):
