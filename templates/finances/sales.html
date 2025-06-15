@@ -358,6 +358,74 @@
     </div>
 </div>
 
+<!-- Edit Sale Modal -->
+<div class="modal fade" id="editSaleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Editar Venda</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form method="POST" action="" id="editSaleForm">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    
+                    <div class="mb-3">
+                        <label for="editDate" class="form-label">Data</label>
+                        <input type="date" id="editDate" name="date" class="form-control" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="editAmount" class="form-label">Valor Total (R$)</label>
+                        <div class="input-group">
+                            <span class="input-group-text">R$</span>
+                            <input type="number" id="editAmount" name="amount" class="form-control" step="0.01" min="0.01" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="editDiscount" class="form-label">Desconto (R$)</label>
+                        <div class="input-group">
+                            <span class="input-group-text">R$</span>
+                            <input type="number" id="editDiscount" name="discount" class="form-control" step="0.01" min="0" placeholder="0.00">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="editCategory" class="form-label">Categoria</label>
+                        <select id="editCategory" name="category" class="form-select" required>
+                            <option value="Dine-in">No Local</option>
+                            <option value="Takeout">Para Viagem</option>
+                            <option value="Delivery">Entrega</option>
+                            <option value="Catering">Eventos</option>
+                            <option value="Other">Outros</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="editPaymentMethod" class="form-label">Forma de Pagamento</label>
+                        <select id="editPaymentMethod" name="payment_method" class="form-select" required>
+                            <option value="Dinheiro">Dinheiro</option>
+                            <option value="Cartão de Crédito">Cartão de Crédito</option>
+                            <option value="Cartão de Débito">Cartão de Débito</option>
+                            <option value="PIX">PIX</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="editDescription" class="form-label">Descrição</label>
+                        <textarea id="editDescription" name="description" class="form-control" rows="3" placeholder="Observações sobre a venda..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="saveEditSale">Salvar Alterações</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Sales Records Table -->
 <div class="card shadow">
     <div class="card-header bg-dark text-white">
@@ -475,26 +543,44 @@
                                 <span class="text-muted">Sem cliente</span>
                             {% endif %}
                         </td>
-                        <td>
+                        <td style="max-width: 200px;">
                             {% if sale.sale_items %}
-                                {% for item in sale.sale_items %}
-                                    <span class="badge me-1 mb-1" style="background-color: #e9ecef; color: #000; border: 1px solid #dee2e6;">
-                                        {{ item.product.name }} ({{ item.quantity }}x)
-                                    </span>
-                                {% endfor %}
+                                <div style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{% for item in sale.sale_items %}{{ item.product.name }} ({{ item.quantity }}x){% if not loop.last %}, {% endif %}{% endfor %}">
+                                    {% for item in sale.sale_items %}
+                                        <span class="badge me-1" style="background-color: #e9ecef; color: #000; border: 1px solid #dee2e6; font-size: 0.75rem;">
+                                            {{ item.product.name }} ({{ item.quantity }}x)
+                                        </span>
+                                        {% if loop.index > 2 %}
+                                            <span class="text-muted">...</span>
+                                            {% break %}
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
                             {% else %}
                                 <span class="text-muted">Nenhum produto</span>
                             {% endif %}
                         </td>
-                        <td>{{ sale.creator.username }}</td>
-                        <td>
+                        <td style="white-space: nowrap;">{{ sale.creator.username }}</td>
+                        <td style="white-space: nowrap;">
                             <div class="btn-group" role="group">
+                                <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#editSaleModal" 
+                                        data-bs-sale-id="{{ sale.id }}" 
+                                        data-bs-amount="{{ sale.amount|round(2) }}" 
+                                        data-bs-discount="{{ sale.discount|round(2) if sale.discount else 0 }}"
+                                        data-bs-date="{{ sale.date.strftime('%Y-%m-%d') }}"
+                                        data-bs-category="{{ sale.category }}"
+                                        data-bs-payment-method="{{ sale.payment_method }}"
+                                        data-bs-description="{{ sale.description or '' }}"
+                                        title="Editar Venda">
+                                    <i class="fas fa-edit"></i>
+                                </button>
                                 <a href="{{ url_for('finances.print_receipt', sale_id=sale.id) }}" 
                                    class="btn btn-sm btn-success" target="_blank" title="Imprimir Comanda">
                                     <i class="fas fa-print"></i>
                                 </a>
                                 <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteSaleModal" 
-                                        data-bs-sale-id="{{ sale.id }}" data-bs-amount="{{ sale.amount|round(2) }}" data-bs-date="{{ sale.date.strftime('%d/%m/%Y') }}">
+                                        data-bs-sale-id="{{ sale.id }}" data-bs-amount="{{ sale.amount|round(2) }}" data-bs-date="{{ sale.date.strftime('%d/%m/%Y') }}"
+                                        title="Excluir Venda">
                                     <i class="fas fa-trash"></i>
                                 </button>
                             </div>
@@ -757,7 +843,51 @@ document.addEventListener('DOMContentLoaded', function() {
     // Initialize delivery region and client search functionality
     initializeDeliveryLogic();
     initializeClientSearch();
+    initializeEditSaleModal();
 });
+
+// Edit Sale Modal functionality
+function initializeEditSaleModal() {
+    const editModal = document.getElementById('editSaleModal');
+    const editForm = document.getElementById('editSaleForm');
+    const saveButton = document.getElementById('saveEditSale');
+    
+    if (!editModal || !editForm || !saveButton) return;
+    
+    // Handle edit button clicks
+    document.addEventListener('click', function(e) {
+        if (e.target.closest('[data-bs-target="#editSaleModal"]')) {
+            const button = e.target.closest('[data-bs-target="#editSaleModal"]');
+            const saleId = button.dataset.bsSaleId;
+            const amount = button.dataset.bsAmount;
+            const discount = button.dataset.bsDiscount || '0';
+            const date = button.dataset.bsDate;
+            const category = button.dataset.bsCategory;
+            const paymentMethod = button.dataset.bsPaymentMethod;
+            const description = button.dataset.bsDescription || '';
+            
+            // Populate the form
+            document.getElementById('editDate').value = date;
+            document.getElementById('editAmount').value = amount;
+            document.getElementById('editDiscount').value = discount;
+            document.getElementById('editCategory').value = category;
+            document.getElementById('editPaymentMethod').value = paymentMethod;
+            document.getElementById('editDescription').value = description;
+            
+            // Set the form action
+            editForm.action = `/finances/edit_sale/${saleId}`;
+        }
+    });
+    
+    // Handle save button click
+    saveButton.addEventListener('click', function() {
+        if (editForm.checkValidity()) {
+            editForm.submit();
+        } else {
+            editForm.reportValidity();
+        }
+    });
+}
 
 // Toggle totals visibility
 function initializeTotalsToggle() {

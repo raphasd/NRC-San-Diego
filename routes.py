@@ -639,6 +639,38 @@ def add_sale():
         
     return redirect(url_for('finances.sales'))
 
+@finances_bp.route('/edit_sale/<int:id>', methods=['POST'])
+@login_required
+def edit_sale(id):
+    sale = Sale.query.get_or_404(id)
+    
+    try:
+        # Get form data
+        date = datetime.strptime(request.form.get('date'), '%Y-%m-%d').date()
+        amount = float(request.form.get('amount', 0))
+        discount = float(request.form.get('discount', 0))
+        category = request.form.get('category')
+        payment_method = request.form.get('payment_method')
+        description = request.form.get('description', '')
+        
+        # Update sale
+        sale.date = date
+        sale.amount = amount
+        sale.discount = discount
+        sale.category = category
+        sale.payment_method = payment_method
+        sale.description = description
+        
+        db.session.commit()
+        flash('Venda editada com sucesso!', 'success')
+        
+    except Exception as e:
+        db.session.rollback()
+        flash('Erro ao editar venda!', 'danger')
+        print(f"Erro ao editar venda: {str(e)}")
+    
+    return redirect(url_for('finances.sales'))
+
 @finances_bp.route('/delete_sale/<int:id>', methods=['POST'])
 @login_required
 def delete_sale(id):
