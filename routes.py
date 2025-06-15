@@ -496,6 +496,7 @@ def sales():
                 pizza_count_filtered += item.quantity
     
     products = Product.query.filter_by(is_active=True).order_by(Product.name).all()
+    delivery_regions = DeliveryRegion.query.filter_by(is_active=True).order_by(DeliveryRegion.name).all()
     form = SaleForm()
     form.date.data = today
     
@@ -504,6 +505,7 @@ def sales():
         title='Gerenciamento de Vendas',
         sales=sales,
         products=products,
+        delivery_regions=delivery_regions,
         today_sales_total=today_sales_total,
         today_expenses_total=today_expenses_total,
         filtered_total=filtered_total,
