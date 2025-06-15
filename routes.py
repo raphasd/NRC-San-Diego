@@ -652,6 +652,7 @@ def edit_sale(id):
         category = request.form.get('category')
         payment_method = request.form.get('payment_method')
         description = request.form.get('description', '')
+        delivery_region_id = request.form.get('delivery_region_id')
         
         # Update sale
         sale.date = date
@@ -660,6 +661,17 @@ def edit_sale(id):
         sale.category = category
         sale.payment_method = payment_method
         sale.description = description
+        
+        # Handle delivery region
+        if category == 'Delivery' and delivery_region_id:
+            sale.delivery_region_id = int(delivery_region_id)
+            # Update delivery fee if needed
+            delivery_region = DeliveryRegion.query.get(int(delivery_region_id))
+            if delivery_region:
+                sale.delivery_fee = delivery_region.fee
+        else:
+            sale.delivery_region_id = None
+            sale.delivery_fee = 0.0
         
         db.session.commit()
         flash('Venda editada com sucesso!', 'success')

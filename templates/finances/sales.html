@@ -402,6 +402,17 @@
                         </select>
                     </div>
                     
+                    <!-- Delivery Region (shown only for Delivery category) -->
+                    <div class="mb-3" id="editDeliveryRegionField" style="display: none;">
+                        <label for="editDeliveryRegion" class="form-label">Região de Entrega</label>
+                        <select id="editDeliveryRegion" name="delivery_region_id" class="form-select">
+                            <option value="">Selecione uma região...</option>
+                            {% for region in delivery_regions %}
+                                <option value="{{ region.id }}" data-fee="{{ region.fee }}">{{ region.name }} - R$ {{ "%.2f"|format(region.fee) }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
                     <div class="mb-3">
                         <label for="editPaymentMethod" class="form-label">Forma de Pagamento</label>
                         <select id="editPaymentMethod" name="payment_method" class="form-select" required>
@@ -572,6 +583,7 @@
                                         data-bs-category="{{ sale.category }}"
                                         data-bs-payment-method="{{ sale.payment_method }}"
                                         data-bs-description="{{ sale.description or '' }}"
+                                        data-bs-delivery-region-id="{{ sale.delivery_region_id or '' }}"
                                         title="Editar Venda">
                                     <i class="fas fa-edit"></i>
                                 </button>
@@ -866,6 +878,7 @@ function initializeEditSaleModal() {
             const category = button.dataset.bsCategory;
             const paymentMethod = button.dataset.bsPaymentMethod;
             const description = button.dataset.bsDescription || '';
+            const deliveryRegionId = button.dataset.bsDeliveryRegionId || '';
             
             // Populate the form
             document.getElementById('editDate').value = date;
@@ -874,6 +887,10 @@ function initializeEditSaleModal() {
             document.getElementById('editCategory').value = category;
             document.getElementById('editPaymentMethod').value = paymentMethod;
             document.getElementById('editDescription').value = description;
+            document.getElementById('editDeliveryRegion').value = deliveryRegionId;
+            
+            // Show/hide delivery region field based on category
+            toggleEditDeliveryRegion(category);
             
             // Set the form action
             editForm.action = `/finances/edit_sale/${saleId}`;
@@ -888,6 +905,26 @@ function initializeEditSaleModal() {
             editForm.reportValidity();
         }
     });
+    
+    // Handle category change in edit modal
+    document.getElementById('editCategory').addEventListener('change', function() {
+        toggleEditDeliveryRegion(this.value);
+    });
+}
+
+// Toggle delivery region field visibility in edit modal
+function toggleEditDeliveryRegion(category) {
+    const deliveryRegionField = document.getElementById('editDeliveryRegionField');
+    const deliveryRegionSelect = document.getElementById('editDeliveryRegion');
+    
+    if (category === 'Delivery') {
+        deliveryRegionField.style.display = 'block';
+        deliveryRegionSelect.required = true;
+    } else {
+        deliveryRegionField.style.display = 'none';
+        deliveryRegionSelect.required = false;
+        deliveryRegionSelect.value = '';
+    }
 }
 
 // Toggle totals visibility
