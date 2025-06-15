@@ -240,40 +240,44 @@
                 <span>{{ sale.payment_method or 'DINHEIRO' }}</span>
             </div>
             
-            {% set has_extras = (sale.category == 'Delivery' and sale.delivery_fee and sale.delivery_fee > 0) or (sale.discount and sale.discount > 0) %}
-            {% if has_extras %}
-            {% set base_amount = sale.amount %}
-            {% if sale.delivery_fee and sale.delivery_fee > 0 %}
-                {% set base_amount = base_amount - sale.delivery_fee %}
-            {% endif %}
-            {% if sale.discount and sale.discount > 0 %}
-                {% set base_amount = base_amount + sale.discount %}
-            {% endif %}
+            <!-- Calculate if we have discounts or delivery fees to show breakdown -->
+            {% set has_discount = sale.discount and sale.discount > 0 %}
+            {% set has_delivery_fee = sale.category == 'Delivery' and sale.delivery_fee and sale.delivery_fee > 0 %}
+            {% set show_breakdown = has_discount or has_delivery_fee %}
             
-            <div class="info-line">
-                <span>Subtotal:</span>
-                <span>R$ {{ "{:,.2f}".format(base_amount) }}</span>
-            </div>
-            
-            {% if sale.discount and sale.discount > 0 %}
-            <div class="info-line">
-                <span>Desconto:</span>
-                <span>- R$ {{ "{:,.2f}".format(sale.discount) }}</span>
-            </div>
-            {% endif %}
-            
-            {% if sale.category == 'Delivery' and sale.delivery_fee and sale.delivery_fee > 0 %}
-            <div class="info-line">
-                <span>Taxa de Entrega:</span>
-                <span>R$ {{ "{:,.2f}".format(sale.delivery_fee) }}</span>
-            </div>
+            {% if show_breakdown %}
+                {% set base_amount = sale.amount %}
+                {% if has_delivery_fee %}
+                    {% set base_amount = base_amount - sale.delivery_fee %}
+                {% endif %}
+                {% if has_discount %}
+                    {% set base_amount = base_amount + sale.discount %}
+                {% endif %}
+                
+                <div class="info-line">
+                    <span>Subtotal:</span>
+                    <span>R$ {{ "{:,.2f}".format(base_amount) }}</span>
+                </div>
+                
+                {% if has_discount %}
+                <div class="info-line">
+                    <span>Desconto:</span>
+                    <span>- R$ {{ "{:,.2f}".format(sale.discount) }}</span>
+                </div>
+                {% endif %}
+                
+                {% if has_delivery_fee %}
+                <div class="info-line">
+                    <span>Taxa de Entrega:</span>
+                    <span>R$ {{ "{:,.2f}".format(sale.delivery_fee) }}</span>
+                </div>
+                {% endif %}
             {% endif %}
             
             <div class="info-line total">
                 <span>TOTAL:</span>
                 <span>R$ {{ "{:,.2f}".format(sale.amount) }}</span>
             </div>
-            {% endif %}
         </div>
         
         <!-- Footer -->
