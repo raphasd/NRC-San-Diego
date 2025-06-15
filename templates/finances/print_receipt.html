@@ -240,11 +240,29 @@
                 <span>{{ sale.payment_method or 'DINHEIRO' }}</span>
             </div>
             
-            {% if sale.category == 'Delivery' and sale.delivery_fee and sale.delivery_fee > 0 %}
+            {% set has_extras = (sale.category == 'Delivery' and sale.delivery_fee and sale.delivery_fee > 0) or (sale.discount and sale.discount > 0) %}
+            {% if has_extras %}
+            {% set base_amount = sale.amount %}
+            {% if sale.delivery_fee and sale.delivery_fee > 0 %}
+                {% set base_amount = base_amount - sale.delivery_fee %}
+            {% endif %}
+            {% if sale.discount and sale.discount > 0 %}
+                {% set base_amount = base_amount + sale.discount %}
+            {% endif %}
+            
             <div class="info-line">
                 <span>Subtotal:</span>
-                <span>R$ {{ "{:,.2f}".format(sale.amount - sale.delivery_fee) }}</span>
+                <span>R$ {{ "{:,.2f}".format(base_amount) }}</span>
             </div>
+            
+            {% if sale.discount and sale.discount > 0 %}
+            <div class="info-line">
+                <span>Desconto:</span>
+                <span>- R$ {{ "{:,.2f}".format(sale.discount) }}</span>
+            </div>
+            {% endif %}
+            
+            {% if sale.category == 'Delivery' and sale.delivery_fee and sale.delivery_fee > 0 %}
             <div class="info-line">
                 <span>Taxa de Entrega:</span>
                 <span>R$ {{ "{:,.2f}".format(sale.delivery_fee) }}</span>
