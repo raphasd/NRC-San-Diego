@@ -447,14 +447,57 @@ def delete_waste(id):
 @finances_bp.route('/sales')
 @login_required
 def sales():
-    sales = Sale.query.order_by(Sale.date.desc(), Sale.created_at.desc(), Sale.id.desc()).all()
+    # Get date filter parameters
+    start_date = request.args.get('start_date')
+    end_date = request.args.get('end_date')
+    
+    # Base query
+    sales_query = Sale.query
+    
+    # Apply date filters if provided
+    if start_date:
+        try:
+            start_date_obj = datetime.strptime(start_date, '%Y-%m-%d').date()
+            sales_query = sales_query.filter(Sale.date >= start_date_obj)
+        except ValueError:
+            start_date = None
+    
+    if end_date:
+        try:
+            end_date_obj = datetime.strptime(end_date, '%Y-%m-%d').date()
+            sales_query = sales_query.filter(Sale.date <= end_date_obj)
+        except ValueError:
+            end_date = None
+    
+    # Get filtered sales
+    sales = sales_query.order_by(Sale.date.desc(), Sale.created_at.desc(), Sale.id.desc()).all()
+    
+    # Calculate totals based on filtered results
+    filtered_total = sum(sale.amount for sale in sales)
+    
+    # Calculate today's totals
+    today = datetime.now().date()
+    today_sales = Sale.query.filter(Sale.date == today).all()
+    today_sales_total = sum(sale.amount for sale in today_sales)
+    today_expenses_total = Expense.query.filter(Expense.date == today).with_entities(func.sum(Expense.amount)).scalar() or 0
+    
+    # Calculate pizza count for today (and filtered results if applicable)
+    pizza_count_today = 0
+    pizza_count_filtered = 0
+    
+    for sale in today_sales:
+        for item in sale.sale_items:
+            if 'pizza' in item.product.name.lower():
+                pizza_count_today += item.quantity
+    
+    for sale in sales:
+        for item in sale.sale_items:
+            if 'pizza' in item.product.name.lower():
+                pizza_count_filtered += item.quantity
+    
     products = Product.query.filter_by(is_active=True).order_by(Product.name).all()
     form = SaleForm()
-    today = datetime.now().date()
     form.date.data = today
-    
-    # Calculate today's sales total
-    today_sales_total = Sale.query.filter(Sale.date == today).with_entities(func.sum(Sale.amount)).scalar() or 0
     
     return render_template(
         'finances/sales.html',
@@ -462,8 +505,14 @@ def sales():
         sales=sales,
         products=products,
         today_sales_total=today_sales_total,
+        today_expenses_total=today_expenses_total,
+        filtered_total=filtered_total,
+        pizza_count_today=pizza_count_today,
+        pizza_count_filtered=pizza_count_filtered,
         form=form,
-        today=today
+        today=today,
+        start_date=start_date,
+        end_date=end_date
     )
 
 @app.route('/api/clients')
@@ -518,15 +567,20 @@ def add_sale():
             
             # Create sale object
             try:
+                # Apply discount to total amount
+                discount_amount = form.discount.data or 0.0
+                final_amount = max(0, total_amount - discount_amount)
+                
                 sale = Sale(
                     date=form.date.data,
-                    amount=total_amount,
+                    amount=final_amount,
                     description=form.description.data or '',
                     category=form.category.data,
                     payment_method=form.payment_method.data,
                     client_id=client_id,
                     delivery_region_id=delivery_region_id,
                     delivery_fee=delivery_fee,
+                    discount=discount_amount,
                     created_by=current_user.id
                 )
                 print(f"Created sale object: {sale}")
