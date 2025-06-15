@@ -547,14 +547,15 @@
                             {% if sale.sale_items %}
                                 <div style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{% for item in sale.sale_items %}{{ item.product.name }} ({{ item.quantity }}x){% if not loop.last %}, {% endif %}{% endfor %}">
                                     {% for item in sale.sale_items %}
-                                        <span class="badge me-1" style="background-color: #e9ecef; color: #000; border: 1px solid #dee2e6; font-size: 0.75rem;">
-                                            {{ item.product.name }} ({{ item.quantity }}x)
-                                        </span>
-                                        {% if loop.index > 2 %}
-                                            <span class="text-muted">...</span>
-                                            {% break %}
+                                        {% if loop.index <= 2 %}
+                                            <span class="badge me-1" style="background-color: #e9ecef; color: #000; border: 1px solid #dee2e6; font-size: 0.75rem;">
+                                                {{ item.product.name }} ({{ item.quantity }}x)
+                                            </span>
                                         {% endif %}
                                     {% endfor %}
+                                    {% if sale.sale_items|length > 2 %}
+                                        <span class="text-muted">...</span>
+                                    {% endif %}
                                 </div>
                             {% else %}
                                 <span class="text-muted">Nenhum produto</span>
