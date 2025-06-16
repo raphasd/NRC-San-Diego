@@ -423,6 +423,46 @@
                         </select>
                     </div>
                     
+                    <!-- Product Selection for Edit Sale -->
+                    <div class="mb-3">
+                        <label class="form-label">Produtos da Venda</label>
+                        <div class="card">
+                            <div class="card-header bg-light">
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <select id="editProductSelect" class="form-select">
+                                            <option value="">Selecionar produto...</option>
+                                            {% for product in products %}
+                                                <option value="{{ product.id }}" data-price="{{ product.price }}">{{ product.name }} - R$ {{ "%.2f"|format(product.price) }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <input type="number" id="editProductQuantity" class="form-control" placeholder="Qtd" min="1" value="1">
+                                    </div>
+                                    <div class="col-md-2">
+                                        <button type="button" class="btn btn-success" id="editAddProductBtn">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div id="editSelectedProducts">
+                                    <!-- Selected products will be displayed here -->
+                                </div>
+                                <div class="row mt-3">
+                                    <div class="col-md-6">
+                                        <strong>Subtotal: R$ <span id="editSubtotal">0.00</span></strong>
+                                    </div>
+                                    <div class="col-md-6 text-end">
+                                        <strong>Total Final: R$ <span id="editFinalTotal">0.00</span></strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="mb-3">
                         <label for="editDescription" class="form-label">Descrição</label>
                         <textarea id="editDescription" name="description" class="form-control" rows="3" placeholder="Observações sobre a venda..."></textarea>
@@ -867,11 +907,14 @@ function initializeEditSaleModal() {
     
     if (!editModal || !editForm || !saveButton) return;
     
+    let currentEditSaleId = null;
+    let editSaleProducts = [];
+    
     // Handle edit button clicks
     document.addEventListener('click', function(e) {
         if (e.target.closest('[data-bs-target="#editSaleModal"]')) {
             const button = e.target.closest('[data-bs-target="#editSaleModal"]');
-            const saleId = button.dataset.bsSaleId;
+            currentEditSaleId = button.dataset.bsSaleId;
             const amount = button.dataset.bsAmount;
             const discount = button.dataset.bsDiscount || '0';
             const date = button.dataset.bsDate;
@@ -892,23 +935,197 @@ function initializeEditSaleModal() {
             // Show/hide delivery region field based on category
             toggleEditDeliveryRegion(category);
             
+            // Load existing sale products
+            loadEditSaleProducts(currentEditSaleId);
+            
             // Set the form action
-            editForm.action = `/finances/edit_sale/${saleId}`;
+            editForm.action = `/finances/edit_sale/${currentEditSaleId}`;
+        }
+    });
+    
+    // Handle add product button
+    document.getElementById('editAddProductBtn').addEventListener('click', function() {
+        const productSelect = document.getElementById('editProductSelect');
+        const quantityInput = document.getElementById('editProductQuantity');
+        
+        if (productSelect.value && quantityInput.value > 0) {
+            const productId = parseInt(productSelect.value);
+            const productName = productSelect.options[productSelect.selectedIndex].text.split(' - ')[0];
+            const productPrice = parseFloat(productSelect.options[productSelect.selectedIndex].dataset.price);
+            const quantity = parseInt(quantityInput.value);
+            
+            addEditSaleProduct(productId, productName, productPrice, quantity);
+            
+            // Reset inputs
+            productSelect.value = '';
+            quantityInput.value = 1;
         }
     });
     
     // Handle save button click
     saveButton.addEventListener('click', function() {
-        if (editForm.checkValidity()) {
-            editForm.submit();
-        } else {
-            editForm.reportValidity();
-        }
+        saveEditSale();
     });
     
     // Handle category change in edit modal
     document.getElementById('editCategory').addEventListener('change', function() {
         toggleEditDeliveryRegion(this.value);
+        updateEditSaleTotal();
+    });
+    
+    // Handle discount change
+    document.getElementById('editDiscount').addEventListener('input', function() {
+        updateEditSaleTotal();
+    });
+    
+    // Handle delivery region change
+    document.getElementById('editDeliveryRegion').addEventListener('change', function() {
+        updateEditSaleTotal();
+    });
+}
+
+// Edit Sale Product Management Functions
+let editSaleProducts = [];
+
+function loadEditSaleProducts(saleId) {
+    fetch(`/finances/api/sale/${saleId}/products`)
+        .then(response => response.json())
+        .then(data => {
+            editSaleProducts = data.products || [];
+            displayEditSaleProducts();
+            updateEditSaleTotal();
+        })
+        .catch(error => {
+            console.error('Error loading sale products:', error);
+            editSaleProducts = [];
+            displayEditSaleProducts();
+        });
+}
+
+function addEditSaleProduct(productId, productName, productPrice, quantity) {
+    const existingProduct = editSaleProducts.find(p => p.product_id === productId);
+    
+    if (existingProduct) {
+        existingProduct.quantity += quantity;
+        existingProduct.total_price = existingProduct.quantity * existingProduct.unit_price;
+    } else {
+        editSaleProducts.push({
+            product_id: productId,
+            product_name: productName,
+            unit_price: productPrice,
+            quantity: quantity,
+            total_price: productPrice * quantity
+        });
+    }
+    
+    displayEditSaleProducts();
+    updateEditSaleTotal();
+}
+
+function removeEditSaleProduct(productId) {
+    editSaleProducts = editSaleProducts.filter(p => p.product_id !== productId);
+    displayEditSaleProducts();
+    updateEditSaleTotal();
+}
+
+function updateEditSaleProductQuantity(productId, newQuantity) {
+    const product = editSaleProducts.find(p => p.product_id === productId);
+    if (product && newQuantity > 0) {
+        product.quantity = newQuantity;
+        product.total_price = product.quantity * product.unit_price;
+        displayEditSaleProducts();
+        updateEditSaleTotal();
+    }
+}
+
+function displayEditSaleProducts() {
+    const container = document.getElementById('editSelectedProducts');
+    
+    if (editSaleProducts.length === 0) {
+        container.innerHTML = '<p class="text-muted">Nenhum produto selecionado</p>';
+        return;
+    }
+    
+    let html = '';
+    editSaleProducts.forEach(product => {
+        html += `
+            <div class="row mb-2 border-bottom pb-2">
+                <div class="col-md-4">
+                    <strong>${product.product_name}</strong>
+                </div>
+                <div class="col-md-2">
+                    <input type="number" class="form-control form-control-sm" 
+                           value="${product.quantity}" min="1" 
+                           onchange="updateEditSaleProductQuantity(${product.product_id}, this.value)">
+                </div>
+                <div class="col-md-2">
+                    R$ ${product.unit_price.toFixed(2)}
+                </div>
+                <div class="col-md-2">
+                    R$ ${product.total_price.toFixed(2)}
+                </div>
+                <div class="col-md-2">
+                    <button type="button" class="btn btn-sm btn-danger" 
+                            onclick="removeEditSaleProduct(${product.product_id})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+        `;
+    });
+    
+    container.innerHTML = html;
+}
+
+function updateEditSaleTotal() {
+    const subtotal = editSaleProducts.reduce((sum, product) => sum + product.total_price, 0);
+    const discount = parseFloat(document.getElementById('editDiscount').value) || 0;
+    const category = document.getElementById('editCategory').value;
+    
+    let deliveryFee = 0;
+    if (category === 'Delivery') {
+        const deliveryRegionSelect = document.getElementById('editDeliveryRegion');
+        if (deliveryRegionSelect.value) {
+            const selectedOption = deliveryRegionSelect.options[deliveryRegionSelect.selectedIndex];
+            deliveryFee = parseFloat(selectedOption.dataset.fee) || 0;
+        }
+    }
+    
+    const finalTotal = subtotal - discount + deliveryFee;
+    
+    document.getElementById('editSubtotal').textContent = subtotal.toFixed(2);
+    document.getElementById('editFinalTotal').textContent = finalTotal.toFixed(2);
+    document.getElementById('editAmount').value = finalTotal.toFixed(2);
+}
+
+function saveEditSale() {
+    const formData = new FormData();
+    formData.append('csrf_token', document.querySelector('input[name="csrf_token"]').value);
+    formData.append('date', document.getElementById('editDate').value);
+    formData.append('amount', document.getElementById('editAmount').value);
+    formData.append('discount', document.getElementById('editDiscount').value);
+    formData.append('category', document.getElementById('editCategory').value);
+    formData.append('payment_method', document.getElementById('editPaymentMethod').value);
+    formData.append('description', document.getElementById('editDescription').value);
+    formData.append('delivery_region_id', document.getElementById('editDeliveryRegion').value);
+    formData.append('products', JSON.stringify(editSaleProducts));
+    
+    const saleId = document.getElementById('editSaleForm').action.split('/').pop();
+    
+    fetch(`/finances/edit_sale/${saleId}`, {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => {
+        if (response.ok) {
+            location.reload();
+        } else {
+            alert('Erro ao salvar alterações da venda');
+        }
+    })
+    .catch(error => {
+        console.error('Error saving sale:', error);
+        alert('Erro ao salvar alterações da venda');
     });
 }
 
@@ -925,6 +1142,7 @@ function toggleEditDeliveryRegion(category) {
         deliveryRegionSelect.required = false;
         deliveryRegionSelect.value = '';
     }
+    updateEditSaleTotal();
 }
 
 // Toggle totals visibility

@@ -641,6 +641,23 @@ def add_sale():
         
     return redirect(url_for('finances.sales'))
 
+@finances_bp.route('/api/sale/<int:sale_id>/products')
+@login_required
+def get_sale_products(sale_id):
+    sale = Sale.query.get_or_404(sale_id)
+    products = []
+    
+    for item in sale.sale_items:
+        products.append({
+            'product_id': item.product_id,
+            'product_name': item.product.name,
+            'unit_price': float(item.unit_price),
+            'quantity': item.quantity,
+            'total_price': float(item.total_price)
+        })
+    
+    return jsonify({'products': products})
+
 @finances_bp.route('/edit_sale/<int:id>', methods=['POST'])
 @login_required
 def edit_sale(id):
@@ -655,8 +672,9 @@ def edit_sale(id):
         payment_method = request.form.get('payment_method')
         description = request.form.get('description', '')
         delivery_region_id = request.form.get('delivery_region_id')
+        products_json = request.form.get('products')
         
-        # Update sale
+        # Update sale basic info
         sale.date = date
         sale.amount = amount
         sale.discount = discount
@@ -667,13 +685,31 @@ def edit_sale(id):
         # Handle delivery region
         if category == 'Delivery' and delivery_region_id:
             sale.delivery_region_id = int(delivery_region_id)
-            # Update delivery fee if needed
             delivery_region = DeliveryRegion.query.get(int(delivery_region_id))
             if delivery_region:
                 sale.delivery_fee = delivery_region.fee
         else:
             sale.delivery_region_id = None
             sale.delivery_fee = 0.0
+        
+        # Handle products if provided
+        if products_json:
+            import json
+            products = json.loads(products_json)
+            
+            # Remove existing sale items
+            SaleItem.query.filter_by(sale_id=sale.id).delete()
+            
+            # Add new sale items
+            for product_data in products:
+                sale_item = SaleItem(
+                    sale_id=sale.id,
+                    product_id=product_data['product_id'],
+                    quantity=product_data['quantity'],
+                    unit_price=product_data['unit_price'],
+                    total_price=product_data['total_price']
+                )
+                db.session.add(sale_item)
         
         db.session.commit()
         flash('Venda editada com sucesso!', 'success')
