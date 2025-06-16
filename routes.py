@@ -1364,3 +1364,13 @@ def delete_product(id):
         flash(f'Erro ao remover produto: {str(e)}', 'danger')
     
     return redirect(url_for('products.index'))
+
+@products_bp.route('/api/active')
+@login_required
+def get_active_products():
+    products = Product.query.filter_by(is_active=True).order_by(Product.name).all()
+    return jsonify([{
+        'id': product.id,
+        'name': product.name,
+        'price': float(product.price)
+    } for product in products])
