@@ -1208,6 +1208,93 @@ def delete_client(id):
     
     return redirect(url_for('clients.index'))
 
+@clients_bp.route('/api/client/<int:client_id>/purchase-history')
+@login_required
+def get_client_purchase_history(client_id):
+    client = Client.query.get_or_404(client_id)
+    
+    # Get all sales for this client
+    sales = Sale.query.filter_by(client_id=client_id).order_by(Sale.date.desc()).all()
+    
+    if not sales:
+        return jsonify({
+            'purchases': [],
+            'summary': {
+                'total_sales': 0,
+                'total_amount': 0,
+                'unique_products': 0,
+                'average_order': 0
+            },
+            'product_summary': []
+        })
+    
+    # Calculate summary statistics
+    total_sales = len(sales)
+    total_amount = sum(sale.amount for sale in sales)
+    average_order = total_amount / total_sales if total_sales > 0 else 0
+    
+    # Aggregate product data
+    product_data = {}
+    purchases = []
+    
+    for sale in sales:
+        sale_products = []
+        for item in sale.sale_items:
+            product_id = item.product_id
+            product_name = item.product.name
+            
+            # Add to sale products list
+            sale_products.append({
+                'name': product_name,
+                'quantity': item.quantity
+            })
+            
+            # Aggregate in product data
+            if product_id not in product_data:
+                product_data[product_id] = {
+                    'product_name': product_name,
+                    'total_quantity': 0,
+                    'total_amount': 0,
+                    'last_purchase': sale.date
+                }
+            
+            product_data[product_id]['total_quantity'] += item.quantity
+            product_data[product_id]['total_amount'] += item.total_price
+            
+            # Update last purchase date if this sale is more recent
+            if sale.date > product_data[product_id]['last_purchase']:
+                product_data[product_id]['last_purchase'] = sale.date
+        
+        purchases.append({
+            'date': sale.date.isoformat(),
+            'amount': float(sale.amount),
+            'category': sale.category,
+            'payment_method': sale.payment_method,
+            'products': sale_products
+        })
+    
+    # Convert product data to list and sort by total amount
+    product_summary = list(product_data.values())
+    product_summary.sort(key=lambda x: x['total_amount'], reverse=True)
+    
+    # Convert dates to ISO format for JSON serialization
+    for product in product_summary:
+        product['last_purchase'] = product['last_purchase'].isoformat()
+        product['total_amount'] = float(product['total_amount'])
+    
+    unique_products = len(product_data)
+    
+    return jsonify({
+        'purchases': purchases,
+        'summary': {
+            'total_sales': total_sales,
+            'total_amount': float(total_amount),
+            'unique_products': unique_products,
+            'average_order': float(average_order)
+        },
+        'product_summary': product_summary
+    })
+
 # Products Blueprint
 products_bp = Blueprint('products', __name__, url_prefix='/products')
 

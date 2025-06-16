@@ -186,6 +186,21 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
+    // Handle purchase history modal
+    const purchaseHistoryModal = document.getElementById('purchaseHistoryModal');
+    if (purchaseHistoryModal) {
+        purchaseHistoryModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            const clientId = button.getAttribute('data-bs-client-id');
+            const clientName = button.getAttribute('data-bs-client-name');
+            
+            const modalTitle = purchaseHistoryModal.querySelector('#purchaseHistoryModalLabel');
+            modalTitle.textContent = `Histórico de Compras - ${clientName}`;
+            
+            loadClientPurchaseHistory(clientId);
+        });
+    }
+
     // Client search functionality
     const clientSearch = document.getElementById('clientSearch');
     if (clientSearch) {
@@ -250,6 +265,173 @@ function clearSearch() {
         filterClients();
         clientSearch.focus();
     }
+}
+
+// Purchase history functions
+function loadClientPurchaseHistory(clientId) {
+    const contentDiv = document.getElementById('purchaseHistoryContent');
+    
+    contentDiv.innerHTML = `
+        <div class="text-center">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Carregando...</span>
+            </div>
+            <p class="mt-2">Carregando histórico de compras...</p>
+        </div>
+    `;
+    
+    fetch(`/clients/api/client/${clientId}/purchase-history`)
+        .then(response => response.json())
+        .then(data => {
+            displayPurchaseHistory(data);
+        })
+        .catch(error => {
+            console.error('Error loading purchase history:', error);
+            contentDiv.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Erro ao carregar histórico de compras. Tente novamente.
+                </div>
+            `;
+        });
+}
+
+function displayPurchaseHistory(data) {
+    const contentDiv = document.getElementById('purchaseHistoryContent');
+    
+    if (!data.purchases || data.purchases.length === 0) {
+        contentDiv.innerHTML = `
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                Este cliente ainda não realizou nenhuma compra.
+            </div>
+        `;
+        return;
+    }
+    
+    let html = `
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title text-primary">${data.summary.total_sales}</h5>
+                        <p class="card-text">Total de Vendas</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title text-success">R$ ${data.summary.total_amount.toFixed(2)}</h5>
+                        <p class="card-text">Valor Total</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title text-info">${data.summary.unique_products}</h5>
+                        <p class="card-text">Produtos Únicos</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title text-warning">R$ ${data.summary.average_order.toFixed(2)}</h5>
+                        <p class="card-text">Pedido Médio</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <ul class="nav nav-tabs" id="historyTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="products-tab" data-bs-toggle="tab" data-bs-target="#products" type="button" role="tab">
+                    Produtos Comprados
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="sales-tab" data-bs-toggle="tab" data-bs-target="#sales" type="button" role="tab">
+                    Histórico de Vendas
+                </button>
+            </li>
+        </ul>
+        
+        <div class="tab-content" id="historyTabsContent">
+            <div class="tab-pane fade show active" id="products" role="tabpanel">
+                <div class="table-responsive mt-3">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Produto</th>
+                                <th>Quantidade Total</th>
+                                <th>Valor Total</th>
+                                <th>Última Compra</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+    `;
+    
+    data.product_summary.forEach(product => {
+        html += `
+            <tr>
+                <td><strong>${product.product_name}</strong></td>
+                <td><span class="badge bg-primary">${product.total_quantity}</span></td>
+                <td>R$ ${product.total_amount.toFixed(2)}</td>
+                <td>${new Date(product.last_purchase).toLocaleDateString('pt-BR')}</td>
+            </tr>
+        `;
+    });
+    
+    html += `
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="tab-pane fade" id="sales" role="tabpanel">
+                <div class="table-responsive mt-3">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Data</th>
+                                <th>Produtos</th>
+                                <th>Categoria</th>
+                                <th>Valor</th>
+                                <th>Pagamento</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+    `;
+    
+    data.purchases.forEach(sale => {
+        html += `
+            <tr>
+                <td>${new Date(sale.date).toLocaleDateString('pt-BR')}</td>
+                <td>
+        `;
+        sale.products.forEach(product => {
+            html += `<span class="badge me-1" style="background-color: #e9ecef; color: #000; border: 1px solid #dee2e6;">${product.name} (${product.quantity}x)</span>`;
+        });
+        html += `
+                </td>
+                <td><span class="badge bg-secondary">${sale.category}</span></td>
+                <td>R$ ${sale.amount.toFixed(2)}</td>
+                <td>${sale.payment_method}</td>
+            </tr>
+        `;
+    });
+    
+    html += `
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    contentDiv.innerHTML = html;
 }
 
 function filterClients() {
