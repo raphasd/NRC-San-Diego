@@ -319,50 +319,108 @@
                             </div>
                         </div>
                     </div>
-                    
-                    <div class="mb-3">
-                        {{ form.payment_method.label(class="form-label") }}
-                        {% if form.payment_method.errors %}
-                            {{ form.payment_method(class="form-select is-invalid") }}
-                            <div class="invalid-feedback">
-                                {% for error in form.payment_method.errors %}
-                                    <span>{{ error }}</span>
-                                {% endfor %}
-                            </div>
-                        {% else %}
-                            {{ form.payment_method(class="form-select") }}
-                        {% endif %}
-                    </div>
-                    
-                    <!-- Client Search with Autocomplete -->
-                    <div class="mb-3">
-                        {{ form.client_search.label(class="form-label") }}
-                        <div class="position-relative">
-                            {{ form.client_search(class="form-control", id="clientSearch", autocomplete="off") }}
-                            {{ form.client_id() }}
-                            <div id="clientSuggestions" class="position-absolute w-100 bg-dark border rounded mt-1" style="z-index: 1050; max-height: 200px; overflow-y: auto; display: none;">
+
+                    <!-- 5. Pricing & Discounts -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-secondary">
+                            <i class="fas fa-calculator"></i> 5. Valores e Descontos
+                        </h6>
+                        <div class="card border-secondary">
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            {{ form.amount.label(class="form-label") }}
+                                            {% if form.amount.errors %}
+                                                {{ form.amount(class="form-control is-invalid", type="number", step="0.01", readonly=True) }}
+                                                <div class="invalid-feedback">
+                                                    {% for error in form.amount.errors %}
+                                                        <span>{{ error }}</span>
+                                                    {% endfor %}
+                                                </div>
+                                            {% else %}
+                                                <div class="input-group">
+                                                    <span class="input-group-text">R$</span>
+                                                    {{ form.amount(class="form-control", type="number", step="0.01", min="0.01", readonly=True) }}
+                                                </div>
+                                            {% endif %}
+                                            <div class="form-text">
+                                                <i class="fas fa-info-circle"></i> Calculado automaticamente pelos produtos.
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            {{ form.discount.label(class="form-label") }}
+                                            {% if form.discount.errors %}
+                                                {{ form.discount(class="form-control is-invalid", type="number", step="0.01", min="0") }}
+                                                <div class="invalid-feedback">
+                                                    {% for error in form.discount.errors %}
+                                                        <span>{{ error }}</span>
+                                                    {% endfor %}
+                                                </div>
+                                            {% else %}
+                                                <div class="input-group">
+                                                    <span class="input-group-text">R$</span>
+                                                    {{ form.discount(class="form-control", type="number", step="0.01", min="0", placeholder="0.00") }}
+                                                </div>
+                                            {% endif %}
+                                            <div class="form-text">
+                                                <i class="fas fa-percentage"></i> Desconto aplicado no total.
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                        <div class="form-text">
-                            Digite o nome do cliente para buscar (opcional).
-                            <button type="button" class="btn btn-link p-0 text-primary" data-bs-toggle="modal" data-bs-target="#addClientModal">
-                                <i class="fas fa-plus"></i> Adicionar novo cliente
-                            </button>
+                    </div>
+
+                    <!-- 6. Payment Method -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-dark">
+                            <i class="fas fa-credit-card"></i> 6. Forma de Pagamento
+                        </h6>
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    {{ form.payment_method.label(class="form-label") }}
+                                    {% if form.payment_method.errors %}
+                                        {{ form.payment_method(class="form-select is-invalid") }}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.payment_method.errors %}
+                                                <span>{{ error }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    {% else %}
+                                        {{ form.payment_method(class="form-select") }}
+                                    {% endif %}
+                                </div>
+                            </div>
                         </div>
                     </div>
-                    
-                    <div class="mb-3">
-                        {{ form.description.label(class="form-label") }}
-                        {% if form.description.errors %}
-                            {{ form.description(class="form-control is-invalid") }}
-                            <div class="invalid-feedback">
-                                {% for error in form.description.errors %}
-                                    <span>{{ error }}</span>
-                                {% endfor %}
+
+                    <!-- 7. Additional Details -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-muted">
+                            <i class="fas fa-sticky-note"></i> 7. Detalhes Adicionais (Opcional)
+                        </h6>
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    {{ form.description.label(class="form-label") }}
+                                    {% if form.description.errors %}
+                                        {{ form.description(class="form-control is-invalid", rows="3") }}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.description.errors %}
+                                                <span>{{ error }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    {% else %}
+                                        {{ form.description(class="form-control", rows="3", placeholder="Observações sobre a venda (opcional)") }}
+                                    {% endif %}
+                                </div>
                             </div>
-                        {% else %}
-                            {{ form.description(class="form-control", rows=2, placeholder="Opcional: Detalhes adicionais sobre esta venda") }}
-                        {% endif %}
+                        </div>
                     </div>
                     
                     <div class="d-grid gap-2">
