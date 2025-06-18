@@ -191,7 +191,7 @@
                                         </button>
                                     </div>
                                     {{ form.client_id() }}
-                                    <div id="clientSuggestions" class="list-group position-absolute w-100" style="z-index: 1000; display: none;"></div>
+                                    <div id="clientSuggestions" class="list-group position-absolute w-100 shadow-lg" style="z-index: 1000; display: none; background-color: #fff; border: 1px solid #dee2e6; border-radius: 0.375rem; max-height: 200px; overflow-y: auto;"></div>
                                     <div class="form-text">
                                         <i class="fas fa-info-circle"></i> Digite o nome do cliente ou deixe em branco para venda sem cliente.
                                     </div>
@@ -1355,9 +1355,9 @@ function initializeClientSearch() {
         }
         
         const html = filteredClients.map(client => `
-            <div class="suggestion-item p-2 border-bottom text-white" data-client-id="${client.id}" data-client-name="${client.full_name}" style="cursor: pointer;">
+            <div class="suggestion-item p-2 border-bottom text-dark" data-client-id="${client.id}" data-client-name="${client.full_name}" style="cursor: pointer; background-color: #fff;" onmouseover="this.style.backgroundColor='#f8f9fa'" onmouseout="this.style.backgroundColor='#fff'">
                 <strong>${client.full_name}</strong><br>
-                <small class="text-light">${client.phone}</small>
+                <small class="text-muted">${client.phone}</small>
             </div>
         `).join('');
         
