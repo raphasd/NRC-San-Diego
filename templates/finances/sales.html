@@ -166,24 +166,73 @@
                     {{ form.hidden_tag() }}
                     <input type="hidden" id="selectedProductsData" name="selected_products" value="">
                     
-                    <div class="mb-3">
-                        {{ form.date.label(class="form-label") }}
-                        {% if form.date.errors %}
-                            {{ form.date(class="form-control is-invalid", type="date") }}
-                            <div class="invalid-feedback">
-                                {% for error in form.date.errors %}
-                                    <span>{{ error }}</span>
-                                {% endfor %}
+                    <!-- 1. Client Selection (First) -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-primary">
+                            <i class="fas fa-user"></i> 1. Selecionar Cliente
+                        </h6>
+                        <div class="card border-primary">
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    {{ form.client_search.label(class="form-label") }}
+                                    <div class="input-group">
+                                        {% if form.client_search.errors %}
+                                            {{ form.client_search(class="form-control is-invalid", id="clientSearch", autocomplete="off") }}
+                                            <div class="invalid-feedback">
+                                                {% for error in form.client_search.errors %}
+                                                    <span>{{ error }}</span>
+                                                {% endfor %}
+                                            </div>
+                                        {% else %}
+                                            {{ form.client_search(class="form-control", id="clientSearch", autocomplete="off") }}
+                                        {% endif %}
+                                        <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#addClientModal" title="Cadastrar Novo Cliente">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                    {{ form.client_id() }}
+                                    <div id="clientSuggestions" class="list-group position-absolute w-100" style="z-index: 1000; display: none;"></div>
+                                    <div class="form-text">
+                                        <i class="fas fa-info-circle"></i> Digite o nome do cliente ou deixe em branco para venda sem cliente.
+                                    </div>
+                                </div>
                             </div>
-                        {% else %}
-                            {{ form.date(class="form-control", type="date", **{'data-sale-form': 'true'}) }}
-                        {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- 2. Sale Date (Second) -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-success">
+                            <i class="fas fa-calendar"></i> 2. Data da Venda
+                        </h6>
+                        <div class="card border-success">
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    {{ form.date.label(class="form-label") }}
+                                    {% if form.date.errors %}
+                                        {{ form.date(class="form-control is-invalid", type="date") }}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.date.errors %}
+                                                <span>{{ error }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    {% else %}
+                                        {{ form.date(class="form-control", type="date", **{'data-sale-form': 'true'}) }}
+                                    {% endif %}
+                                    <div class="form-text">
+                                        <i class="fas fa-info-circle"></i> Data padrão é hoje, mas pode ser alterada se necessário.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     
-                    <!-- Product Selection Section -->
+                    <!-- 3. Product Selection (Third) -->
                     <div class="mb-4">
-                        <h6 class="fw-bold">Selecionar Produtos</h6>
-                        <div class="card">
+                        <h6 class="fw-bold text-info">
+                            <i class="fas fa-shopping-cart"></i> 3. Selecionar Produtos
+                        </h6>
+                        <div class="card border-info">
                             <div class="card-body">
                                 <div class="row mb-3">
                                     <div class="col-md-8">
@@ -224,80 +273,50 @@
                         </div>
                     </div>
 
-                    <div class="mb-3">
-                        {{ form.amount.label(class="form-label") }}
-                        {% if form.amount.errors %}
-                            {{ form.amount(class="form-control is-invalid", type="number", step="0.01", readonly=True) }}
-                            <div class="invalid-feedback">
-                                {% for error in form.amount.errors %}
-                                    <span>{{ error }}</span>
-                                {% endfor %}
+                    <!-- 4. Sale Category & Delivery -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-warning">
+                            <i class="fas fa-tags"></i> 4. Categoria da Venda
+                        </h6>
+                        <div class="card border-warning">
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    {{ form.category.label(class="form-label") }}
+                                    {% if form.category.errors %}
+                                        {{ form.category(class="form-select is-invalid") }}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.category.errors %}
+                                                <span>{{ error }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    {% else %}
+                                        {{ form.category(class="form-select") }}
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- Delivery Region (shown only for Delivery category) -->
+                                <div class="mb-3" id="deliveryRegionField" style="display: none;">
+                                    {{ form.delivery_region_id.label(class="form-label") }}
+                                    {% if form.delivery_region_id.errors %}
+                                        {{ form.delivery_region_id(class="form-select is-invalid", id="deliveryRegionSelect") }}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.delivery_region_id.errors %}
+                                                <span>{{ error }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    {% else %}
+                                        {{ form.delivery_region_id(class="form-select", id="deliveryRegionSelect") }}
+                                    {% endif %}
+                                    <div class="form-text">
+                                        <i class="fas fa-truck"></i> Taxa de entrega será adicionada automaticamente ao total da venda.
+                                    </div>
+                                    <div class="mt-2">
+                                        <span class="badge bg-info" id="deliveryFeeDisplay" style="display: none;">
+                                            Taxa de entrega: R$ <span id="deliveryFeeAmount">0,00</span>
+                                        </span>
+                                    </div>
+                                </div>
                             </div>
-                        {% else %}
-                            <div class="input-group">
-                                <span class="input-group-text">R$</span>
-                                {{ form.amount(class="form-control", type="number", step="0.01", min="0.01", readonly=True) }}
-                            </div>
-                        {% endif %}
-                        <div class="form-text">
-                            <i class="fas fa-info-circle"></i> O valor é calculado automaticamente com base nos produtos selecionados.
-                        </div>
-                    </div>
-                    
-                    <div class="mb-3">
-                        {{ form.discount.label(class="form-label") }}
-                        {% if form.discount.errors %}
-                            {{ form.discount(class="form-control is-invalid", type="number", step="0.01", min="0") }}
-                            <div class="invalid-feedback">
-                                {% for error in form.discount.errors %}
-                                    <span>{{ error }}</span>
-                                {% endfor %}
-                            </div>
-                        {% else %}
-                            <div class="input-group">
-                                <span class="input-group-text">R$</span>
-                                {{ form.discount(class="form-control", type="number", step="0.01", min="0", placeholder="0.00") }}
-                            </div>
-                        {% endif %}
-                        <div class="form-text">
-                            <i class="fas fa-percentage"></i> Desconto será subtraído do valor total da venda.
-                        </div>
-                    </div>
-                    
-                    <div class="mb-3">
-                        {{ form.category.label(class="form-label") }}
-                        {% if form.category.errors %}
-                            {{ form.category(class="form-select is-invalid") }}
-                            <div class="invalid-feedback">
-                                {% for error in form.category.errors %}
-                                    <span>{{ error }}</span>
-                                {% endfor %}
-                            </div>
-                        {% else %}
-                            {{ form.category(class="form-select") }}
-                        {% endif %}
-                    </div>
-                    
-                    <!-- Delivery Region (shown only for Delivery category) -->
-                    <div class="mb-3" id="deliveryRegionField" style="display: none;">
-                        {{ form.delivery_region_id.label(class="form-label") }}
-                        {% if form.delivery_region_id.errors %}
-                            {{ form.delivery_region_id(class="form-select is-invalid", id="deliveryRegionSelect") }}
-                            <div class="invalid-feedback">
-                                {% for error in form.delivery_region_id.errors %}
-                                    <span>{{ error }}</span>
-                                {% endfor %}
-                            </div>
-                        {% else %}
-                            {{ form.delivery_region_id(class="form-select", id="deliveryRegionSelect") }}
-                        {% endif %}
-                        <div class="form-text">
-                            <i class="fas fa-truck"></i> Taxa de entrega será adicionada automaticamente ao total da venda.
-                        </div>
-                        <div class="mt-2">
-                            <span class="badge bg-info" id="deliveryFeeDisplay" style="display: none;">
-                                Taxa de entrega: R$ <span id="deliveryFeeAmount">0,00</span>
-                            </span>
                         </div>
                     </div>
                     
