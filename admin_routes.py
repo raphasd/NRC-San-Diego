@@ -4,6 +4,10 @@ from functools import wraps
 from app import db
 from models import User, DeliveryRegion
 from werkzeug.security import generate_password_hash
+from whatsapp_manager import (
+    start_whatsapp_bot, stop_whatsapp_bot, restart_whatsapp_bot,
+    get_whatsapp_bot_status, get_whatsapp_bot_logs
+)
 
 # Create admin blueprint
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
@@ -311,3 +315,98 @@ def delete_delivery_region():
         flash(f'Erro ao excluir região: {str(e)}', 'danger')
     
     return redirect(url_for('admin.delivery_regions'))
+
+# WhatsApp Bot Management Routes
+
+@admin_bp.route('/whatsapp_bot')
+@login_required
+@admin_required
+def whatsapp_bot():
+    """WhatsApp bot management dashboard"""
+    bot_status = get_whatsapp_bot_status()
+    logs = get_whatsapp_bot_logs(100)
+    
+    return render_template('admin/whatsapp_bot.html',
+                         bot_status=bot_status,
+                         logs=logs)
+
+@admin_bp.route('/whatsapp_bot/start', methods=['POST'])
+@login_required
+@admin_required
+def start_bot():
+    """Start WhatsApp bot"""
+    try:
+        result = start_whatsapp_bot()
+        if result['status'] == 'started':
+            flash('Bot do WhatsApp iniciado com sucesso!', 'success')
+        elif result['status'] == 'already_running':
+            flash('Bot do WhatsApp já está em execução.', 'info')
+        else:
+            flash(f'Erro ao iniciar bot: {result["message"]}', 'danger')
+    except Exception as e:
+        flash(f'Erro ao iniciar bot do WhatsApp: {str(e)}', 'danger')
+    
+    return redirect(url_for('admin.whatsapp_bot'))
+
+@admin_bp.route('/whatsapp_bot/stop', methods=['POST'])
+@login_required
+@admin_required
+def stop_bot():
+    """Stop WhatsApp bot"""
+    try:
+        result = stop_whatsapp_bot()
+        if result['status'] == 'stopped':
+            flash('Bot do WhatsApp parado com sucesso!', 'success')
+        elif result['status'] == 'not_running':
+            flash('Bot do WhatsApp não estava em execução.', 'info')
+        else:
+            flash(f'Erro ao parar bot: {result["message"]}', 'danger')
+    except Exception as e:
+        flash(f'Erro ao parar bot do WhatsApp: {str(e)}', 'danger')
+    
+    return redirect(url_for('admin.whatsapp_bot'))
+
+@admin_bp.route('/whatsapp_bot/restart', methods=['POST'])
+@login_required
+@admin_required
+def restart_bot():
+    """Restart WhatsApp bot"""
+    try:
+        result = restart_whatsapp_bot()
+        flash('Bot do WhatsApp reiniciado com sucesso!', 'success')
+    except Exception as e:
+        flash(f'Erro ao reiniciar bot do WhatsApp: {str(e)}', 'danger')
+    
+    return redirect(url_for('admin.whatsapp_bot'))
+
+@admin_bp.route('/whatsapp_bot/status')
+@login_required
+@admin_required
+def bot_status_api():
+    """Get bot status via API"""
+    try:
+        status = get_whatsapp_bot_status()
+        return jsonify(status)
+    except Exception as e:
+        return jsonify({
+            'status': 'error',
+            'message': str(e)
+        }), 500
+
+@admin_bp.route('/whatsapp_bot/logs')
+@login_required
+@admin_required
+def bot_logs_api():
+    """Get bot logs via API"""
+    try:
+        lines = request.args.get('lines', 50, type=int)
+        logs = get_whatsapp_bot_logs(lines)
+        return jsonify({
+            'status': 'success',
+            'logs': logs
+        })
+    except Exception as e:
+        return jsonify({
+            'status': 'error',
+            'message': str(e)
+        }), 500

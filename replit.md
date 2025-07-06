@@ -65,6 +65,16 @@ The application follows a modular Flask architecture with blueprints for differe
 - Waste analysis reports
 - Profit/loss statements
 
+### 9. WhatsApp Bot Integration
+- Autonomous order processing via WhatsApp
+- Natural conversation flow for order collection
+- Automatic client registration and management
+- Real-time product menu display
+- Delivery region selection with fees
+- Payment method handling
+- Order confirmation and receipt generation
+- Integration with existing sales system
+
 ## Data Flow
 
 1. **User Authentication**: Users log in and are redirected based on their role
@@ -105,7 +115,8 @@ The application follows a modular Flask architecture with blueprints for differe
 The system is designed for scalability and maintainability, with clear separation of concerns and comprehensive error handling throughout.
 
 ## Changelog
-- June 15, 2025. Initial setup
+- July 6, 2025: Added autonomous WhatsApp Bot integration for automatic order processing
+- June 15, 2025: Initial setup
 
 ## User Preferences
 

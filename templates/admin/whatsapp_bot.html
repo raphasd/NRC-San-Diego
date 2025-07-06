@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+
+{% block title %}WhatsApp Bot - Painel Admin{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fab fa-whatsapp text-success"></i> Gerenciamento do Bot WhatsApp</h2>
+                <a href="{{ url_for('admin.panel') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Voltar ao Painel
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bot Status Card -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-robot"></i> Status do Bot</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="text-center">
+                                {% if bot_status['status'] == 'running' %}
+                                    <div class="badge bg-success fs-6 mb-2">
+                                        <i class="fas fa-play"></i> Em Execução
+                                    </div>
+                                {% elif bot_status['status'] == 'stopped' %}
+                                    <div class="badge bg-danger fs-6 mb-2">
+                                        <i class="fas fa-stop"></i> Parado
+                                    </div>
+                                {% else %}
+                                    <div class="badge bg-warning fs-6 mb-2">
+                                        <i class="fas fa-exclamation-triangle"></i> {{ bot_status['status'].title() }}
+                                    </div>
+                                {% endif %}
+                                <p class="text-muted mb-0">{{ bot_status['message'] }}</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            {% if bot_status['details'] %}
+                                <small class="text-muted">
+                                    {% if bot_status['details'].get('started_at') %}
+                                        <strong>Iniciado:</strong> {{ bot_status['details']['started_at'][:19] }}<br>
+                                    {% endif %}
+                                    {% if bot_status['details'].get('pid') %}
+                                        <strong>PID:</strong> {{ bot_status['details']['pid'] }}<br>
+                                    {% endif %}
+                                </small>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bot Controls -->
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-cogs"></i> Controles</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        {% if bot_status['status'] != 'running' %}
+                            <form method="POST" action="{{ url_for('admin.start_bot') }}" class="d-inline">
+                                <button type="submit" class="btn btn-success w-100">
+                                    <i class="fas fa-play"></i> Iniciar Bot
+                                </button>
+                            </form>
+                        {% endif %}
+                        
+                        {% if bot_status['status'] == 'running' %}
+                            <form method="POST" action="{{ url_for('admin.stop_bot') }}" class="d-inline">
+                                <button type="submit" class="btn btn-danger w-100" 
+                                        onclick="return confirm('Tem certeza que deseja parar o bot?')">
+                                    <i class="fas fa-stop"></i> Parar Bot
+                                </button>
+                            </form>
+                        {% endif %}
+                        
+                        <form method="POST" action="{{ url_for('admin.restart_bot') }}" class="d-inline">
+                            <button type="submit" class="btn btn-warning w-100"
+                                    onclick="return confirm('Tem certeza que deseja reiniciar o bot?')">
+                                <i class="fas fa-redo"></i> Reiniciar Bot
+                            </button>
+                        </form>
+                        
+                        <button class="btn btn-info w-100" onclick="refreshStatus()">
+                            <i class="fas fa-sync"></i> Atualizar Status
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bot Instructions -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> Como Usar o Bot</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>📱 Configuração Inicial</h6>
+                            <ol>
+                                <li>Clique em "Iniciar Bot" acima</li>
+                                <li>Escaneie o QR Code que aparecerá nos logs com WhatsApp</li>
+                                <li>O bot ficará online para receber pedidos</li>
+                            </ol>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>🤖 Funcionamento</h6>
+                            <ul>
+                                <li>Clientes enviam "oi" ou "pedido" para iniciar</li>
+                                <li>Bot guia o cliente pelo processo de pedido</li>
+                                <li>Pedidos são registrados automaticamente no sistema</li>
+                                <li>Cliente recebe confirmação com número do pedido</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bot Logs -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-terminal"></i> Logs do Bot</h5>
+                    <button class="btn btn-sm btn-outline-primary" onclick="refreshLogs()">
+                        <i class="fas fa-sync"></i> Atualizar
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div id="botLogs" style="height: 400px; overflow-y: auto; background-color: #f8f9fa; border: 1px solid #dee2e6; border-radius: 0.375rem; padding: 1rem; font-family: monospace; font-size: 0.875rem;">
+                        {% if logs %}
+                            {% for log in logs %}
+                                <div>{{ log.strip() }}</div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-muted">Nenhum log disponível. Inicie o bot para ver os logs.</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function refreshStatus() {
+    fetch('{{ url_for("admin.bot_status_api") }}')
+        .then(response => response.json())
+        .then(data => {
+            location.reload();
+        })
+        .catch(error => {
+            console.error('Error refreshing status:', error);
+            alert('Erro ao atualizar status do bot');
+        });
+}
+
+function refreshLogs() {
+    fetch('{{ url_for("admin.bot_logs_api") }}?lines=100')
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                const logsDiv = document.getElementById('botLogs');
+                logsDiv.innerHTML = '';
+                
+                if (data.logs && data.logs.length > 0) {
+                    data.logs.forEach(log => {
+                        const logLine = document.createElement('div');
+                        logLine.textContent = log.trim();
+                        logsDiv.appendChild(logLine);
+                    });
+                } else {
+                    logsDiv.innerHTML = '<div class="text-muted">Nenhum log disponível.</div>';
+                }
+                
+                // Scroll to bottom
+                logsDiv.scrollTop = logsDiv.scrollHeight;
+            }
+        })
+        .catch(error => {
+            console.error('Error refreshing logs:', error);
+            alert('Erro ao atualizar logs do bot');
+        });
+}
+
+// Auto-refresh status every 30 seconds
+setInterval(function() {
+    fetch('{{ url_for("admin.bot_status_api") }}')
+        .then(response => response.json())
+        .then(data => {
+            // Update status indicator without full reload
+            const statusElement = document.querySelector('.badge');
+            if (statusElement) {
+                if (data.status === 'running') {
+                    statusElement.className = 'badge bg-success fs-6 mb-2';
+                    statusElement.innerHTML = '<i class="fas fa-play"></i> Em Execução';
+                } else if (data.status === 'stopped') {
+                    statusElement.className = 'badge bg-danger fs-6 mb-2';
+                    statusElement.innerHTML = '<i class="fas fa-stop"></i> Parado';
+                } else {
+                    statusElement.className = 'badge bg-warning fs-6 mb-2';
+                    statusElement.innerHTML = '<i class="fas fa-exclamation-triangle"></i> ' + data.status;
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Auto-refresh error:', error);
+        });
+}, 30000);
+
+// Auto-refresh logs every 10 seconds if bot is running
+setInterval(function() {
+    refreshLogs();
+}, 10000);
+</script>
+{% endblock %}

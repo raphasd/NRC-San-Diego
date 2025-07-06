@@ -1,0 +1,60 @@
+We need to develop a new autonomous bot that will integrate with WhatsApp Messenger to handle incoming customer messages and automatically register new sales into our existing Pizza Management System.
+
+🧩 Main Objective:
+Create a bot that connects to WhatsApp, interacts with customers in a natural, structured way, and then:
+
+Gathers customer order information
+
+Registers the client (if not already in the system)
+
+Adds the selected products
+
+Applies delivery fees based on region
+
+Registers the new sale in the system just as if it was entered manually
+
+📲 WhatsApp Integration:
+Use a solution like Baileys, Venom Bot, or another reliable WhatsApp API or library that can:
+
+Receive and read incoming WhatsApp messages
+
+Send automated replies based on customer inputs
+
+Identify the user’s phone number (used as client reference)
+
+🧠 Bot Logic Flow:
+Start Conversation
+When a user sends a message like “Hi” or “Order”, the bot should reply with a friendly welcome and the menu.
+
+Gather Order Info Step-by-Step:
+
+Ask the customer to type their name.
+
+Ask for their delivery region (list regions with fees).
+
+Show them the product list (pizzas, drinks, etc.) and ask them to reply with the product name and quantity. Allow them to enter multiple items.
+
+Ask for any discount code or allow typing the discount in R$ (optional).
+
+Confirm the payment method (cash, card, Pix).
+
+Confirm the full order and total price before finalizing.
+
+Register the Sale Automatically:
+
+Check if the client already exists by phone number or name. If not, create a new client.
+
+Add the sale to the system with all the collected data: client, products, quantities, delivery fee, discount, and total.
+
+Respond to the customer with a summary of the order and an estimated delivery time.
+
+✅ Requirements:
+This bot should run continuously in the background or on a server.
+
+Add logic to prevent duplicate orders from repeated messages.
+
+It must be compatible with our current Pizza Management System database and sale registration structure.
+
+All responses must be friendly, clear, and menu-driven for a smooth user experience.
+
+Let me know once this autonomous WhatsApp sales bot is working and integrated into our system so we can test it in real time with real customers.
