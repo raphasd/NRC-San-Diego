@@ -1,5 +1,6 @@
 const { default: makeWASocket, DisconnectReason, useMultiFileAuthState, fetchLatestBaileysVersion } = require('@whiskeysockets/baileys');
 const qrcode = require('qrcode-terminal');
+const QRCode = require('qrcode');
 const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
@@ -555,6 +556,43 @@ async function startBot() {
         
         if (qr) {
             console.log('🔍 QR Code generated. Please scan with WhatsApp.');
+            
+            // Generate QR code for terminal display
+            qrcode.generate(qr, { small: true }, (qrstring) => {
+                console.log('QR Code for WhatsApp connection:');
+                console.log(qrstring);
+                console.log('Scan this QR code with your WhatsApp mobile app.');
+            });
+            
+            // Generate QR code as data URL for web interface
+            QRCode.toDataURL(qr, { 
+                width: 300,
+                margin: 2,
+                color: {
+                    dark: '#000000',
+                    light: '#FFFFFF'
+                }
+            }, (err, url) => {
+                if (err) {
+                    console.error('Error generating QR code image:', err);
+                } else {
+                    try {
+                        // Save QR code data URL to file for web interface
+                        fs.writeFileSync('qr_code_image.txt', url);
+                        console.log('QR Code image saved for web interface');
+                    } catch (error) {
+                        console.error('Error saving QR code image:', error);
+                    }
+                }
+            });
+            
+            // Also save raw QR code data to a file for web interface
+            try {
+                fs.writeFileSync('qr_code.txt', qr);
+                console.log('QR Code data saved to qr_code.txt');
+            } catch (error) {
+                console.error('Error saving QR code data:', error);
+            }
         }
         
         if (connection === 'close') {

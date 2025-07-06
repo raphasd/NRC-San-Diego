@@ -270,6 +270,50 @@ setInterval(function() {
 // Auto-refresh logs every 10 seconds if bot is running
 setInterval(function() {
     refreshLogs();
+    refreshQRCode();
 }, 10000);
+
+// Function to refresh QR code
+function refreshQRCode() {
+    fetch('{{ url_for("admin.get_qr_code") }}')
+        .then(response => response.json())
+        .then(data => {
+            const qrContainer = document.getElementById('qrCodeContainer');
+            if (data.status === 'success') {
+                if (data.has_image && data.qr_image) {
+                    qrContainer.innerHTML = `
+                        <div>
+                            <h6>Escaneie com WhatsApp:</h6>
+                            <img src="${data.qr_image}" alt="QR Code" style="max-width: 300px; max-height: 300px;" />
+                            <p class="text-muted mt-2">Abra o WhatsApp > Menu > Dispositivos conectados > Conectar um dispositivo</p>
+                        </div>
+                    `;
+                } else if (data.qr_data) {
+                    qrContainer.innerHTML = `
+                        <div>
+                            <h6>Escaneie com WhatsApp:</h6>
+                            <div style="font-family: monospace; font-size: 12px; background: white; padding: 10px; border-radius: 5px; margin: 10px 0;">
+                                <pre>${data.qr_data}</pre>
+                            </div>
+                            <p class="text-muted">Abra o WhatsApp > Menu > Dispositivos conectados > Conectar um dispositivo</p>
+                        </div>
+                    `;
+                }
+            } else if (data.status === 'not_found') {
+                qrContainer.innerHTML = `
+                    <div class="text-muted">
+                        <i class="fas fa-qrcode fa-3x mb-3"></i>
+                        <p>Inicie o bot para ver o QR Code de conexão</p>
+                    </div>
+                `;
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching QR code:', error);
+        });
+}
+
+// Initial QR code load
+refreshQRCode();
 </script>
 {% endblock %}

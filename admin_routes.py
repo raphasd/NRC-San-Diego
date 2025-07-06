@@ -424,3 +424,42 @@ def bot_logs_api():
             'status': 'error',
             'message': str(e)
         }), 500
+
+@admin_bp.route('/whatsapp_bot/qr_code')
+@login_required
+@admin_required
+def get_qr_code():
+    """Get QR code data for WhatsApp connection"""
+    try:
+        import os
+        qr_image_file = 'qr_code_image.txt'
+        qr_data_file = 'qr_code.txt'
+        
+        # Check for QR code image first
+        if os.path.exists(qr_image_file):
+            with open(qr_image_file, 'r') as f:
+                qr_image_data = f.read().strip()
+            return jsonify({
+                'status': 'success',
+                'qr_image': qr_image_data,
+                'has_image': True
+            })
+        # Fall back to raw QR data
+        elif os.path.exists(qr_data_file):
+            with open(qr_data_file, 'r') as f:
+                qr_data = f.read().strip()
+            return jsonify({
+                'status': 'success',
+                'qr_data': qr_data,
+                'has_image': False
+            })
+        else:
+            return jsonify({
+                'status': 'not_found',
+                'message': 'QR code not available. Start the bot first.'
+            })
+    except Exception as e:
+        return jsonify({
+            'status': 'error',
+            'message': str(e)
+        }), 500
