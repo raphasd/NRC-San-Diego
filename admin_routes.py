@@ -1,13 +1,7 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
 from flask_login import login_required, current_user
 from functools import wraps
-from app import db
-from models import User, DeliveryRegion
 from werkzeug.security import generate_password_hash
-from whatsapp_manager import (
-    start_whatsapp_bot, stop_whatsapp_bot, restart_whatsapp_bot,
-    get_whatsapp_bot_status, get_whatsapp_bot_logs
-)
 
 # Create admin blueprint
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
@@ -22,11 +16,24 @@ def admin_required(f):
         return f(*args, **kwargs)
     return decorated_function
 
+def get_db():
+    """Get database instance, avoiding circular import"""
+    from app import db
+    return db
+
+def get_models():
+    """Get models, avoiding circular import"""
+    from models import User, DeliveryRegion
+    return User, DeliveryRegion
+
 @admin_bp.route('/')
 @login_required
 @admin_required
 def panel():
     """Admin panel dashboard"""
+    db = get_db()
+    User, DeliveryRegion = get_models()
+    
     # Get user statistics
     total_users = User.query.count()
     admin_users = User.query.filter_by(is_admin=True).count()
@@ -323,6 +330,8 @@ def delete_delivery_region():
 @admin_required
 def whatsapp_bot():
     """WhatsApp bot management dashboard"""
+    from whatsapp_manager import get_whatsapp_bot_status, get_whatsapp_bot_logs
+    
     bot_status = get_whatsapp_bot_status()
     logs = get_whatsapp_bot_logs(100)
     
@@ -336,6 +345,7 @@ def whatsapp_bot():
 def start_bot():
     """Start WhatsApp bot"""
     try:
+        from whatsapp_manager import start_whatsapp_bot
         result = start_whatsapp_bot()
         if result['status'] == 'started':
             flash('Bot do WhatsApp iniciado com sucesso!', 'success')
@@ -354,6 +364,7 @@ def start_bot():
 def stop_bot():
     """Stop WhatsApp bot"""
     try:
+        from whatsapp_manager import stop_whatsapp_bot
         result = stop_whatsapp_bot()
         if result['status'] == 'stopped':
             flash('Bot do WhatsApp parado com sucesso!', 'success')
@@ -372,6 +383,7 @@ def stop_bot():
 def restart_bot():
     """Restart WhatsApp bot"""
     try:
+        from whatsapp_manager import restart_whatsapp_bot
         result = restart_whatsapp_bot()
         flash('Bot do WhatsApp reiniciado com sucesso!', 'success')
     except Exception as e:
@@ -385,6 +397,7 @@ def restart_bot():
 def bot_status_api():
     """Get bot status via API"""
     try:
+        from whatsapp_manager import get_whatsapp_bot_status
         status = get_whatsapp_bot_status()
         return jsonify(status)
     except Exception as e:
@@ -399,6 +412,7 @@ def bot_status_api():
 def bot_logs_api():
     """Get bot logs via API"""
     try:
+        from whatsapp_manager import get_whatsapp_bot_logs
         lines = request.args.get('lines', 50, type=int)
         logs = get_whatsapp_bot_logs(lines)
         return jsonify({
