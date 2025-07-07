@@ -16,8 +16,10 @@ const BOT_CONFIG = {
 // Order states
 const ORDER_STATES = {
     IDLE: 'idle',
+    WELCOME: 'welcome',
     AWAITING_NAME: 'awaiting_name',
     AWAITING_REGION: 'awaiting_region',
+    MENU_CONFIRMATION: 'menu_confirmation',
     AWAITING_PRODUCTS: 'awaiting_products',
     AWAITING_DISCOUNT: 'awaiting_discount',
     AWAITING_PAYMENT: 'awaiting_payment',
@@ -232,6 +234,60 @@ function formatOrderSummary(order) {
     return summary;
 }
 
+// Generate detailed order receipt
+function generateOrderReceipt(order, saleId, total) {
+    const currentTime = new Date().toLocaleString('pt-BR', {
+        timeZone: 'America/Sao_Paulo',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+
+    let receipt = `🎉 *PEDIDO CONFIRMADO!*
+
+📋 *Número do Pedido:* #${saleId}
+📅 *Data/Hora:* ${currentTime}
+👤 *Cliente:* ${order.clientName}
+📍 *Entrega:* ${order.region.name}
+
+*━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━*
+
+📦 *PRODUTOS:*`;
+
+    let subtotal = 0;
+    order.products.forEach(product => {
+        const productTotal = product.price * product.quantity;
+        subtotal += productTotal;
+        receipt += `\n• ${product.quantity}x ${product.name} - R$ ${productTotal.toFixed(2)}`;
+    });
+
+    receipt += `\n\n*━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━*
+
+📊 *RESUMO FINANCEIRO:*
+• Subtotal: R$ ${subtotal.toFixed(2)}
+• Taxa de entrega: R$ ${order.region.fee.toFixed(2)}`;
+
+    if (order.discount && order.discount > 0) {
+        receipt += `\n• Desconto: -R$ ${order.discount.toFixed(2)}`;
+    }
+
+    receipt += `\n• *TOTAL: R$ ${total.toFixed(2)}*
+
+💳 *Pagamento:* ${order.payment_method}
+⏱️ *Tempo estimado:* ${BOT_CONFIG.deliveryTime}
+
+*━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━*
+
+🍕 *Obrigado pela preferência!*
+Em breve seu pedido estará a caminho!
+
+*Panetteria Basso* - Sua pizzaria de confiança! ❤️`;
+
+    return receipt;
+}
+
 // Order processing functions
 function initializeOrder(phoneNumber) {
     const order = {
@@ -262,21 +318,68 @@ function updateOrderState(phoneNumber, newState, data = {}) {
 
 function parseProductInput(input, products) {
     const results = [];
-    const lines = input.split('\n').filter(line => line.trim());
     
-    for (const line of lines) {
-        const match = line.match(/(\d+)[\s\-x]*(.+)/i);
-        if (match) {
-            const quantity = parseInt(match[1]);
-            const productName = match[2].trim().toLowerCase();
+    // Split by both commas and new lines to handle different formats
+    const items = input.split(/[,\n]/).map(item => item.trim()).filter(item => item);
+    
+    for (const item of items) {
+        // Enhanced regex to handle various formats:
+        // "Pizza Calabresa x1", "1 pizza margherita", "2x coca-cola", etc.
+        const patterns = [
+            /(.+?)\s*x\s*(\d+)/i,           // "Pizza Calabresa x1"
+            /(\d+)\s*x\s*(.+)/i,           // "1x Pizza Calabresa"
+            /(\d+)[\s\-]*(.+)/i,           // "1 pizza margherita" or "1-pizza"
+            /(.+?)\s*(\d+)$/i               // "Pizza margherita 1"
+        ];
+        
+        let quantity = 1;
+        let productName = '';
+        let matched = false;
+        
+        for (const pattern of patterns) {
+            const match = item.match(pattern);
+            if (match) {
+                if (pattern.source.includes('(.+?)\\s*x\\s*(\\d+)')) {
+                    // Format: "Product x Quantity"
+                    productName = match[1].trim().toLowerCase();
+                    quantity = parseInt(match[2]);
+                } else if (pattern.source.includes('(\\d+)\\s*x\\s*(.+)')) {
+                    // Format: "Quantity x Product"
+                    quantity = parseInt(match[1]);
+                    productName = match[2].trim().toLowerCase();
+                } else if (pattern.source.includes('(\\d+)[\\s\\-]*(.+)')) {
+                    // Format: "Quantity Product"
+                    quantity = parseInt(match[1]);
+                    productName = match[2].trim().toLowerCase();
+                } else if (pattern.source.includes('(.+?)\\s*(\\d+)$')) {
+                    // Format: "Product Quantity"
+                    productName = match[1].trim().toLowerCase();
+                    quantity = parseInt(match[2]);
+                }
+                matched = true;
+                break;
+            }
+        }
+        
+        // If no quantity pattern matched, assume quantity 1 and use whole item as product name
+        if (!matched) {
+            productName = item.toLowerCase();
+            quantity = 1;
+        }
+        
+        if (productName && quantity > 0) {
+            // Find product by name similarity (more flexible matching)
+            const product = products.find(p => {
+                const pNameLower = p.name.toLowerCase();
+                return pNameLower.includes(productName) || 
+                       productName.includes(pNameLower) ||
+                       // Check for partial word matches
+                       productName.split(' ').some(word => 
+                           word.length > 2 && pNameLower.includes(word)
+                       );
+            });
             
-            // Find product by name or number
-            const product = products.find(p => 
-                p.name.toLowerCase().includes(productName) || 
-                productName.includes(p.name.toLowerCase())
-            );
-            
-            if (product && quantity > 0) {
+            if (product) {
                 results.push({
                     id: product.id,
                     name: product.name,
@@ -311,12 +414,20 @@ async function handleMessage(sock, message) {
             await handleIdleState(sock, phoneNumber, messageText, order);
             break;
             
+        case ORDER_STATES.WELCOME:
+            await handleWelcomeState(sock, phoneNumber, messageText, order);
+            break;
+            
         case ORDER_STATES.AWAITING_NAME:
             await handleNameInput(sock, phoneNumber, messageText, order);
             break;
             
         case ORDER_STATES.AWAITING_REGION:
             await handleRegionInput(sock, phoneNumber, messageText, order);
+            break;
+            
+        case ORDER_STATES.MENU_CONFIRMATION:
+            await handleMenuConfirmation(sock, phoneNumber, messageText, order);
             break;
             
         case ORDER_STATES.AWAITING_PRODUCTS:
@@ -338,25 +449,147 @@ async function handleMessage(sock, message) {
 }
 
 async function handleIdleState(sock, phoneNumber, messageText, order) {
-    const lowerText = messageText.toLowerCase();
+    const lowerText = messageText.toLowerCase().trim();
     
-    if (lowerText.includes('oi') || lowerText.includes('olá') || lowerText.includes('pedido') || lowerText.includes('cardápio')) {
-        const products = await getProducts();
-        const welcomeMessage = `🍕 *Olá! Bem-vindo à Panetteria Basso!*\n\n${formatMenu(products)}\n\n👤 Para começar seu pedido, digite seu *nome completo*:`;
+    // Handle cancellation at any time
+    if (lowerText === 'cancelar') {
+        await handleCancellation(sock, phoneNumber, order);
+        return;
+    }
+    
+    // Welcome message for first interaction
+    if (lowerText.includes('oi') || lowerText.includes('olá') || lowerText.includes('hello') || lowerText.includes('bom dia') || lowerText.includes('boa tarde') || lowerText.includes('boa noite')) {
+        const welcomeMessage = `Olá! 👋 Seja bem-vindo(a) à *Panetteria Basso*!
+
+Você quer fazer um pedido? 🍕
+
+Digite:
+1️⃣ *Pedido* – para iniciar seu pedido
+2️⃣ *Cardápio* – para ver o nosso cardápio completo  
+3️⃣ *Ajuda* – se tiver dúvidas`;
         
         await sock.sendMessage(phoneNumber, { text: welcomeMessage });
-        updateOrderState(order.phoneNumber, ORDER_STATES.AWAITING_NAME);
+        updateOrderState(order.phoneNumber, ORDER_STATES.WELCOME);
+        return;
+    }
+    
+    // Direct order start
+    if (lowerText === 'pedido' || lowerText.includes('fazer pedido') || lowerText.includes('quero pedido')) {
+        await startOrderFlow(sock, phoneNumber, order);
+        return;
+    }
+    
+    // Show menu
+    if (lowerText === 'cardápio' || lowerText === 'cardapio' || lowerText.includes('menu')) {
+        await sendMenuImage(sock, phoneNumber);
+        return;
+    }
+    
+    // Help
+    if (lowerText === 'ajuda' || lowerText.includes('help')) {
+        const helpMessage = `🤖 *Como usar o bot:*
+
+1️⃣ Digite *"Pedido"* para fazer um pedido
+2️⃣ Digite *"Cardápio"* para ver nosso menu
+3️⃣ Digite *"Cancelar"* para cancelar a qualquer momento
+
+🍕 Estamos aqui para ajudar!`;
+        
+        await sock.sendMessage(phoneNumber, { text: helpMessage });
+        return;
+    }
+    
+    // Default welcome for unrecognized messages
+    const defaultMessage = `🍕 Olá! Bem-vindo à *Panetteria Basso*!
+
+Digite *"oi"* para começar ou:
+• *Pedido* - para fazer um pedido
+• *Cardápio* - para ver o menu
+• *Ajuda* - para obter ajuda`;
+    
+    await sock.sendMessage(phoneNumber, { text: defaultMessage });
+}
+
+// Handle welcome state responses
+async function handleWelcomeState(sock, phoneNumber, messageText, order) {
+    const lowerText = messageText.toLowerCase().trim();
+    
+    // Handle cancellation
+    if (lowerText === 'cancelar') {
+        await handleCancellation(sock, phoneNumber, order);
+        return;
+    }
+    
+    if (lowerText === 'pedido' || lowerText === '1') {
+        await startOrderFlow(sock, phoneNumber, order);
+    } else if (lowerText === 'cardápio' || lowerText === 'cardapio' || lowerText === '2') {
+        await sendMenuImage(sock, phoneNumber);
+    } else if (lowerText === 'ajuda' || lowerText === '3') {
+        const helpMessage = `🤖 *Como usar o bot:*
+
+1️⃣ Digite *"Pedido"* para fazer um pedido
+2️⃣ Digite *"Cardápio"* para ver nosso menu
+3️⃣ Digite *"Cancelar"* para cancelar a qualquer momento
+
+🍕 Estamos aqui para ajudar!`;
+        
+        await sock.sendMessage(phoneNumber, { text: helpMessage });
     } else {
-        await sock.sendMessage(phoneNumber, { 
-            text: "🍕 Olá! Digite *'oi'* ou *'pedido'* para começar seu pedido na Panetteria Basso!" 
-        });
+        // Invalid option, show menu again
+        const retryMessage = `Por favor, escolha uma opção válida:
+
+1️⃣ *Pedido* – para iniciar seu pedido
+2️⃣ *Cardápio* – para ver o nosso cardápio
+3️⃣ *Ajuda* – se tiver dúvidas`;
+        
+        await sock.sendMessage(phoneNumber, { text: retryMessage });
     }
 }
 
-async function handleNameInput(sock, phoneNumber, messageText, order) {
-    const name = messageText.trim();
+// Start the order flow
+async function startOrderFlow(sock, phoneNumber, order) {
+    const nameMessage = `Qual é o seu nome? 🙂`;
     
-    if (name.length < 2) {
+    await sock.sendMessage(phoneNumber, { text: nameMessage });
+    updateOrderState(order.phoneNumber, ORDER_STATES.AWAITING_NAME);
+}
+
+// Send menu image (placeholder for now - we'll add image sending capability)
+async function sendMenuImage(sock, phoneNumber) {
+    // For now, send text menu - we'll enhance this with image capability
+    const products = await getProducts();
+    const menuMessage = `🍕 *CARDÁPIO PANETTERIA BASSO*
+
+${formatMenu(products)}
+
+💡 *Dica:* Digite *"Pedido"* para fazer seu pedido!`;
+    
+    await sock.sendMessage(phoneNumber, { text: menuMessage });
+}
+
+// Handle order cancellation
+async function handleCancellation(sock, phoneNumber, order) {
+    const cancelMessage = `❌ Pedido cancelado.
+
+Obrigado por entrar em contato! 
+Digite *"oi"* quando quiser fazer um novo pedido. 🍕`;
+    
+    await sock.sendMessage(phoneNumber, { text: cancelMessage });
+    
+    // Reset order state
+    activeOrders.delete(order.phoneNumber);
+}
+
+async function handleNameInput(sock, phoneNumber, messageText, order) {
+    const input = messageText.trim();
+    
+    // Handle cancellation
+    if (input.toLowerCase() === 'cancelar') {
+        await handleCancellation(sock, phoneNumber, order);
+        return;
+    }
+    
+    if (input.length < 2) {
         await sock.sendMessage(phoneNumber, { 
             text: "❌ Nome muito curto. Por favor, digite seu nome completo:" 
         });
@@ -364,19 +597,24 @@ async function handleNameInput(sock, phoneNumber, messageText, order) {
     }
     
     const regions = await getDeliveryRegions();
-    const regionMessage = formatRegions(regions);
+    const regionMessage = `✅ Obrigado, *${input}*!\n\nEm qual região você está? 📍\n\n${formatRegions(regions)}`;
     
-    await sock.sendMessage(phoneNumber, { 
-        text: `✅ Obrigado, *${name}*!\n\n${regionMessage}` 
-    });
+    await sock.sendMessage(phoneNumber, { text: regionMessage });
     
-    updateOrderState(order.phoneNumber, ORDER_STATES.AWAITING_REGION, { clientName: name });
+    updateOrderState(order.phoneNumber, ORDER_STATES.AWAITING_REGION, { clientName: input });
 }
 
 async function handleRegionInput(sock, phoneNumber, messageText, order) {
-    const regions = await getDeliveryRegions();
-    const input = messageText.trim().toLowerCase();
+    const input = messageText.trim();
     
+    // Handle cancellation
+    if (input.toLowerCase() === 'cancelar') {
+        await handleCancellation(sock, phoneNumber, order);
+        return;
+    }
+    
+    const regions = await getDeliveryRegions();
+    const lowerInput = input.toLowerCase();
     let selectedRegion = null;
     
     // Try to find by number
@@ -386,8 +624,8 @@ async function handleRegionInput(sock, phoneNumber, messageText, order) {
     } else {
         // Try to find by name
         selectedRegion = regions.find(r => 
-            r.name.toLowerCase().includes(input) || 
-            input.includes(r.name.toLowerCase())
+            r.name.toLowerCase().includes(lowerInput) || 
+            lowerInput.includes(r.name.toLowerCase())
         );
     }
     
@@ -398,22 +636,112 @@ async function handleRegionInput(sock, phoneNumber, messageText, order) {
         return;
     }
     
-    const products = await getProducts();
-    const productMessage = `✅ Região selecionada: *${selectedRegion.name}* (Taxa: R$ ${selectedRegion.fee.toFixed(2)})\n\n${formatMenu(products)}\n\n📝 Digite os produtos que deseja (um por linha):\nExemplo:\n2 pizza margherita\n1 coca-cola`;
+    // Ask if they want to see the menu
+    const menuQuestion = `✅ Região selecionada: *${selectedRegion.name}* (Taxa: R$ ${selectedRegion.fee.toFixed(2)})
+
+Deseja ver o cardápio novamente? 📋
+
+Digite:
+• *Sim* - para ver o cardápio
+• *Não* - para continuar com o pedido`;
     
-    await sock.sendMessage(phoneNumber, { text: productMessage });
-    updateOrderState(order.phoneNumber, ORDER_STATES.AWAITING_PRODUCTS, { region: selectedRegion });
+    await sock.sendMessage(phoneNumber, { text: menuQuestion });
+    updateOrderState(order.phoneNumber, ORDER_STATES.MENU_CONFIRMATION, { region: selectedRegion });
+}
+
+// Handle menu confirmation step
+async function handleMenuConfirmation(sock, phoneNumber, messageText, order) {
+    const input = messageText.trim().toLowerCase();
+    
+    // Handle cancellation
+    if (input === 'cancelar') {
+        await handleCancellation(sock, phoneNumber, order);
+        return;
+    }
+    
+    if (input === 'sim' || input === 's') {
+        // Show menu and go to product selection
+        await sendMenuImage(sock, phoneNumber);
+        
+        const productMessage = `📝 Por favor, me diga o que deseja pedir e as quantidades. 🧾
+
+*Exemplo:* Pizza Calabresa x1, Refrigerante x2
+
+Digite seus produtos:`;
+        
+        await sock.sendMessage(phoneNumber, { text: productMessage });
+        updateOrderState(order.phoneNumber, ORDER_STATES.AWAITING_PRODUCTS);
+        
+    } else if (input === 'não' || input === 'nao' || input === 'n') {
+        // Skip menu, go directly to product selection
+        const productMessage = `📝 Por favor, me diga o que deseja pedir e as quantidades. 🧾
+
+*Exemplo:* Pizza Calabresa x1, Refrigerante x2
+
+Digite seus produtos:`;
+        
+        await sock.sendMessage(phoneNumber, { text: productMessage });
+        updateOrderState(order.phoneNumber, ORDER_STATES.AWAITING_PRODUCTS);
+        
+    } else {
+        // Invalid response
+        const retryMessage = `Por favor, responda com:
+• *Sim* - para ver o cardápio
+• *Não* - para continuar com o pedido`;
+        
+        await sock.sendMessage(phoneNumber, { text: retryMessage });
+    }
 }
 
 async function handleProductInput(sock, phoneNumber, messageText, order) {
+    const input = messageText.trim();
+    
+    // Handle cancellation
+    if (input.toLowerCase() === 'cancelar') {
+        await handleCancellation(sock, phoneNumber, order);
+        return;
+    }
+    
+    // Check if user wants to add more products or finish
+    const lowerInput = input.toLowerCase();
+    if (order.products && order.products.length > 0) {
+        if (lowerInput === 'não' || lowerInput === 'nao' || lowerInput === 'n') {
+            // Move to discount phase
+            const discountMessage = `Deseja aplicar algum desconto em R$? (Se não, digite "Não") 💰`;
+            await sock.sendMessage(phoneNumber, { text: discountMessage });
+            updateOrderState(order.phoneNumber, ORDER_STATES.AWAITING_DISCOUNT);
+            return;
+        } else if (lowerInput === 'sim' || lowerInput === 's') {
+            // Continue adding products
+            const addMoreMessage = `📝 Digite mais produtos que deseja adicionar:
+
+*Exemplo:* Pizza Calabresa x1, Refrigerante x2`;
+            await sock.sendMessage(phoneNumber, { text: addMoreMessage });
+            return;
+        }
+    }
+    
     const products = await getProducts();
-    const parsedProducts = parseProductInput(messageText, products);
+    const parsedProducts = parseProductInput(input, products);
     
     if (parsedProducts.length === 0) {
         await sock.sendMessage(phoneNumber, { 
-            text: "❌ Nenhum produto válido encontrado. Por favor, digite no formato:\n'2 pizza margherita'\n'1 coca-cola'" 
+            text: `❌ Nenhum produto válido encontrado. 
+
+Por favor, digite no formato:
+*Pizza Calabresa x1, Refrigerante x2*
+
+ou
+
+*1 pizza margherita*
+*2 coca-cola*` 
         });
         return;
+    }
+    
+    // Initialize products array if needed
+    if (!order.products) {
+        order.products = [];
     }
     
     // Add products to order
@@ -424,39 +752,60 @@ async function handleProductInput(sock, phoneNumber, messageText, order) {
         confirmMessage += `• ${product.quantity}x ${product.name} - R$ ${(product.price * product.quantity).toFixed(2)}\n`;
     });
     
-    confirmMessage += "\n📝 Deseja adicionar mais produtos? Digite 'sim' para continuar ou 'não' para finalizar.";
+    confirmMessage += "\n📝 Deseja adicionar mais produtos?\n• *Sim* - para adicionar mais\n• *Não* - para finalizar";
     
     await sock.sendMessage(phoneNumber, { text: confirmMessage });
-    
-    // Wait for confirmation to continue or finish
-    setTimeout(async () => {
-        const continueMessage = "💰 Tem algum desconto? Digite o valor em R$ ou '0' para continuar:";
-        await sock.sendMessage(phoneNumber, { text: continueMessage });
-        updateOrderState(order.phoneNumber, ORDER_STATES.AWAITING_DISCOUNT);
-    }, 2000);
 }
 
 async function handleDiscountInput(sock, phoneNumber, messageText, order) {
-    const input = messageText.trim().toLowerCase();
+    const input = messageText.trim();
     
-    if (input === 'sim' || input === 'mais') {
-        const products = await getProducts();
-        const productMessage = `${formatMenu(products)}\n\n📝 Digite os produtos adicionais:`;
-        await sock.sendMessage(phoneNumber, { text: productMessage });
-        updateOrderState(order.phoneNumber, ORDER_STATES.AWAITING_PRODUCTS);
+    // Handle cancellation
+    if (input.toLowerCase() === 'cancelar') {
+        await handleCancellation(sock, phoneNumber, order);
         return;
     }
     
-    const discount = parseFloat(input.replace('r$', '').replace(',', '.')) || 0;
+    let discount = 0;
+    const lowerInput = input.toLowerCase();
     
-    const paymentMessage = "💳 *Forma de pagamento:*\n\n1. 💵 Dinheiro\n2. 💳 Cartão de Crédito\n3. 💳 Cartão de Débito\n4. 📱 PIX\n\nDigite o número ou nome da forma de pagamento:";
+    if (lowerInput === 'não' || lowerInput === 'nao' || lowerInput === 'n' || lowerInput === '0') {
+        discount = 0;
+    } else {
+        // Try to parse discount value
+        const discountValue = parseFloat(input.replace('r$', '').replace(',', '.'));
+        if (isNaN(discountValue) || discountValue < 0) {
+            await sock.sendMessage(phoneNumber, { 
+                text: "❌ Valor inválido. Digite o valor do desconto em R$ ou 'Não' para continuar:" 
+            });
+            return;
+        }
+        discount = discountValue;
+    }
+    
+    const paymentMessage = `Qual será a forma de pagamento? 💰
+
+1. 💵 *Dinheiro*
+2. 💳 *Cartão de Crédito*  
+3. 💳 *Cartão de Débito*
+4. 📱 *PIX*
+
+Digite o número ou nome da forma de pagamento:`;
     
     await sock.sendMessage(phoneNumber, { text: paymentMessage });
     updateOrderState(order.phoneNumber, ORDER_STATES.AWAITING_PAYMENT, { discount });
 }
 
 async function handlePaymentInput(sock, phoneNumber, messageText, order) {
-    const input = messageText.trim().toLowerCase();
+    const input = messageText.trim();
+    
+    // Handle cancellation
+    if (input.toLowerCase() === 'cancelar') {
+        await handleCancellation(sock, phoneNumber, order);
+        return;
+    }
+    
+    const lowerInput = input.toLowerCase();
     let paymentMethod = 'Dinheiro';
     
     const paymentMethods = {
@@ -465,16 +814,28 @@ async function handlePaymentInput(sock, phoneNumber, messageText, order) {
         '3': 'Cartão de Débito',
         '4': 'PIX',
         'dinheiro': 'Dinheiro',
+        'cartão': 'Cartão de Crédito',
         'cartao': 'Cartão de Crédito',
         'credito': 'Cartão de Crédito',
+        'débito': 'Cartão de Débito',
         'debito': 'Cartão de Débito',
         'pix': 'PIX'
     };
     
-    paymentMethod = paymentMethods[input] || 'Dinheiro';
+    if (paymentMethods[lowerInput]) {
+        paymentMethod = paymentMethods[lowerInput];
+    } else {
+        await sock.sendMessage(phoneNumber, { 
+            text: "❌ Forma de pagamento não reconhecida. Por favor, escolha:\n1. Dinheiro\n2. Cartão de Crédito\n3. Cartão de Débito\n4. PIX" 
+        });
+        return;
+    }
     
     const summary = formatOrderSummary({ ...order, payment_method: paymentMethod });
-    const confirmMessage = `${summary}\n\n✅ Confirmar pedido? Digite 'sim' para confirmar ou 'não' para cancelar.`;
+    const confirmMessage = `${summary}
+
+Este é o seu pedido, tudo certo? ✅
+Digite *Sim* para confirmar ou *Não* para cancelar.`;
     
     await sock.sendMessage(phoneNumber, { text: confirmMessage });
     updateOrderState(order.phoneNumber, ORDER_STATES.CONFIRMING_ORDER, { payment_method: paymentMethod });
@@ -483,7 +844,18 @@ async function handlePaymentInput(sock, phoneNumber, messageText, order) {
 async function handleOrderConfirmation(sock, phoneNumber, messageText, order) {
     const input = messageText.trim().toLowerCase();
     
-    if (input === 'sim' || input === 'confirmar' || input === 'ok') {
+    // Handle cancellation
+    if (input === 'cancelar') {
+        await handleCancellation(sock, phoneNumber, order);
+        return;
+    }
+    
+    if (input === 'não' || input === 'nao' || input === 'n') {
+        await handleCancellation(sock, phoneNumber, order);
+        return;
+    }
+    
+    if (input === 'sim' || input === 's' || input === 'confirmar' || input === 'ok') {
         try {
             // Find or create client
             let client = await findClientByPhone(order.phoneNumber);
@@ -513,9 +885,10 @@ async function handleOrderConfirmation(sock, phoneNumber, messageText, order) {
             });
             
             if (saleId) {
-                const successMessage = `🎉 *PEDIDO CONFIRMADO!*\n\n📋 *Número do pedido:* #${saleId}\n⏱️ *Tempo estimado:* ${BOT_CONFIG.deliveryTime}\n\n🍕 Obrigado pela preferência!\nEm breve seu pedido estará a caminho!`;
+                // Generate detailed receipt
+                const receipt = generateOrderReceipt(order, saleId, total);
                 
-                await sock.sendMessage(phoneNumber, { text: successMessage });
+                await sock.sendMessage(phoneNumber, { text: receipt });
                 
                 // Clear order
                 activeOrders.delete(order.phoneNumber);

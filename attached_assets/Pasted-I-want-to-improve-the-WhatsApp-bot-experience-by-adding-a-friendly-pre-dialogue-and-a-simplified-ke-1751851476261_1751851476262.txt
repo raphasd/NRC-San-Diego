@@ -1,0 +1,113 @@
+I want to improve the WhatsApp bot experience by adding a friendly pre-dialogue and a simplified, keyword-based flow that helps customers place orders easily.
+
+🧩 Objectives:
+Create a welcoming pre-dialogue
+
+Trigger order flow based on keywords
+
+Send a full menu image instead of long product text
+
+Guide the customer step-by-step in a very simple, user-friendly way
+
+Make sure the sale is registered into our system as usual
+
+📲 Pre-Dialogue Behavior:
+When the customer first sends a message (e.g., "oi", "pedido", or "fazer pedido"):
+
+The bot should respond with something like:
+
+markdown
+Copy
+Edit
+Olá! 👋 Seja bem-vindo(a) à *Pizzaria [Nome]*!
+
+Você quer fazer um pedido? 🍕
+
+Digite:
+1️⃣ *Pedido* – para iniciar seu pedido
+2️⃣ *Cardápio* – para ver o nosso cardápio completo
+3️⃣ *Ajuda* – se tiver dúvidas
+🖼️ Menu Image (Cardápio):
+If the client types “Cardápio”, send an image of the full menu.
+
+I will upload this image for you to use.
+
+This avoids sending long product lists via text and helps with visual clarity.
+
+✅ Simplified Order Flow (Triggered by “Pedido”):
+When the client types “Pedido”, the bot should guide them step-by-step:
+
+Solicitar nome
+
+nginx
+Copy
+Edit
+Qual é o seu nome? 🙂
+Solicitar bairro ou região de entrega
+(Include a short list of the pre-registered regions with delivery fee)
+
+less
+Copy
+Edit
+Em qual região você está? 📍
+(Ex: Dentro da cidade, Graminha, Serra Verde...)
+Confirmar se o cliente quer ver o cardápio novamente
+
+If yes, re-send the image.
+
+If no, go to next step.
+
+Solicitar produtos + quantidades
+
+vbnet
+Copy
+Edit
+Por favor, me diga o que deseja pedir e as quantidades. 🧾
+Exemplo: Pizza Calabresa x1, Refrigerante x2
+Desconto (opcional)
+
+makefile
+Copy
+Edit
+Deseja aplicar algum desconto em R$? (Se não, digite "Não")
+Forma de pagamento
+
+css
+Copy
+Edit
+Qual será a forma de pagamento? 💰
+(Pix, dinheiro ou cartão)
+Resumo e Confirmação
+
+Show full order summary with:
+
+Produtos
+
+Entrega
+
+Desconto
+
+Total
+
+Ask to confirm before registering:
+
+markdown
+Copy
+Edit
+Este é o seu pedido, tudo certo? ✅
+Digite *Sim* para confirmar ou *Não* para cancelar.
+🧾 Backend Action:
+Once confirmed:
+
+The system should create the sale just like a manually entered one.
+
+Include: client info, selected products, delivery fee, discount, and payment method.
+
+Generate order receipt or reference number.
+
+🔒 Notes:
+Please add error handling for invalid entries.
+
+Allow the user to type "Cancelar" at any time to cancel the process.
+
+Make this flow lightweight, responsive, and fully integrated with the database.
