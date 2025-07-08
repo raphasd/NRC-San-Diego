@@ -2,6 +2,7 @@ from datetime import datetime, timedelta
 from flask import Blueprint, render_template, redirect, url_for, flash, request, jsonify
 from flask_login import login_required, current_user
 from sqlalchemy import func
+from sqlalchemy.orm import joinedload
 
 from app import db, app
 from models import (
@@ -461,9 +462,9 @@ def sales():
     
     # Base query with eager loading for better performance
     sales_query = Sale.query.options(
-        db.joinedload(Sale.client),
-        db.joinedload(Sale.delivery_region),
-        db.joinedload(Sale.sale_items).joinedload(SaleItem.product)
+        joinedload(Sale.client),
+        joinedload(Sale.delivery_region),
+        joinedload(Sale.sale_items).joinedload(SaleItem.product)
     )
     
     # Apply date filters if provided
