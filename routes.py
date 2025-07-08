@@ -469,11 +469,20 @@ def sales():
         except ValueError:
             end_date = None
     
-    # Get filtered sales
-    sales = sales_query.order_by(Sale.date.desc(), Sale.created_at.desc(), Sale.id.desc()).all()
+    # Get pagination parameters
+    page = request.args.get('page', 1, type=int)
+    per_page = request.args.get('per_page', 10, type=int)
     
-    # Calculate totals based on filtered results
-    filtered_total = sum(sale.amount for sale in sales)
+    # Order the query
+    sales_query = sales_query.order_by(Sale.date.desc(), Sale.created_at.desc(), Sale.id.desc())
+    
+    # For calculations, get all filtered sales
+    all_filtered_sales = sales_query.all()
+    filtered_total = sum(sale.amount for sale in all_filtered_sales)
+    
+    # Get paginated sales for display
+    sales = sales_query.limit(per_page).offset((page - 1) * per_page).all()
+    total_sales_count = sales_query.count()
     
     # Calculate today's totals
     today = datetime.now().date()
@@ -485,15 +494,20 @@ def sales():
     pizza_count_today = 0
     pizza_count_filtered = 0
     
-    for sale in today_sales:
-        for item in sale.sale_items:
-            if 'pizza' in item.product.name.lower():
-                pizza_count_today += item.quantity
-    
-    for sale in sales:
-        for item in sale.sale_items:
-            if 'pizza' in item.product.name.lower():
-                pizza_count_filtered += item.quantity
+    try:
+        for sale in today_sales:
+            for item in sale.sale_items:
+                if item.product and 'pizza' in item.product.name.lower():
+                    pizza_count_today += item.quantity
+        
+        for sale in all_filtered_sales:
+            for item in sale.sale_items:
+                if item.product and 'pizza' in item.product.name.lower():
+                    pizza_count_filtered += item.quantity
+    except Exception as e:
+        print(f"Error counting pizzas: {e}")
+        pizza_count_today = 0
+        pizza_count_filtered = 0
     
     products = Product.query.filter_by(is_active=True).order_by(Product.name).all()
     delivery_regions = DeliveryRegion.query.filter_by(is_active=True).order_by(DeliveryRegion.name).all()
@@ -514,7 +528,15 @@ def sales():
         form=form,
         today=today,
         start_date=start_date,
-        end_date=end_date
+        end_date=end_date,
+        # Pagination data
+        page=page,
+        per_page=per_page,
+        total_sales_count=total_sales_count,
+        has_prev=page > 1,
+        has_next=page * per_page < total_sales_count,
+        prev_page=page - 1 if page > 1 else None,
+        next_page=page + 1 if page * per_page < total_sales_count else None
     )
 
 @app.route('/api/clients')
@@ -734,7 +756,18 @@ def delete_sale(id):
 @login_required
 @admin_required
 def expenses():
-    expenses = Expense.query.order_by(Expense.date.desc()).all()
+    # Get pagination parameters
+    page = request.args.get('page', 1, type=int)
+    per_page = request.args.get('per_page', 10, type=int)
+    
+    # Get all expenses for calculations
+    expenses_query = Expense.query.order_by(Expense.date.desc())
+    all_expenses = expenses_query.all()
+    
+    # Get paginated expenses for display
+    expenses = expenses_query.limit(per_page).offset((page - 1) * per_page).all()
+    total_expenses_count = expenses_query.count()
+    
     form = ExpenseForm()
     today = datetime.now()
     form.date.data = datetime.now().date()
@@ -743,8 +776,17 @@ def expenses():
         'finances/expenses.html',
         title='Gerenciamento de Despesas',
         expenses=expenses,
+        all_expenses=all_expenses,  # For summary calculations
         form=form,
-        today=today
+        today=today,
+        # Pagination data
+        page=page,
+        per_page=per_page,
+        total_expenses_count=total_expenses_count,
+        has_prev=page > 1,
+        has_next=page * per_page < total_expenses_count,
+        prev_page=page - 1 if page > 1 else None,
+        next_page=page + 1 if page * per_page < total_expenses_count else None
     )
 
 @finances_bp.route('/add_expense', methods=['POST'])

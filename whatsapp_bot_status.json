@@ -1,4 +1,6 @@
 {
-  "status": "stopped",
-  "stopped_at": "2025-07-06T23:34:42.425647"
+  "pid": 1410,
+  "status": "starting",
+  "started_at": "2025-07-07T01:47:59.501059",
+  "last_check": "2025-07-07T01:47:59.501092"
 }
