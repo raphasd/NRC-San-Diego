@@ -1888,8 +1888,15 @@ function changePerPage(perPage) {
 
 // Initialize all functionality
 document.addEventListener('DOMContentLoaded', function() {
-    initializeClientModal();
-    initializeCancelSale();
+    try {
+        initializeClientModal();
+        initializeCancelSale();
+        initializeDeliveryLogic();
+        initializeTotalsToggle();
+        initializeClientSearch();
+    } catch (error) {
+        console.error('Error initializing page:', error);
+    }
 });
 </script>
 

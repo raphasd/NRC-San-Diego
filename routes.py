@@ -451,8 +451,20 @@ def sales():
     start_date = request.args.get('start_date')
     end_date = request.args.get('end_date')
     
-    # Base query
-    sales_query = Sale.query
+    # Get pagination parameters
+    page = request.args.get('page', 1, type=int)
+    per_page = request.args.get('per_page', 10, type=int)
+    
+    # Ensure valid per_page values
+    if per_page not in [10, 25, 50, 100]:
+        per_page = 10
+    
+    # Base query with eager loading for better performance
+    sales_query = Sale.query.options(
+        db.joinedload(Sale.client),
+        db.joinedload(Sale.delivery_region),
+        db.joinedload(Sale.sale_items).joinedload(SaleItem.product)
+    )
     
     # Apply date filters if provided
     if start_date:
@@ -469,46 +481,64 @@ def sales():
         except ValueError:
             end_date = None
     
-    # Get pagination parameters
-    page = request.args.get('page', 1, type=int)
-    per_page = request.args.get('per_page', 10, type=int)
-    
     # Order the query
     sales_query = sales_query.order_by(Sale.date.desc(), Sale.created_at.desc(), Sale.id.desc())
     
-    # For calculations, get all filtered sales
-    all_filtered_sales = sales_query.all()
-    filtered_total = sum(sale.amount for sale in all_filtered_sales)
+    # Get total count first (more efficient)
+    total_sales_count = sales_query.count()
     
     # Get paginated sales for display
     sales = sales_query.limit(per_page).offset((page - 1) * per_page).all()
-    total_sales_count = sales_query.count()
     
-    # Calculate today's totals
+    # Calculate filtered total efficiently using database aggregation
+    if start_date or end_date:
+        filtered_query = Sale.query
+        if start_date:
+            filtered_query = filtered_query.filter(Sale.date >= start_date_obj)
+        if end_date:
+            filtered_query = filtered_query.filter(Sale.date <= end_date_obj)
+        filtered_total = filtered_query.with_entities(func.sum(Sale.amount)).scalar() or 0
+    else:
+        filtered_total = Sale.query.with_entities(func.sum(Sale.amount)).scalar() or 0
+    
+    # Calculate today's totals efficiently using database aggregation
     today = datetime.now().date()
-    today_sales = Sale.query.filter(Sale.date == today).all()
-    today_sales_total = sum(sale.amount for sale in today_sales)
+    today_sales_total = Sale.query.filter(Sale.date == today).with_entities(func.sum(Sale.amount)).scalar() or 0
     today_expenses_total = Expense.query.filter(Expense.date == today).with_entities(func.sum(Expense.amount)).scalar() or 0
     
-    # Calculate pizza count for today (and filtered results if applicable)
+    # Calculate pizza counts efficiently using database queries
     pizza_count_today = 0
     pizza_count_filtered = 0
     
     try:
-        for sale in today_sales:
-            for item in sale.sale_items:
-                if item.product and 'pizza' in item.product.name.lower():
-                    pizza_count_today += item.quantity
+        # Get pizza products once
+        pizza_products = Product.query.filter(Product.name.ilike('%pizza%')).with_entities(Product.id).all()
+        pizza_product_ids = [p.id for p in pizza_products]
         
-        for sale in all_filtered_sales:
-            for item in sale.sale_items:
-                if item.product and 'pizza' in item.product.name.lower():
-                    pizza_count_filtered += item.quantity
+        if pizza_product_ids:
+            # Count pizzas for today
+            pizza_count_today = db.session.query(func.sum(SaleItem.quantity)).join(Sale).filter(
+                Sale.date == today,
+                SaleItem.product_id.in_(pizza_product_ids)
+            ).scalar() or 0
+            
+            # Count pizzas for filtered results
+            pizza_query = db.session.query(func.sum(SaleItem.quantity)).join(Sale).filter(
+                SaleItem.product_id.in_(pizza_product_ids)
+            )
+            
+            if start_date:
+                pizza_query = pizza_query.filter(Sale.date >= start_date_obj)
+            if end_date:
+                pizza_query = pizza_query.filter(Sale.date <= end_date_obj)
+            
+            pizza_count_filtered = pizza_query.scalar() or 0
     except Exception as e:
         print(f"Error counting pizzas: {e}")
         pizza_count_today = 0
         pizza_count_filtered = 0
     
+    # Cache these queries for better performance
     products = Product.query.filter_by(is_active=True).order_by(Product.name).all()
     delivery_regions = DeliveryRegion.query.filter_by(is_active=True).order_by(DeliveryRegion.name).all()
     form = SaleForm()
@@ -760,13 +790,21 @@ def expenses():
     page = request.args.get('page', 1, type=int)
     per_page = request.args.get('per_page', 10, type=int)
     
-    # Get all expenses for calculations
-    expenses_query = Expense.query.order_by(Expense.date.desc())
-    all_expenses = expenses_query.all()
+    # Ensure valid per_page values
+    if per_page not in [10, 25, 50, 100]:
+        per_page = 10
+    
+    # Get expenses query with optimized ordering
+    expenses_query = Expense.query.order_by(Expense.date.desc(), Expense.created_at.desc())
+    
+    # Get total count first (more efficient)
+    total_expenses_count = expenses_query.count()
     
     # Get paginated expenses for display
     expenses = expenses_query.limit(per_page).offset((page - 1) * per_page).all()
-    total_expenses_count = expenses_query.count()
+    
+    # Get all expenses for summary calculations
+    all_expenses = expenses_query.all()
     
     form = ExpenseForm()
     today = datetime.now()
