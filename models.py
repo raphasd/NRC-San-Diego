@@ -151,7 +151,6 @@ class Sale(db.Model):
     # Relationships
     sale_items = db.relationship('SaleItem', backref='sale', lazy=True, cascade='all, delete-orphan')
     delivery_region = db.relationship('DeliveryRegion', foreign_keys=[delivery_region_id], lazy=True)
-    client = db.relationship('Client', foreign_keys=[client_id], lazy=True)
     
     def __repr__(self):
         return f'<Sale {self.id}>'
