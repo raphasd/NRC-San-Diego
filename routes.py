@@ -585,10 +585,31 @@ def sales():
     form = SaleForm()
     form.date.data = today
     
+    # Get all filtered sales for chart (not paginated)
+    chart_sales_query = Sale.query.join(User, Sale.created_by == User.id).outerjoin(Client, Sale.client_id == Client.id)
+    
+    if start_date_obj:
+        chart_sales_query = chart_sales_query.filter(Sale.date >= start_date_obj)
+    if end_date_obj:
+        chart_sales_query = chart_sales_query.filter(Sale.date <= end_date_obj)
+    if description:
+        chart_sales_query = chart_sales_query.filter(Sale.description.ilike(f'%{description}%'))
+    if payment_method:
+        chart_sales_query = chart_sales_query.filter(Sale.payment_method == payment_method)
+    if category:
+        chart_sales_query = chart_sales_query.filter(Sale.category == category)
+    if client_name:
+        chart_sales_query = chart_sales_query.filter(Client.full_name.ilike(f'%{client_name}%'))
+    if user_name:
+        chart_sales_query = chart_sales_query.filter(User.username.ilike(f'%{user_name}%'))
+    
+    chart_sales = chart_sales_query.order_by(Sale.date.asc()).all()
+
     return render_template(
         'finances/sales.html',
         title='Gerenciamento de Vendas',
         sales=sales,
+        chart_sales=chart_sales,  # All filtered sales for chart
         products=products,
         delivery_regions=delivery_regions,
         today_sales_total=today_sales_total,

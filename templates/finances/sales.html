@@ -817,18 +817,21 @@
 </div>
 
 <!-- Sales Chart Card -->
-{% if sales %}
 <div class="card mt-4 shadow">
     <div class="card-header bg-dark text-white">
-        <h5 class="mb-0"><i class="fas fa-chart-bar"></i> Tendências de Vendas</h5>
+        <h5 class="mb-0"><i class="fas fa-chart-bar"></i> Tendências de Vendas{% if start_date or end_date or description or payment_method or category or client_name or user_name %} (Filtradas){% endif %}</h5>
     </div>
     <div class="card-body">
         <div style="height: 300px;">
             <canvas id="salesTrendChart"></canvas>
         </div>
+        {% if not chart_sales %}
+        <div class="text-center text-muted mt-3">
+            <i class="fas fa-info-circle"></i> Nenhuma venda encontrada para exibir o gráfico.
+        </div>
+        {% endif %}
     </div>
 </div>
-{% endif %}
 
 <!-- Delete Sale Modal -->
 <div class="modal fade" id="deleteSaleModal" tabindex="-1" aria-hidden="true">
@@ -908,11 +911,11 @@ document.addEventListener('DOMContentLoaded', function() {
     };
     
     // Create sales trend chart
-    {% if sales %}
+    {% if chart_sales %}
     function createSalesChart() {
         const salesByDate = {};
         
-        {% for sale in sales|sort(attribute='date') %}
+        {% for sale in chart_sales %}
         {% set sale_date_key = sale.date.strftime("%d/%m/%Y") %}
         if ('{{ sale_date_key }}' in salesByDate) {
             salesByDate['{{ sale_date_key }}'] += {{ sale.amount }};
@@ -921,18 +924,30 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         {% endfor %}
         
-        const dates = Object.keys(salesByDate);
-        const amounts = Object.values(salesByDate);
+        // Sort dates chronologically
+        const sortedDates = Object.keys(salesByDate).sort((a, b) => {
+            const dateA = new Date(a.split('/').reverse().join('-'));
+            const dateB = new Date(b.split('/').reverse().join('-'));
+            return dateA - dateB;
+        });
+        
+        const amounts = sortedDates.map(date => salesByDate[date]);
         
         const chartElement = document.getElementById('salesTrendChart');
-        if (chartElement && dates.length > 0) {
+        if (chartElement && sortedDates.length > 0) {
             const ctx = chartElement.getContext('2d');
-            new Chart(ctx, {
+            
+            // Destroy existing chart if it exists
+            if (window.salesChart) {
+                window.salesChart.destroy();
+            }
+            
+            window.salesChart = new Chart(ctx, {
                 type: 'bar',
                 data: {
-                    labels: dates,
+                    labels: sortedDates,
                     datasets: [{
-                        label: 'Vendas Diárias',
+                        label: 'Vendas Diárias{% if start_date or end_date %} (Filtradas){% endif %}',
                         data: amounts,
                         backgroundColor: 'rgba(40, 167, 69, 0.7)',
                         borderColor: 'rgba(40, 167, 69, 1)',
@@ -947,22 +962,40 @@ document.addEventListener('DOMContentLoaded', function() {
                             beginAtZero: true,
                             ticks: {
                                 callback: function(value) {
-                                    return 'R$ ' + value.toFixed(2);
+                                    return 'R$ ' + value.toLocaleString('pt-BR', {
+                                        minimumFractionDigits: 2,
+                                        maximumFractionDigits: 2
+                                    });
                                 }
                             }
                         }
                     },
                     plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        },
                         tooltip: {
                             callbacks: {
                                 label: function(context) {
-                                    return 'Vendas: R$ ' + context.raw.toFixed(2);
+                                    return 'Vendas: R$ ' + context.raw.toLocaleString('pt-BR', {
+                                        minimumFractionDigits: 2,
+                                        maximumFractionDigits: 2
+                                    });
                                 }
                             }
                         }
                     }
                 }
             });
+        } else if (chartElement && sortedDates.length === 0) {
+            // Show message when no data is available
+            chartElement.getContext('2d').clearRect(0, 0, chartElement.width, chartElement.height);
+            const ctx = chartElement.getContext('2d');
+            ctx.font = '16px Arial';
+            ctx.fillStyle = '#666';
+            ctx.textAlign = 'center';
+            ctx.fillText('Nenhuma venda encontrada para o gráfico', chartElement.width/2, chartElement.height/2);
         }
     }
     
