@@ -580,57 +580,65 @@
     
     <!-- Advanced Filters -->
     <div class="card-body border-bottom">
-        <div class="row g-3">
-            <div class="col-md-3">
-                <label for="filterDescription" class="form-label">Descrição:</label>
-                <input type="text" id="filterDescription" class="form-control form-control-sm" placeholder="Buscar por descrição...">
+        <form method="GET" action="{{ url_for('finances.sales') }}" id="filterForm">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label for="description" class="form-label">Descrição:</label>
+                    <input type="text" id="description" name="description" class="form-control form-control-sm" placeholder="Buscar por descrição..." value="{{ description or '' }}">
+                </div>
+                <div class="col-md-2">
+                    <label for="start_date" class="form-label">Data Inicial:</label>
+                    <input type="date" id="start_date" name="start_date" class="form-control form-control-sm" value="{{ start_date or '' }}">
+                </div>
+                <div class="col-md-2">
+                    <label for="end_date" class="form-label">Data Final:</label>
+                    <input type="date" id="end_date" name="end_date" class="form-control form-control-sm" value="{{ end_date or '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="payment_method" class="form-label">Forma de Pagamento:</label>
+                    <select id="payment_method" name="payment_method" class="form-select form-select-sm">
+                        <option value="">Todas</option>
+                        <option value="Dinheiro" {% if payment_method == 'Dinheiro' %}selected{% endif %}>Dinheiro</option>
+                        <option value="Cartão de Crédito" {% if payment_method == 'Cartão de Crédito' %}selected{% endif %}>Cartão de Crédito</option>
+                        <option value="Cartão de Débito" {% if payment_method == 'Cartão de Débito' %}selected{% endif %}>Cartão de Débito</option>
+                        <option value="PIX" {% if payment_method == 'PIX' %}selected{% endif %}>PIX</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">&nbsp;</label>
+                    <button type="submit" class="btn btn-primary btn-sm w-100">
+                        <i class="fas fa-search"></i> Filtrar
+                    </button>
+                </div>
             </div>
-            <div class="col-md-2">
-                <label for="filterStartDate" class="form-label">Data Inicial:</label>
-                <input type="date" id="filterStartDate" class="form-control form-control-sm">
+            <div class="row g-3 mt-2">
+                <div class="col-md-3">
+                    <label for="category" class="form-label">Categoria:</label>
+                    <select id="category" name="category" class="form-select form-select-sm">
+                        <option value="">Todas</option>
+                        <option value="Dine-in" {% if category == 'Dine-in' %}selected{% endif %}>No Local</option>
+                        <option value="Takeout" {% if category == 'Takeout' %}selected{% endif %}>Para Viagem</option>
+                        <option value="Delivery" {% if category == 'Delivery' %}selected{% endif %}>Entrega</option>
+                        <option value="Catering" {% if category == 'Catering' %}selected{% endif %}>Eventos</option>
+                        <option value="Other" {% if category == 'Other' %}selected{% endif %}>Outros</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="client_name" class="form-label">Cliente:</label>
+                    <input type="text" id="client_name" name="client_name" class="form-control form-control-sm" placeholder="Nome do cliente..." value="{{ client_name or '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="user_name" class="form-label">Registrado Por:</label>
+                    <input type="text" id="user_name" name="user_name" class="form-control form-control-sm" placeholder="Nome do usuário..." value="{{ user_name or '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">&nbsp;</label>
+                    <a href="{{ url_for('finances.sales') }}" class="btn btn-outline-secondary btn-sm w-100">
+                        <i class="fas fa-times"></i> Limpar Filtros
+                    </a>
+                </div>
             </div>
-            <div class="col-md-2">
-                <label for="filterEndDate" class="form-label">Data Final:</label>
-                <input type="date" id="filterEndDate" class="form-control form-control-sm">
-            </div>
-            <div class="col-md-3">
-                <label for="filterPaymentMethod" class="form-label">Forma de Pagamento:</label>
-                <select id="filterPaymentMethod" class="form-select form-select-sm">
-                    <option value="">Todas</option>
-                    <option value="Dinheiro">Dinheiro</option>
-                    <option value="Cartão de Crédito">Cartão de Crédito</option>
-                    <option value="Cartão de Débito">Cartão de Débito</option>
-                    <option value="PIX">PIX</option>
-                </select>
-            </div>
-            <div class="col-md-2">
-                <label class="form-label">&nbsp;</label>
-                <button type="button" class="btn btn-outline-secondary btn-sm w-100" onclick="clearFilters()">
-                    <i class="fas fa-times"></i> Limpar
-                </button>
-            </div>
-        </div>
-        <div class="row g-3 mt-2">
-            <div class="col-md-3">
-                <label for="filterCategory" class="form-label">Categoria:</label>
-                <select id="filterCategory" class="form-select form-select-sm">
-                    <option value="">Todas</option>
-                    <option value="Dine-in">No Local</option>
-                    <option value="Takeout">Para Viagem</option>
-                    <option value="Delivery">Entrega</option>
-                    <option value="Catering">Eventos</option>
-                    <option value="Other">Outros</option>
-                </select>
-            </div>
-            <div class="col-md-3">
-                <label for="filterClient" class="form-label">Cliente:</label>
-                <input type="text" id="filterClient" class="form-control form-control-sm" placeholder="Nome do cliente...">
-            </div>
-            <div class="col-md-3">
-                <label for="filterUser" class="form-label">Registrado Por:</label>
-                <input type="text" id="filterUser" class="form-control form-control-sm" placeholder="Nome do usuário...">
-            </div>
-        </div>
+        </form>
     </div>
     <div class="card-body">
         {% if sales %}
@@ -746,12 +754,12 @@
                 <ul class="pagination pagination-sm mb-0">
                     {% if has_prev %}
                     <li class="page-item">
-                        <a class="page-link" href="{{ url_for('finances.sales', page=1, per_page=per_page, start_date=start_date, end_date=end_date) }}">
+                        <a class="page-link" href="{{ url_for('finances.sales', page=1, per_page=per_page, start_date=start_date, end_date=end_date, description=description, payment_method=payment_method, category=category, client_name=client_name, user_name=user_name) }}">
                             <i class="fas fa-angle-double-left"></i>
                         </a>
                     </li>
                     <li class="page-item">
-                        <a class="page-link" href="{{ url_for('finances.sales', page=prev_page, per_page=per_page, start_date=start_date, end_date=end_date) }}">
+                        <a class="page-link" href="{{ url_for('finances.sales', page=prev_page, per_page=per_page, start_date=start_date, end_date=end_date, description=description, payment_method=payment_method, category=category, client_name=client_name, user_name=user_name) }}">
                             <i class="fas fa-angle-left"></i>
                         </a>
                     </li>
@@ -771,19 +779,19 @@
                         </li>
                         {% else %}
                         <li class="page-item">
-                            <a class="page-link" href="{{ url_for('finances.sales', page=p, per_page=per_page, start_date=start_date, end_date=end_date) }}">{{ p }}</a>
+                            <a class="page-link" href="{{ url_for('finances.sales', page=p, per_page=per_page, start_date=start_date, end_date=end_date, description=description, payment_method=payment_method, category=category, client_name=client_name, user_name=user_name) }}">{{ p }}</a>
                         </li>
                         {% endif %}
                     {% endfor %}
                     
                     {% if has_next %}
                     <li class="page-item">
-                        <a class="page-link" href="{{ url_for('finances.sales', page=next_page, per_page=per_page, start_date=start_date, end_date=end_date) }}">
+                        <a class="page-link" href="{{ url_for('finances.sales', page=next_page, per_page=per_page, start_date=start_date, end_date=end_date, description=description, payment_method=payment_method, category=category, client_name=client_name, user_name=user_name) }}">
                             <i class="fas fa-angle-right"></i>
                         </a>
                     </li>
                     <li class="page-item">
-                        <a class="page-link" href="{{ url_for('finances.sales', page=(total_sales_count // per_page) + 1, per_page=per_page, start_date=start_date, end_date=end_date) }}">
+                        <a class="page-link" href="{{ url_for('finances.sales', page=(total_sales_count // per_page) + 1, per_page=per_page, start_date=start_date, end_date=end_date, description=description, payment_method=payment_method, category=category, client_name=client_name, user_name=user_name) }}">
                             <i class="fas fa-angle-double-right"></i>
                         </a>
                     </li>
@@ -891,95 +899,13 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     
-    // Advanced filters functionality
-    initializeAdvancedFilters();
-
-    function initializeAdvancedFilters() {
-        const filterElements = {
-            description: document.getElementById('filterDescription'),
-            startDate: document.getElementById('filterStartDate'),
-            endDate: document.getElementById('filterEndDate'),
-            paymentMethod: document.getElementById('filterPaymentMethod'),
-            category: document.getElementById('filterCategory'),
-            client: document.getElementById('filterClient'),
-            user: document.getElementById('filterUser')
-        };
-
-        // Add event listeners to all filter elements
-        Object.values(filterElements).forEach(element => {
-            if (element) {
-                element.addEventListener('input', applyFilters);
-                element.addEventListener('change', applyFilters);
-            }
-        });
-
-        function applyFilters() {
-            const filters = {
-                description: filterElements.description?.value.toLowerCase() || '',
-                startDate: filterElements.startDate?.value || '',
-                endDate: filterElements.endDate?.value || '',
-                paymentMethod: filterElements.paymentMethod?.value || '',
-                category: filterElements.category?.value || '',
-                client: filterElements.client?.value.toLowerCase() || '',
-                user: filterElements.user?.value.toLowerCase() || ''
-            };
-
-            const rows = document.querySelectorAll('#salesTable tbody tr.sale-entry');
-            let visibleCount = 0;
-
-            rows.forEach(row => {
-                const data = {
-                    description: (row.getAttribute('data-description') || '').toLowerCase(),
-                    date: row.getAttribute('data-date') || '', // This is in YYYY-MM-DD format
-                    paymentMethod: row.getAttribute('data-payment-method') || '',
-                    category: row.getAttribute('data-category') || '',
-                    client: (row.getAttribute('data-client') || '').toLowerCase(),
-                    user: (row.getAttribute('data-user') || '').toLowerCase()
-                };
-
-                // Date comparison using ISO format (YYYY-MM-DD)
-                const dateMatches = (!filters.startDate || data.date >= filters.startDate) &&
-                                  (!filters.endDate || data.date <= filters.endDate);
-
-                const isVisible = 
-                    data.description.includes(filters.description) &&
-                    dateMatches &&
-                    (!filters.paymentMethod || data.paymentMethod === filters.paymentMethod) &&
-                    (!filters.category || data.category === filters.category) &&
-                    data.client.includes(filters.client) &&
-                    data.user.includes(filters.user);
-
-                if (isVisible) {
-                    row.style.display = '';
-                    visibleCount++;
-                } else {
-                    row.style.display = 'none';
-                }
-            });
-
-            updateFilterResults(visibleCount);
-        }
-
-        function updateFilterResults(visibleCount) {
-            let noResultsRow = document.getElementById('noFilterResults');
-            const tbody = document.querySelector('#salesTable tbody');
-            
-            if (visibleCount === 0) {
-                if (!noResultsRow) {
-                    noResultsRow = document.createElement('tr');
-                    noResultsRow.id = 'noFilterResults';
-                    noResultsRow.innerHTML = `
-                        <td colspan="8" class="text-center text-muted py-4">
-                            <i class="fas fa-search"></i> Nenhuma venda encontrada com os filtros aplicados
-                        </td>
-                    `;
-                    tbody.appendChild(noResultsRow);
-                }
-            } else if (noResultsRow) {
-                noResultsRow.remove();
-            }
-        }
-    }
+    // Update pagination when per_page changes
+    window.changePerPage = function(perPage) {
+        const currentUrl = new URL(window.location.href);
+        currentUrl.searchParams.set('per_page', perPage);
+        currentUrl.searchParams.set('page', '1'); // Reset to first page
+        window.location.href = currentUrl.toString();
+    };
     
     // Create sales trend chart
     {% if sales %}
@@ -1661,28 +1587,7 @@ function initializeProductSelection() {
     }
 }
 
-function clearFilters() {
-    // Clear all filter inputs
-    document.getElementById('filterDescription').value = '';
-    document.getElementById('filterStartDate').value = '';
-    document.getElementById('filterEndDate').value = '';
-    document.getElementById('filterPaymentMethod').value = '';
-    document.getElementById('filterCategory').value = '';
-    document.getElementById('filterClient').value = '';
-    document.getElementById('filterUser').value = '';
-    
-    // Show all rows
-    const rows = document.querySelectorAll('#salesTable tbody tr.sale-entry');
-    rows.forEach(row => {
-        row.style.display = '';
-    });
-    
-    // Remove no results message if present
-    const noResultsRow = document.getElementById('noFilterResults');
-    if (noResultsRow) {
-        noResultsRow.remove();
-    }
-}
+
 
 // Modal de cadastro de cliente
 function initializeClientModal() {

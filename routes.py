@@ -448,9 +448,14 @@ def delete_waste(id):
 @finances_bp.route('/sales')
 @login_required
 def sales():
-    # Get date filter parameters
+    # Get all filter parameters
     start_date = request.args.get('start_date')
     end_date = request.args.get('end_date')
+    description = request.args.get('description')
+    payment_method = request.args.get('payment_method')
+    category = request.args.get('category')
+    client_name = request.args.get('client_name')
+    user_name = request.args.get('user_name')
     
     # Get pagination parameters
     page = request.args.get('page', 1, type=int)
@@ -461,13 +466,12 @@ def sales():
         per_page = 10
     
     # Base query with eager loading for better performance
-    sales_query = Sale.query.options(
-        joinedload(Sale.client),
-        joinedload(Sale.delivery_region),
-        joinedload(Sale.sale_items).joinedload(SaleItem.product)
-    )
+    sales_query = Sale.query.join(User, Sale.created_by == User.id).outerjoin(Client, Sale.client_id == Client.id)
     
     # Apply date filters if provided
+    start_date_obj = None
+    end_date_obj = None
+    
     if start_date:
         try:
             start_date_obj = datetime.strptime(start_date, '%Y-%m-%d').date()
@@ -482,6 +486,22 @@ def sales():
         except ValueError:
             end_date = None
     
+    # Apply additional filters
+    if description:
+        sales_query = sales_query.filter(Sale.description.ilike(f'%{description}%'))
+    
+    if payment_method:
+        sales_query = sales_query.filter(Sale.payment_method == payment_method)
+    
+    if category:
+        sales_query = sales_query.filter(Sale.category == category)
+    
+    if client_name:
+        sales_query = sales_query.filter(Client.full_name.ilike(f'%{client_name}%'))
+    
+    if user_name:
+        sales_query = sales_query.filter(User.username.ilike(f'%{user_name}%'))
+    
     # Order the query
     sales_query = sales_query.order_by(Sale.date.desc(), Sale.created_at.desc(), Sale.id.desc())
     
@@ -492,15 +512,25 @@ def sales():
     sales = sales_query.limit(per_page).offset((page - 1) * per_page).all()
     
     # Calculate filtered total efficiently using database aggregation
-    if start_date or end_date:
-        filtered_query = Sale.query
-        if start_date:
-            filtered_query = filtered_query.filter(Sale.date >= start_date_obj)
-        if end_date:
-            filtered_query = filtered_query.filter(Sale.date <= end_date_obj)
-        filtered_total = filtered_query.with_entities(func.sum(Sale.amount)).scalar() or 0
-    else:
-        filtered_total = Sale.query.with_entities(func.sum(Sale.amount)).scalar() or 0
+    # Use the same query filters but sum the amounts
+    filtered_total_query = Sale.query.join(User, Sale.created_by == User.id).outerjoin(Client, Sale.client_id == Client.id)
+    
+    if start_date_obj:
+        filtered_total_query = filtered_total_query.filter(Sale.date >= start_date_obj)
+    if end_date_obj:
+        filtered_total_query = filtered_total_query.filter(Sale.date <= end_date_obj)
+    if description:
+        filtered_total_query = filtered_total_query.filter(Sale.description.ilike(f'%{description}%'))
+    if payment_method:
+        filtered_total_query = filtered_total_query.filter(Sale.payment_method == payment_method)
+    if category:
+        filtered_total_query = filtered_total_query.filter(Sale.category == category)
+    if client_name:
+        filtered_total_query = filtered_total_query.filter(Client.full_name.ilike(f'%{client_name}%'))
+    if user_name:
+        filtered_total_query = filtered_total_query.filter(User.username.ilike(f'%{user_name}%'))
+    
+    filtered_total = filtered_total_query.with_entities(func.sum(Sale.amount)).scalar() or 0
     
     # Calculate today's totals efficiently using database aggregation
     today = datetime.now().date()
@@ -523,15 +553,25 @@ def sales():
                 SaleItem.product_id.in_(pizza_product_ids)
             ).scalar() or 0
             
-            # Count pizzas for filtered results
-            pizza_query = db.session.query(func.sum(SaleItem.quantity)).join(Sale).filter(
+            # Count pizzas for filtered results using the same filters
+            pizza_query = db.session.query(func.sum(SaleItem.quantity)).join(Sale).join(User, Sale.created_by == User.id).outerjoin(Client, Sale.client_id == Client.id).filter(
                 SaleItem.product_id.in_(pizza_product_ids)
             )
             
-            if start_date:
+            if start_date_obj:
                 pizza_query = pizza_query.filter(Sale.date >= start_date_obj)
-            if end_date:
+            if end_date_obj:
                 pizza_query = pizza_query.filter(Sale.date <= end_date_obj)
+            if description:
+                pizza_query = pizza_query.filter(Sale.description.ilike(f'%{description}%'))
+            if payment_method:
+                pizza_query = pizza_query.filter(Sale.payment_method == payment_method)
+            if category:
+                pizza_query = pizza_query.filter(Sale.category == category)
+            if client_name:
+                pizza_query = pizza_query.filter(Client.full_name.ilike(f'%{client_name}%'))
+            if user_name:
+                pizza_query = pizza_query.filter(User.username.ilike(f'%{user_name}%'))
             
             pizza_count_filtered = pizza_query.scalar() or 0
     except Exception as e:
@@ -558,8 +598,14 @@ def sales():
         pizza_count_filtered=pizza_count_filtered,
         form=form,
         today=today,
+        # Filter parameters for template
         start_date=start_date,
         end_date=end_date,
+        description=description,
+        payment_method=payment_method,
+        category=category,
+        client_name=client_name,
+        user_name=user_name,
         # Pagination data
         page=page,
         per_page=per_page,
