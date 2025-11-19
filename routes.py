@@ -845,6 +845,14 @@ def edit_sale(id):
 @login_required
 def delete_sale(id):
     sale = Sale.query.get_or_404(id)
+    
+    # Check if there's an online order referencing this sale
+    from models import OnlineOrder
+    online_order = OnlineOrder.query.filter_by(sale_id=id).first()
+    if online_order:
+        # Nullify the sale_id in the online order before deleting the sale
+        online_order.sale_id = None
+    
     db.session.delete(sale)
     db.session.commit()
     flash('Sale deleted successfully!', 'success')
