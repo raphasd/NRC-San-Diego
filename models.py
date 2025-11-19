@@ -248,7 +248,7 @@ class OnlineOrder(db.Model):
     __tablename__ = 'online_orders'
     
     id = db.Column(db.Integer, primary_key=True)
-    order_number = db.Column(db.String(20), unique=True, nullable=False)
+    order_number = db.Column(db.String(30), unique=True, nullable=False)
     customer_name = db.Column(db.String(128), nullable=False)
     customer_phone = db.Column(db.String(50), nullable=False)
     customer_email = db.Column(db.String(120), nullable=True)
