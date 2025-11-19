@@ -73,6 +73,13 @@ with app.app_context():
         app.register_blueprint(admin_bp)
     except ImportError as e:
         print(f"Warning: Could not import admin blueprint: {e}")
+    
+    # Register online menu blueprint
+    try:
+        from online_menu_routes import menu_bp
+        app.register_blueprint(menu_bp)
+    except ImportError as e:
+        print(f"Warning: Could not import menu blueprint: {e}")
 
 # Setup user loader for Flask-Login
 @login_manager.user_loader

@@ -463,3 +463,83 @@ def get_qr_code():
             'status': 'error',
             'message': str(e)
         }), 500
+
+
+@admin_bp.route('/online_orders')
+@login_required
+@admin_required
+def online_orders():
+    """View and manage online orders"""
+    db = get_db()
+    from models import OnlineOrder
+    
+    status_filter = request.args.get('status', '')
+    page = request.args.get('page', 1, type=int)
+    per_page = 20
+    
+    query = OnlineOrder.query
+    
+    if status_filter:
+        query = query.filter_by(status=status_filter)
+    
+    orders = query.order_by(OnlineOrder.created_at.desc()).paginate(
+        page=page, per_page=per_page, error_out=False
+    )
+    
+    pending_count = OnlineOrder.query.filter_by(status='pending').count()
+    
+    return render_template('admin/online_orders.html',
+                         orders=orders,
+                         status_filter=status_filter,
+                         pending_count=pending_count)
+
+
+@admin_bp.route('/online_orders/<int:order_id>/update_status', methods=['POST'])
+@login_required
+@admin_required
+def update_order_status(order_id):
+    """Update online order status"""
+    try:
+        db = get_db()
+        from models import OnlineOrder
+        
+        order = OnlineOrder.query.get(order_id)
+        if not order:
+            flash('Pedido não encontrado.', 'danger')
+            return redirect(url_for('admin.online_orders'))
+        
+        new_status = request.form.get('status')
+        valid_statuses = ['pending', 'confirmed', 'preparing', 'ready', 'delivered', 'cancelled']
+        
+        if new_status not in valid_statuses:
+            flash('Status inválido.', 'danger')
+            return redirect(url_for('admin.online_orders'))
+        
+        order.status = new_status
+        db.session.commit()
+        
+        flash(f'Status do pedido {order.order_number} atualizado para {new_status}.', 'success')
+        return redirect(url_for('admin.online_orders'))
+        
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Erro ao atualizar status: {str(e)}', 'danger')
+        return redirect(url_for('admin.online_orders'))
+
+
+@admin_bp.route('/api/pending_orders_count')
+@login_required
+def get_pending_orders_count():
+    """API endpoint to get count of pending online orders"""
+    try:
+        from models import OnlineOrder
+        pending_count = OnlineOrder.query.filter_by(status='pending').count()
+        return jsonify({
+            'success': True,
+            'count': pending_count
+        })
+    except Exception as e:
+        return jsonify({
+            'success': False,
+            'message': str(e)
+        }), 500

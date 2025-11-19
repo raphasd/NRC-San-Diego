@@ -1,0 +1,206 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <h2><i class="fas fa-shopping-cart me-2"></i>Pedidos Online</h2>
+        </div>
+        <div class="col-md-6 text-end">
+            <span class="badge bg-primary fs-5">{{ pending_count }} Pedidos Pendentes</span>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label">Filtrar por Status</label>
+                    <select name="status" class="form-select">
+                        <option value="">Todos</option>
+                        <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pendente</option>
+                        <option value="confirmed" {% if status_filter == 'confirmed' %}selected{% endif %}>Confirmado</option>
+                        <option value="preparing" {% if status_filter == 'preparing' %}selected{% endif %}>Preparando</option>
+                        <option value="ready" {% if status_filter == 'ready' %}selected{% endif %}>Pronto</option>
+                        <option value="delivered" {% if status_filter == 'delivered' %}selected{% endif %}>Entregue</option>
+                        <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Cancelado</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-filter me-1"></i>Filtrar
+                    </button>
+                </div>
+                <div class="col-md-2">
+                    <a href="{{ url_for('admin.online_orders') }}" class="btn btn-secondary w-100">
+                        <i class="fas fa-times me-1"></i>Limpar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if orders.items %}
+    <div class="row">
+        {% for order in orders.items %}
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <strong>Pedido #{{ order.order_number }}</strong>
+                    {% if order.status == 'pending' %}
+                        <span class="badge bg-warning text-dark">Pendente</span>
+                    {% elif order.status == 'confirmed' %}
+                        <span class="badge bg-info">Confirmado</span>
+                    {% elif order.status == 'preparing' %}
+                        <span class="badge bg-primary">Preparando</span>
+                    {% elif order.status == 'ready' %}
+                        <span class="badge bg-success">Pronto</span>
+                    {% elif order.status == 'delivered' %}
+                        <span class="badge bg-secondary">Entregue</span>
+                    {% elif order.status == 'cancelled' %}
+                        <span class="badge bg-danger">Cancelado</span>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <small class="text-muted">Cliente:</small>
+                            <p class="mb-1"><strong>{{ order.customer_name }}</strong></p>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">Telefone:</small>
+                            <p class="mb-1"><strong>{{ order.customer_phone }}</strong></p>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <small class="text-muted">Endereço:</small>
+                        <p class="mb-1">{{ order.customer_address }}</p>
+                    </div>
+                    
+                    {% if order.delivery_region %}
+                    <div class="mb-3">
+                        <small class="text-muted">Região de Entrega:</small>
+                        <p class="mb-1">{{ order.delivery_region.name }} - R$ {{ "%.2f"|format(order.delivery_fee) }}</p>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="mb-3">
+                        <small class="text-muted">Forma de Pagamento:</small>
+                        <p class="mb-1"><strong>{{ order.payment_method }}</strong></p>
+                    </div>
+                    
+                    <hr>
+                    
+                    <h6>Itens do Pedido:</h6>
+                    <ul class="list-unstyled mb-3">
+                        {% for item in order.order_items %}
+                        <li class="d-flex justify-content-between mb-1">
+                            <span>{{ item.product.name }} ({{ item.quantity }}x)</span>
+                            <span>R$ {{ "%.2f"|format(item.total_price) }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal:</span>
+                        <span>R$ {{ "%.2f"|format(order.subtotal) }}</span>
+                    </div>
+                    {% if order.delivery_fee > 0 %}
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Taxa de Entrega:</span>
+                        <span>R$ {{ "%.2f"|format(order.delivery_fee) }}</span>
+                    </div>
+                    {% endif %}
+                    <hr>
+                    <div class="d-flex justify-content-between mb-3">
+                        <strong>Total:</strong>
+                        <strong class="text-primary">R$ {{ "%.2f"|format(order.total) }}</strong>
+                    </div>
+                    
+                    {% if order.notes %}
+                    <div class="alert alert-info mb-3">
+                        <small><strong>Observações:</strong> {{ order.notes }}</small>
+                    </div>
+                    {% endif %}
+                    
+                    <small class="text-muted">
+                        Pedido recebido em: {{ order.created_at.strftime('%d/%m/%Y às %H:%M') }}
+                    </small>
+                </div>
+                <div class="card-footer">
+                    <form method="post" action="{{ url_for('admin.update_order_status', order_id=order.id) }}" class="row g-2">
+                        <div class="col-md-8">
+                            <select name="status" class="form-select form-select-sm">
+                                <option value="pending" {% if order.status == 'pending' %}selected{% endif %}>Pendente</option>
+                                <option value="confirmed" {% if order.status == 'confirmed' %}selected{% endif %}>Confirmado</option>
+                                <option value="preparing" {% if order.status == 'preparing' %}selected{% endif %}>Preparando</option>
+                                <option value="ready" {% if order.status == 'ready' %}selected{% endif %}>Pronto</option>
+                                <option value="delivered" {% if order.status == 'delivered' %}selected{% endif %}>Entregue</option>
+                                <option value="cancelled" {% if order.status == 'cancelled' %}selected{% endif %}>Cancelado</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <button type="submit" class="btn btn-sm btn-primary w-100">
+                                <i class="fas fa-save me-1"></i>Salvar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if orders.has_prev or orders.has_next %}
+    <nav aria-label="Page navigation">
+        <ul class="pagination justify-content-center">
+            {% if orders.has_prev %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('admin.online_orders', page=orders.prev_num, status=status_filter) }}">Anterior</a>
+            </li>
+            {% endif %}
+            
+            {% for page_num in orders.iter_pages() %}
+                {% if page_num %}
+                    <li class="page-item {% if page_num == orders.page %}active{% endif %}">
+                        <a class="page-link" href="{{ url_for('admin.online_orders', page=page_num, status=status_filter) }}">{{ page_num }}</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if orders.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('admin.online_orders', page=orders.next_num, status=status_filter) }}">Próxima</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-shopping-cart fa-5x text-muted mb-3"></i>
+        <h4>Nenhum pedido online encontrado</h4>
+        <p class="text-muted">Os pedidos aparecerão aqui quando os clientes fizerem pedidos pelo cardápio online</p>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function checkForNewOrders() {
+    fetch('/admin/api/pending_orders_count')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.count > {{ pending_count }}) {
+                location.reload();
+            }
+        })
+        .catch(error => console.error('Error checking for new orders:', error));
+}
+
+setInterval(checkForNewOrders, 30000);
+</script>
+{% endblock %}

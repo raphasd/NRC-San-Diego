@@ -239,3 +239,53 @@ class SaleItem(db.Model):
     
     def __repr__(self):
         return f'<SaleItem {self.product.name} x{self.quantity}>'
+
+
+class OnlineOrder(db.Model):
+    __tablename__ = 'online_orders'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    order_number = db.Column(db.String(20), unique=True, nullable=False)
+    customer_name = db.Column(db.String(128), nullable=False)
+    customer_phone = db.Column(db.String(20), nullable=False)
+    customer_email = db.Column(db.String(120), nullable=True)
+    customer_address = db.Column(db.String(256), nullable=False)
+    delivery_region_id = db.Column(db.Integer, db.ForeignKey('delivery_regions.id'), nullable=True)
+    payment_method = db.Column(db.String(32), nullable=False, default='Dinheiro')
+    subtotal = db.Column(db.Float, nullable=False)
+    delivery_fee = db.Column(db.Float, default=0.0)
+    discount = db.Column(db.Float, default=0.0)
+    total = db.Column(db.Float, nullable=False)
+    status = db.Column(db.String(20), nullable=False, default='pending')  # pending, confirmed, preparing, ready, delivered, cancelled
+    sale_id = db.Column(db.Integer, db.ForeignKey('sales.id'), nullable=True)  # Link to created Sale
+    client_id = db.Column(db.Integer, db.ForeignKey('clients.id'), nullable=True)  # Link to created/existing Client
+    notes = db.Column(db.Text, nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.now)
+    updated_at = db.Column(db.DateTime, default=datetime.now, onupdate=datetime.now)
+    
+    # Relationships
+    delivery_region = db.relationship('DeliveryRegion', lazy=True)
+    sale = db.relationship('Sale', foreign_keys=[sale_id], lazy=True)
+    client = db.relationship('Client', foreign_keys=[client_id], lazy=True)
+    order_items = db.relationship('OnlineOrderItem', backref='order', lazy=True, cascade='all, delete-orphan')
+    
+    def __repr__(self):
+        return f'<OnlineOrder {self.order_number}>'
+
+
+class OnlineOrderItem(db.Model):
+    __tablename__ = 'online_order_items'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    order_id = db.Column(db.Integer, db.ForeignKey('online_orders.id'), nullable=False)
+    product_id = db.Column(db.Integer, db.ForeignKey('products.id'), nullable=False)
+    quantity = db.Column(db.Integer, nullable=False, default=1)
+    unit_price = db.Column(db.Float, nullable=False)
+    total_price = db.Column(db.Float, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.now)
+    
+    # Relationships
+    product = db.relationship('Product', lazy=True)
+    
+    def __repr__(self):
+        return f'<OnlineOrderItem {self.product.name if self.product else "Unknown"} x{self.quantity}>'
