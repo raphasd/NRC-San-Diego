@@ -250,7 +250,7 @@ class OnlineOrder(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     order_number = db.Column(db.String(20), unique=True, nullable=False)
     customer_name = db.Column(db.String(128), nullable=False)
-    customer_phone = db.Column(db.String(20), nullable=False)
+    customer_phone = db.Column(db.String(50), nullable=False)
     customer_email = db.Column(db.String(120), nullable=True)
     customer_address = db.Column(db.String(256), nullable=False)
     delivery_region_id = db.Column(db.Integer, db.ForeignKey('delivery_regions.id'), nullable=True)
