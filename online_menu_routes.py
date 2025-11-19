@@ -15,15 +15,23 @@ def generate_order_number():
 
 @menu_bp.route('/')
 def index():
-    active_products = Product.query.filter_by(is_active=True).order_by(Product.name).all()
+    active_products = Product.query.filter_by(is_active=True).order_by(Product.category, Product.name).all()
     delivery_regions = DeliveryRegion.query.filter_by(is_active=True).order_by(DeliveryRegion.name).all()
+    
+    # Organize products by category
+    products_by_category = {}
+    for product in active_products:
+        category = product.category or 'Pizzas'
+        if category not in products_by_category:
+            products_by_category[category] = []
+        products_by_category[category].append(product)
     
     cart_count = 0
     if 'cart' in session:
         cart_count = sum(item['quantity'] for item in session['cart'])
     
     return render_template('menu/index.html', 
-                         products=active_products, 
+                         products_by_category=products_by_category,
                          delivery_regions=delivery_regions,
                          cart_count=cart_count)
 

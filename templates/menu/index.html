@@ -165,28 +165,47 @@
     </div>
 
     <div class="container mb-5">
-        {% if products %}
-        <div class="row g-4" id="products-grid">
-            {% for product in products %}
-            <div class="col-md-6 col-lg-4 product-item" data-name="{{ product.name|lower }}">
-                <div class="card product-card">
-                    <div class="product-img">
-                        <i class="fas fa-pizza-slice"></i>
+        {% if products_by_category %}
+            {% for category, products in products_by_category.items() %}
+            <div class="mb-5">
+                <h3 class="mb-4 text-center">
+                    {% if category == 'Pizzas' %}<i class="fas fa-pizza-slice me-2"></i>
+                    {% elif category == 'Bebidas' %}<i class="fas fa-glass-whiskey me-2"></i>
+                    {% elif category == 'Adicionais' %}<i class="fas fa-plus-circle me-2"></i>
+                    {% elif category == 'Sobremesas' %}<i class="fas fa-ice-cream me-2"></i>
+                    {% else %}<i class="fas fa-utensils me-2"></i>{% endif %}
+                    {{ category }}
+                </h3>
+                <div class="row g-4" id="products-grid-{{ category }}">
+                    {% for product in products %}
+                    <div class="col-md-6 col-lg-4 product-item" data-name="{{ product.name|lower }}" data-category="{{ category }}">
+                        <div class="card product-card">
+                            <div class="product-img">
+                                {% if product.image_url %}
+                                <img src="{{ product.image_url }}" alt="{{ product.name }}" style="width: 100%; height: 200px; object-fit: cover; border-radius: 15px 15px 0 0;">
+                                {% else %}
+                                <i class="fas fa-pizza-slice"></i>
+                                {% endif %}
+                            </div>
+                            <div class="card-body">
+                                <h5 class="card-title">{{ product.name }}</h5>
+                                {% if product.description %}
+                                <p class="card-text text-muted small mb-2">{{ product.description[:80] }}{% if product.description|length > 80 %}...{% endif %}</p>
+                                {% endif %}
+                                <p class="product-price">R$ {{ "%.2f"|format(product.price) }}</p>
+                                <button class="btn btn-add-cart w-100" onclick="addToCart({{ product.id }}, '{{ product.name }}')">
+                                    <i class="fas fa-cart-plus me-2"></i>Adicionar ao Carrinho
+                                </button>
+                            </div>
+                        </div>
                     </div>
-                    <div class="card-body">
-                        <h5 class="card-title">{{ product.name }}</h5>
-                        <p class="product-price">R$ {{ "%.2f"|format(product.price) }}</p>
-                        <button class="btn btn-add-cart w-100" onclick="addToCart({{ product.id }}, '{{ product.name }}')">
-                            <i class="fas fa-cart-plus me-2"></i>Adicionar ao Carrinho
-                        </button>
-                    </div>
+                    {% endfor %}
                 </div>
             </div>
             {% endfor %}
-        </div>
         {% else %}
         <div class="empty-state">
-            <i class="fas fa-pizza-slice"></i>
+            <i class="fas fa-pizza-slice fa-5x text-muted mb-3"></i>
             <h3>Nenhum produto disponível no momento</h3>
             <p class="text-muted">Volte mais tarde para ver nosso cardápio</p>
         </div>

@@ -1461,7 +1461,10 @@ def add_product():
         try:
             product = Product(
                 name=form.name.data,
+                description=form.description.data,
                 price=form.price.data,
+                category=form.category.data,
+                image_url=form.image_url.data if form.image_url.data else None,
                 created_by=current_user.id
             )
             db.session.add(product)
@@ -1484,7 +1487,10 @@ def edit_product(id):
     if form.validate_on_submit():
         try:
             product.name = form.name.data
+            product.description = form.description.data
             product.price = form.price.data
+            product.category = form.category.data
+            product.image_url = form.image_url.data if form.image_url.data else None
             db.session.commit()
             flash(f'Produto "{product.name}" atualizado com sucesso!', 'success')
             return redirect(url_for('products.index'))

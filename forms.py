@@ -179,7 +179,15 @@ class ExpenseForm(FlaskForm):
 # Product Forms
 class ProductForm(FlaskForm):
     name = StringField('Nome do Produto', validators=[DataRequired(), Length(max=128)])
+    description = TextAreaField('Descrição do Produto')
     price = FloatField('Preço (R$)', validators=[DataRequired(), NumberRange(min=0.01)])
+    category = SelectField('Categoria', choices=[
+        ('Pizzas', 'Pizzas'),
+        ('Bebidas', 'Bebidas'),
+        ('Adicionais', 'Adicionais'),
+        ('Sobremesas', 'Sobremesas')
+    ], validators=[DataRequired()])
+    image_url = StringField('URL da Imagem', validators=[Length(max=512)])
     submit = SubmitField('Salvar Produto')
     
     def validate_name(self, name):
