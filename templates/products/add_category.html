@@ -1,0 +1,48 @@
+{% extends "layout.html" %}
+
+{% block title %}Adicionar Categoria - Panetteria Basso{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h4 class="mb-0"><i class="fas fa-plus"></i> Adicionar Nova Categoria</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('products.add_category') }}">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-3">
+                            {{ form.name.label(class="form-label") }}
+                            {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else ""), placeholder="Ex: Pizzas, Bebidas, Esfihas") }}
+                            {% if form.name.errors %}
+                                <div class="invalid-feedback">
+                                    {{ form.name.errors[0] }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.description.label(class="form-label") }}
+                            {{ form.description(class="form-control", rows=3, placeholder="Descrição da categoria") }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.display_order.label(class="form-label") }}
+                            {{ form.display_order(class="form-control", placeholder="Ex: 1, 2, 3...") }}
+                            <small class="text-muted">A ordem define como as categorias serão exibidas no cardápio online</small>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            {{ form.submit(class="btn btn-primary btn-lg") }}
+                            <a href="{{ url_for('products.categories') }}" class="btn btn-secondary">Cancelar</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

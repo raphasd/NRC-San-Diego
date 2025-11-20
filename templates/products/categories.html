@@ -1,0 +1,73 @@
+{% extends "layout.html" %}
+
+{% block title %}Categorias de Produtos - Panetteria Basso{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-tags"></i> Categorias de Produtos</h2>
+                <div>
+                    <a href="{{ url_for('products.index') }}" class="btn btn-secondary me-2">
+                        <i class="fas fa-arrow-left"></i> Voltar para Produtos
+                    </a>
+                    <a href="{{ url_for('products.add_category') }}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Adicionar Categoria
+                    </a>
+                </div>
+            </div>
+
+            {% if categories %}
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="fas fa-list"></i> Lista de Categorias</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Nome</th>
+                                    <th>Descrição</th>
+                                    <th>Ordem</th>
+                                    <th>Produtos</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for category in categories %}
+                                <tr>
+                                    <td><strong>{{ category.name }}</strong></td>
+                                    <td>{{ category.description if category.description else '-' }}</td>
+                                    <td><span class="badge bg-secondary">{{ category.display_order }}</span></td>
+                                    <td><span class="badge bg-info">{{ category.products|length }} produtos</span></td>
+                                    <td>
+                                        <a href="{{ url_for('products.edit_category', id=category.id) }}" 
+                                           class="btn btn-sm btn-warning" title="Editar Categoria">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <form method="POST" action="{{ url_for('products.delete_category', id=category.id) }}" 
+                                              class="d-inline" onsubmit="return confirm('Tem certeza que deseja excluir esta categoria?');">
+                                            <button type="submit" class="btn btn-sm btn-danger" title="Excluir Categoria">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> Nenhuma categoria cadastrada. 
+                <a href="{{ url_for('products.add_category') }}">Clique aqui para adicionar a primeira categoria</a>.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
