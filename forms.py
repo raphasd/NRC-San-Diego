@@ -3,7 +3,7 @@ from wtforms import StringField, PasswordField, SubmitField, BooleanField, TextA
 from wtforms.validators import DataRequired, Length, Email, EqualTo, ValidationError, Optional, NumberRange
 from wtforms.widgets import HiddenInput
 
-from models import User, InventoryCategory, InventoryItem, Recipe
+from models import User, InventoryCategory, InventoryItem, Recipe, ProductCategory
 
 # Authentication Forms
 class LoginForm(FlaskForm):
@@ -176,19 +176,30 @@ class ExpenseForm(FlaskForm):
     ])
     submit = SubmitField('Registrar Despesa')
 
+# Product Category Forms
+class ProductCategoryForm(FlaskForm):
+    name = StringField('Nome da Categoria', validators=[DataRequired(), Length(max=64)])
+    description = TextAreaField('Descrição', validators=[Optional(), Length(max=256)])
+    display_order = IntegerField('Ordem de Exibição', validators=[Optional()], default=0)
+    submit = SubmitField('Salvar Categoria')
+    
+    def validate_name(self, name):
+        category = ProductCategory.query.filter_by(name=name.data).first()
+        if category and (not hasattr(self, 'category_id') or category.id != getattr(self, 'category_id', None)):
+            raise ValidationError('Esta categoria já existe. Por favor, escolha outro nome.')
+
 # Product Forms
 class ProductForm(FlaskForm):
     name = StringField('Nome do Produto', validators=[DataRequired(), Length(max=128)])
     description = TextAreaField('Descrição do Produto')
     price = FloatField('Preço (R$)', validators=[DataRequired(), NumberRange(min=0.01)])
-    category = SelectField('Categoria', choices=[
-        ('Pizzas', 'Pizzas'),
-        ('Bebidas', 'Bebidas'),
-        ('Adicionais', 'Adicionais'),
-        ('Sobremesas', 'Sobremesas')
-    ], validators=[DataRequired()])
+    category_id = SelectField('Categoria', coerce=int, validators=[DataRequired()])
     image_url = StringField('URL da Imagem', validators=[Length(max=512)])
     submit = SubmitField('Salvar Produto')
+    
+    def __init__(self, *args, **kwargs):
+        super(ProductForm, self).__init__(*args, **kwargs)
+        self.category_id.choices = [(c.id, c.name) for c in ProductCategory.query.filter_by(is_active=True).order_by(ProductCategory.display_order, ProductCategory.name).all()]
     
     def validate_name(self, name):
         from models import Product
