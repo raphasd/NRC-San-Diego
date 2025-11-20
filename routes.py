@@ -1471,7 +1471,7 @@ def add_product():
                 name=form.name.data,
                 description=form.description.data,
                 price=form.price.data,
-                category=form.category.data,
+                category_id=form.category_id.data,
                 image_url=form.image_url.data if form.image_url.data else None,
                 created_by=current_user.id
             )
@@ -1497,7 +1497,7 @@ def edit_product(id):
             product.name = form.name.data
             product.description = form.description.data
             product.price = form.price.data
-            product.category = form.category.data
+            product.category_id = form.category_id.data
             product.image_url = form.image_url.data if form.image_url.data else None
             db.session.commit()
             flash(f'Produto "{product.name}" atualizado com sucesso!', 'success')
@@ -1536,3 +1536,82 @@ def get_active_products():
         'name': product.name,
         'price': float(product.price)
     } for product in products])
+
+# Product Categories routes
+@products_bp.route('/categories')
+@login_required
+@admin_required
+def categories():
+    from models import ProductCategory
+    categories = ProductCategory.query.filter_by(is_active=True).order_by(ProductCategory.display_order, ProductCategory.name).all()
+    return render_template('products/categories.html', categories=categories)
+
+@products_bp.route('/categories/add', methods=['GET', 'POST'])
+@login_required
+@admin_required
+def add_category():
+    from models import ProductCategory
+    from forms import ProductCategoryForm
+    form = ProductCategoryForm()
+    
+    if form.validate_on_submit():
+        try:
+            category = ProductCategory(
+                name=form.name.data,
+                description=form.description.data,
+                display_order=form.display_order.data if form.display_order.data else 0
+            )
+            db.session.add(category)
+            db.session.commit()
+            flash(f'Categoria "{category.name}" adicionada com sucesso!', 'success')
+            return redirect(url_for('products.categories'))
+        except Exception as e:
+            db.session.rollback()
+            flash(f'Erro ao adicionar categoria: {str(e)}', 'danger')
+    
+    return render_template('products/add_category.html', form=form)
+
+@products_bp.route('/categories/edit/<int:id>', methods=['GET', 'POST'])
+@login_required
+@admin_required
+def edit_category(id):
+    from models import ProductCategory
+    from forms import ProductCategoryForm
+    category = ProductCategory.query.get_or_404(id)
+    form = ProductCategoryForm(obj=category)
+    form.category_id = category.id
+    
+    if form.validate_on_submit():
+        try:
+            category.name = form.name.data
+            category.description = form.description.data
+            category.display_order = form.display_order.data if form.display_order.data else 0
+            db.session.commit()
+            flash(f'Categoria "{category.name}" atualizada com sucesso!', 'success')
+            return redirect(url_for('products.categories'))
+        except Exception as e:
+            db.session.rollback()
+            flash(f'Erro ao atualizar categoria: {str(e)}', 'danger')
+    
+    return render_template('products/edit_category.html', form=form, category=category)
+
+@products_bp.route('/categories/delete/<int:id>', methods=['POST'])
+@login_required
+@admin_required
+def delete_category(id):
+    from models import ProductCategory
+    category = ProductCategory.query.get_or_404(id)
+    
+    try:
+        # Check if category has any products
+        if category.products:
+            flash(f'Não é possível excluir a categoria "{category.name}" pois ela possui produtos associados.', 'warning')
+        else:
+            category.is_active = False  # Soft delete
+            db.session.commit()
+            flash(f'Categoria "{category.name}" foi removida com sucesso!', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Erro ao remover categoria: {str(e)}', 'danger')
+    
+    return redirect(url_for('products.categories'))
