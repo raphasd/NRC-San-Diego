@@ -7,11 +7,11 @@ from sqlalchemy.orm import joinedload
 from app import db, app
 from models import (
     User, InventoryCategory, InventoryItem, Recipe, 
-    RecipeItem, WasteLog, Sale, Expense, Client, Product, SaleItem, DeliveryRegion
+    RecipeItem, WasteLog, Sale, Expense, Client, Product, SaleItem, DeliveryRegion, ProductCategory
 )
 from forms import (
     InventoryCategoryForm, InventoryItemForm, RecipeForm, 
-    RecipeItemForm, WasteLogForm, SaleForm, ExpenseForm, DateRangeForm, ClientForm, ProductForm
+    RecipeItemForm, WasteLogForm, SaleForm, ExpenseForm, DateRangeForm, ClientForm, ProductForm, ProductCategoryForm
 )
 from utils import get_low_stock_items, calculate_total_inventory_value, calculate_waste_stats
 from decorators import admin_required
@@ -1458,7 +1458,8 @@ products_bp = Blueprint('products', __name__, url_prefix='/products')
 @login_required
 def index():
     products = Product.query.filter_by(is_active=True).order_by(Product.name).all()
-    return render_template('products/index.html', products=products)
+    categories = ProductCategory.query.filter_by(is_active=True).order_by(ProductCategory.display_order, ProductCategory.name).all()
+    return render_template('products/index.html', products=products, categories=categories)
 
 @products_bp.route('/add', methods=['GET', 'POST'])
 @login_required

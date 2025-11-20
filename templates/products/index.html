@@ -26,19 +26,32 @@
                 <div class="card-body">
                     <!-- Filter Section -->
                     <div class="row mb-3">
-                        <div class="col-md-6">
+                        <div class="col-md-5">
                             <div class="input-group">
                                 <span class="input-group-text"><i class="fas fa-search"></i></span>
                                 <input type="text" class="form-control" id="productNameFilter" 
                                        placeholder="Filtrar por nome do produto...">
-                                <button class="btn btn-outline-secondary" type="button" id="clearFilter">
-                                    <i class="fas fa-times"></i> Limpar
-                                </button>
                             </div>
                         </div>
-                        <div class="col-md-6">
-                            <small class="text-muted">
-                                Total de produtos: <span id="productCount">{{ products|length }}</span>
+                        <div class="col-md-4">
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-tags"></i></span>
+                                <input type="text" class="form-control" id="categoryFilter" 
+                                       placeholder="Filtrar por categoria..." list="categoryList">
+                                <datalist id="categoryList">
+                                    <option value="">Todas as categorias</option>
+                                    {% for category in categories %}
+                                    <option value="{{ category.name }}">
+                                    {% endfor %}
+                                </datalist>
+                            </div>
+                        </div>
+                        <div class="col-md-3 text-end">
+                            <button class="btn btn-outline-secondary w-100" type="button" id="clearFilter">
+                                <i class="fas fa-times"></i> Limpar Filtros
+                            </button>
+                            <small class="text-muted d-block mt-2">
+                                Exibindo: <span id="productCount">{{ products|length }}</span> de {{ products|length }} produtos
                             </small>
                         </div>
                     </div>
@@ -47,6 +60,7 @@
                             <thead>
                                 <tr>
                                     <th>Nome do Produto</th>
+                                    <th>Categoria</th>
                                     <th>Preço</th>
                                     <th>Data de Criação</th>
                                     <th>Ações</th>
@@ -54,8 +68,15 @@
                             </thead>
                             <tbody>
                                 {% for product in products %}
-                                <tr>
+                                <tr data-category="{{ product.category.name if product.category else '' }}">
                                     <td><strong>{{ product.name }}</strong></td>
+                                    <td>
+                                        {% if product.category %}
+                                            <span class="badge bg-primary">{{ product.category.name }}</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Sem categoria</span>
+                                        {% endif %}
+                                    </td>
                                     <td class="text-success fw-bold">R$ {{ "{:,.2f}".format(product.price) }}</td>
                                     <td>{{ product.created_at.strftime('%d/%m/%Y às %H:%M') }}</td>
                                     <td>
@@ -135,26 +156,38 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Product name filter functionality
+    // Product filtering functionality (name and category)
     const productNameFilter = document.getElementById('productNameFilter');
+    const categoryFilter = document.getElementById('categoryFilter');
     const clearFilterBtn = document.getElementById('clearFilter');
     const productsTable = document.getElementById('productsTable');
     const productCount = document.getElementById('productCount');
     
-    if (productNameFilter && productsTable) {
+    if (productsTable) {
         const tbody = productsTable.querySelector('tbody');
         const allRows = tbody ? Array.from(tbody.querySelectorAll('tr')) : [];
         const totalProducts = allRows.length;
 
         function filterProducts() {
-            const filterValue = productNameFilter.value.toLowerCase().trim();
+            const nameFilterValue = productNameFilter ? productNameFilter.value.toLowerCase().trim() : '';
+            const categoryFilterValue = categoryFilter ? categoryFilter.value.toLowerCase().trim() : '';
             let visibleCount = 0;
 
             allRows.forEach(row => {
                 const productNameCell = row.querySelector('td:first-child');
+                const categoryAttr = row.getAttribute('data-category') || '';
+                
                 if (productNameCell) {
                     const productName = productNameCell.textContent.toLowerCase();
-                    const shouldShow = filterValue === '' || productName.includes(filterValue);
+                    const categoryName = categoryAttr.toLowerCase();
+                    
+                    // Check if product name matches
+                    const nameMatch = nameFilterValue === '' || productName.includes(nameFilterValue);
+                    
+                    // Check if category matches (using includes for autocomplete)
+                    const categoryMatch = categoryFilterValue === '' || categoryName.includes(categoryFilterValue);
+                    
+                    const shouldShow = nameMatch && categoryMatch;
                     
                     row.style.display = shouldShow ? '' : 'none';
                     if (shouldShow) visibleCount++;
@@ -163,24 +196,31 @@ document.addEventListener('DOMContentLoaded', function() {
 
             // Update product count
             if (productCount) {
-                productCount.textContent = filterValue === '' ? totalProducts : visibleCount;
+                productCount.textContent = visibleCount;
             }
         }
 
-        // Filter on input
-        productNameFilter.addEventListener('input', filterProducts);
+        // Filter on input for both filters
+        if (productNameFilter) {
+            productNameFilter.addEventListener('input', filterProducts);
+        }
+        
+        if (categoryFilter) {
+            categoryFilter.addEventListener('input', filterProducts);
+        }
         
         // Clear filter button
         if (clearFilterBtn) {
             clearFilterBtn.addEventListener('click', function() {
-                productNameFilter.value = '';
+                if (productNameFilter) productNameFilter.value = '';
+                if (categoryFilter) categoryFilter.value = '';
                 filterProducts();
-                productNameFilter.focus();
+                if (productNameFilter) productNameFilter.focus();
             });
         }
 
         // Focus on filter input when page loads
-        productNameFilter.focus();
+        if (productNameFilter) productNameFilter.focus();
     }
 });
 </script>
